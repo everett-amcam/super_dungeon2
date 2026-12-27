@@ -6,8 +6,26 @@
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},
     {"path": "archetypes.3", "decision": "P-11"},
     {"path": "elite.scales.0", "decision": "P-11"},
-    {"path": "elite.maxAbilityUses", "decision": "P-11"},
-    {"path": "support", "decision": "P-11"}
+    {"path": "elite.maxAbilityUses.caster", "decision": "P-11"},
+    {"path": "support", "decision": "P-11"},
+    {"path": "enemies.1.eliteName", "decision": "P-15"},
+    {"path": "enemies.5.eliteName", "decision": "P-15"},
+    {"path": "enemies.9.eliteName", "decision": "P-15"},
+    {"path": "enemies.13.eliteName", "decision": "P-15"},
+    {"path": "enemies.17.eliteName", "decision": "P-15"},
+    {"path": "enemies.21.eliteName", "decision": "P-15"},
+    {"path": "enemies.24.name", "decision": "P-15"},
+    {"path": "enemies.24.supportType", "decision": "P-15"},
+    {"path": "enemies.25.name", "decision": "P-15"},
+    {"path": "enemies.25.supportType", "decision": "P-15"},
+    {"path": "enemies.26.name", "decision": "P-15"},
+    {"path": "enemies.26.supportType", "decision": "P-15"},
+    {"path": "enemies.27.name", "decision": "P-15"},
+    {"path": "enemies.27.supportType", "decision": "P-15"},
+    {"path": "enemies.28.name", "decision": "P-15"},
+    {"path": "enemies.28.supportType", "decision": "P-15"},
+    {"path": "enemies.29.name", "decision": "P-15"},
+    {"path": "enemies.29.supportType", "decision": "P-15"}
   ],
   "archetypes": [
     {
@@ -76,7 +94,7 @@
       }
     }
   ],
-  "elite": {"baseArchetypes": ["bruiser", "caster"], "statMultiplier": 1.1, "scales": ["maxHp", "str", "def", "int", "mnd"], "actions": 2, "maxAbilityUses": 2},
+  "elite": {"baseArchetypes": ["bruiser", "caster"], "statMultiplier": 1.1, "scales": ["maxHp", "str", "def", "int", "mnd"], "actions": 2, "maxAbilityUses": {"bruiser": 1, "caster": 2}},
   "support": {
     "castChance": 0.5,
     "types": [
@@ -89,7 +107,7 @@
     {"id": "rat", "name": "Rat", "world": "overworld", "archetype": "weakling"},
     {
       "id": "goblin",
-      "name": "Goblin",
+      "eliteName": "Goblin Chief", "name": "Goblin",
       "world": "overworld",
       "archetype": "bruiser",
       "ability": {"name": "Goblin Punch", "kind": "heavy-hit", "chance": 0.5}
@@ -109,7 +127,7 @@
       "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
     },
     {"id": "sand-worm", "name": "Sand Worm", "world": "desert", "archetype": "weakling"},
-    {"id": "thief", "name": "Thief", "world": "desert", "archetype": "bruiser", "ability": {"name": "Backstab", "kind": "heavy-hit", "chance": 0.5}},
+    {"id": "thief", "eliteName": "Bandit King", "name": "Thief", "world": "desert", "archetype": "bruiser", "ability": {"name": "Backstab", "kind": "heavy-hit", "chance": 0.5}},
     {
       "id": "mummy",
       "name": "Mummy",
@@ -127,7 +145,7 @@
     {"id": "skeleton", "name": "Skeleton", "world": "catacombs", "archetype": "weakling"},
     {
       "id": "ooze",
-      "name": "Ooze",
+      "eliteName": "Abyssal Ooze", "name": "Ooze",
       "world": "catacombs",
       "archetype": "bruiser",
       "ability": {"name": "Acid Splash", "kind": "heavy-hit", "chance": 0.5}
@@ -149,7 +167,7 @@
     {"id": "raptor", "name": "Raptor", "world": "jungle", "archetype": "weakling"},
     {
       "id": "megasaurus",
-      "name": "Megasaurus",
+      "eliteName": "Tyrant Megasaurus", "name": "Megasaurus",
       "world": "jungle",
       "archetype": "bruiser",
       "ability": {"name": "Stomp", "kind": "heavy-hit", "chance": 0.5}
@@ -171,7 +189,7 @@
     {"id": "doomhound", "name": "Doomhound", "world": "badlands", "archetype": "weakling"},
     {
       "id": "dracoguard",
-      "name": "Dracoguard",
+      "eliteName": "Dracoguard Captain", "name": "Dracoguard",
       "world": "badlands",
       "archetype": "bruiser",
       "ability": {"name": "Slash", "kind": "heavy-hit", "chance": 0.75}
@@ -191,7 +209,7 @@
       "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
     },
     {"id": "mi-go", "name": "Mi-go", "world": "unknown", "archetype": "weakling"},
-    {"id": "shoggoth", "name": "Shoggoth", "world": "unknown", "archetype": "bruiser", "ability": {"name": "Crush", "kind": "heavy-hit", "chance": 1}},
+    {"id": "shoggoth", "eliteName": "Elder Shoggoth", "name": "Shoggoth", "world": "unknown", "archetype": "bruiser", "ability": {"name": "Crush", "kind": "heavy-hit", "chance": 1}},
     {
       "id": "elder-thing",
       "name": "Elder Thing",
@@ -205,6 +223,12 @@
       "world": "unknown",
       "archetype": "boss",
       "ability": {"name": "Annihilate", "kind": "breath", "chance": 1}
-    }
+    },
+    {"id": "hedge-witch", "name": "Hedge Witch", "world": "overworld", "archetype": "support", "supportType": "healer"},
+    {"id": "scorpion-priest", "name": "Scorpion Priest", "world": "desert", "archetype": "support", "supportType": "poisoner"},
+    {"id": "gravebinder", "name": "Gravebinder", "world": "catacombs", "archetype": "support", "supportType": "slower"},
+    {"id": "moss-druid", "name": "Moss Druid", "world": "jungle", "archetype": "support", "supportType": "healer"},
+    {"id": "ash-viper", "name": "Ash Viper", "world": "badlands", "archetype": "support", "supportType": "poisoner"},
+    {"id": "nightgaunt", "name": "Nightgaunt", "world": "unknown", "archetype": "support", "supportType": "slower"}
   ]
 }

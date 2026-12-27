@@ -18,7 +18,7 @@ Everything here is provisional unless [`DECISIONS.md`](DECISIONS.md) lists it as
 
 **Targets (P-01).** Party hits to kill stay nearly flat across worlds. Weaklings and Casters stay at two hits so that area damage always has a job. Bruisers rise a little to absorb later buffs. Bosses rise from 12 to 19 hits, mostly in the first three worlds. That keeps the length of a boss fight steady as Empower ranks arrive, and leaves extra actions to make bosses harder, as the spec asks. Enemy shares are the same in every world. The spec sets the bruiser's 25% and 60 to 70%, and the rest are placed around it.
 
-**Elites have no targets.** An Elite is a Bruiser or Caster with stats x1.1 and two actions, so its numbers follow from its base. It takes about 5 hits as a Bruiser and 2 as a Caster, against the 7 to 9 first drafted for a separate Elite stat line. The danger is in the second action: two heavy hits from an Elite Bruiser on the same Sorceress, Bishop or Shaman in one round KO them from full HP on every wave. No other class falls to two.
+**Elites have no targets.** An Elite is a Bruiser or Caster with stats x1.1 and two actions, so its numbers follow from its base. It takes about 5 hits as a Bruiser and 2 as a Caster, against the 7 to 9 first drafted for a separate Elite stat line. The danger is in the second action. An Elite Bruiser is limited to one heavy hit a round, because two on the same Sorceress, Bishop or Shaman would KO them from full HP on every wave.
 
 **Difficulty between worlds** therefore comes from ability chances (50% to 100% for bruisers), stronger orison debuffs, boss actions and wave composition, not from bigger numbers.
 
@@ -45,17 +45,18 @@ Small stat changes matter most early. The table "How sharply small stat changes 
 
 ## First look from real combat
 
-`npm run survey` plays 200 seeded runs per party with the scripted player in `sim/policy.ts`. No gear, no consumables, no Tent. Results on 2026-12-27:
+`npm run survey` plays seeded runs with the scripted player in `sim/policy.ts`. No gear, no consumables, no Tent. The table is `npm run survey -- 1000 full-restore` on 2026-12-27: the share of 1,000 runs that cleared all 90 waves with the party fully restored between waves. Each column changes one thing. Differences under about 4 points can be chance.
 
-| Party | Median waves, wounds carried over | Cleared all 90, wounds carried over | Median waves, restored between waves | Cleared all 90, restored between waves |
+| Party | As built | No Elites or Supports | Elite Bruisers may use two heavy hits | No Restore |
 | --- | --- | --- | --- | --- |
-| Barbarian, Valkyrie, Sorceress, Bishop | 8 | 0% | 74 | 24% |
-| Paladin, Barbarian, Sorceress, Bishop | 7 | 0% | 90 | 81% |
-| Paladin, Monk, Shaman, Bishop | 7 | 1% | 90 | 89% |
-| Ninja, Sylvan, Valkyrie, Shaman | 4 | 0% | 59 | 16% |
+| Barbarian, Valkyrie, Sorceress, Bishop | 17% | 22% | 19% | 18% |
+| Paladin, Barbarian, Sorceress, Bishop | 78% | 78% | 76% | 78% |
+| Paladin, Monk, Shaman, Bishop | 93% | 90% | 92% | 92% |
+| Ninja, Sylvan, Valkyrie, Shaman | 8% | 15% | 5% | 9% |
 
-- **Recovery between waves decides the run.** Without any, parties usually die in the first world. The real game will sit between the two columns, because consumables, Tents and gear arrive with the run layer.
-- **Restored parties die mostly to bosses.** Wave 60, where bosses go from two actions to three, and wave 15 are the worst.
-- **The two Paladin parties do far better** in this test. That may be the Paladin, or how the scripted player uses it.
+- **Elites and Supports hurt the two parties without a Paladin** and make no clear difference to the other two.
+- **The heavy hit limit and Restore make no clear difference** to the result. For Restore, that may be because the scripted player only casts it in long fights.
+- **Bosses end most runs**, with waves 60 and 15 the worst. Wave 60 is the first with three boss actions.
+- **Recovery between waves decides the run.** With wounds carried over (200 runs), every party's median run ends in the first world. The real game will sit between the two, because consumables, Tents and gear arrive with the run layer.
 
 The scripted player is simple, so read these as rough. Phase 3 is the real balance pass.

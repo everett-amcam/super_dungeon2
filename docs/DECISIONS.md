@@ -24,6 +24,12 @@ Confirmed by Rett on 2026-12-27, after session 1:
 - **Elite.** In Rett's words: "usually a Caster or Bruiser with 10% increased stats, access to a Bruiser Ability or Orison, and have two actions instead of 1."
 - **Support.** In Rett's words: "either attacks or depending on the type of support it will cast a healing spell on an allied enemy, cast a poison spell against the player party, or a slow spell against the party."
 
+Confirmed by Rett on 2026-12-27, by accepting three recommendations:
+
+- **Elite Bruiser.** At most one heavy hit a round, and a normal attack with the other action.
+- **Restore (was G-08).** It returns at its original levels, cures both poison and Slow, and always works. What Restore 2 should do is still open, below.
+- **Where Elites and Supports appear.** In every world an Elite replaces the Bruiser in wave 14 (`CEC`), and a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`). Their names and the order of Support types are not confirmed (P-15).
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -73,7 +79,7 @@ What they do is confirmed above. These values are not:
 - **Support casting:** 50% chance to cast instead of attacking. The healer restores 25% of the target's maximum HP to the most wounded living ally. The poisoner and slower hit the whole party with the player's own Poison (70% each, 5 turns, 5% of maximum HP) and Slow (60% each, 5 turns), read from `data/abilities.json`.
 - **Healer:** it heals another enemy, never itself, for 5 MP. With nobody else wounded when its turn comes, it attacks instead. The other two pay the spell's own MP cost, and a Support without the MP attacks.
 - **Elite:** the 10% applies to maximum HP as well as STR, DEF, INT and MND. It does not apply to level or MP. The Elite uses its base's ability, and each action picks its own random target.
-- **Elite ability uses:** `elite.maxAbilityUses` in `data/enemies.json` is 2, so an Elite Bruiser can use its heavy hit twice in a round. Set it to 1 to forbid that. Rett has been asked.
+- **Elite Caster:** it may cast its orison with both actions. Rett limited only the Elite Bruiser. The setting is `elite.maxAbilityUses` in `data/enemies.json`.
 
 ### P-12 Zod for schemas
 One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "rare items have a passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
@@ -84,8 +90,17 @@ Player MP is carried over exactly, compounding included, because the spec only c
 ### P-14 Boss actions
 Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 
-### P-15 Where Support and Elite appear
-Proposed only. **Not applied to `data/waves.json`.** In each world an Elite replaces the bruiser in wave 14 (`CBC`), and a Support replaces one Weakling in waves 8, 11 and 13. Support type by world: healer, poisoner, slower, healer, poisoner, slower. Rett needs to name them.
+### P-15 Elite and Support names and types
+The waves are confirmed above. The names, and which type of Support each world gets, are drafts.
+
+| World | Elite (from) | Support | Type |
+| --- | --- | --- | --- |
+| Overworld | Goblin Chief (Goblin) | Hedge Witch | Healer |
+| Desert | Bandit King (Thief) | Scorpion Priest | Poisoner |
+| Catacombs | Abyssal Ooze (Ooze) | Gravebinder | Slower |
+| Jungle | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
+| Badlands | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
+| ??? | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
 
 ### P-16 Empower starting values
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
@@ -118,7 +133,7 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-05 | A wipe freezes the game | Settled by the spec: game-over screen |
 | G-06 | Monk MND growth | Settled by the spec: applied |
 | G-07 | Monk Taunt and Dodge exist but cannot be obtained. Drop them? | Drop. Challenge replaces Taunt |
-| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | The old default, leaving it out until an enemy inflicts poison or Slow, no longer holds: Supports will. Recommended: bring it back at the levels commented out in the old code, curing poison and Slow. Restore 1: Bishop 1, Valkyrie 16, Shaman 16. Restore 2: Bishop 24, Valkyrie 38, Shaman 39. Still to settle: the old success chances were 33% and 66%, and always succeeding is recommended. Not in the data yet |
+| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | Settled: see Confirmed. **Still open:** now that Restore always works, Restore 2 (15 MP) would do exactly what Restore (5 MP) does. Only the first is in the data, learned by Bishop at 1 and Valkyrie and Shaman at 16. Recommended: Restore 2 cures the whole party, at the original levels (Bishop 24, Valkyrie 38, Shaman 39) |
 | G-09 | Orisons have unused strength values, 1.0 to 2.75. Should orisons differ? | No. All use 1.25 |
 | G-11 | Should recasting the same Empower rank refresh it? | Yes |
 | G-12 | Should buffs keep skipping a countdown on the round that wins a wave? | Yes, as today |
@@ -126,4 +141,4 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
 
 ### Still open from the spec
-Whether the run stays at 15 waves per world. Which waves and worlds Support and Elite enemies appear in, and their names (P-15). Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.
+Whether the run stays at 15 waves per world. The names of Support and Elite enemies (P-15). Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.

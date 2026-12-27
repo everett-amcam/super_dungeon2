@@ -249,6 +249,14 @@ describe('other class abilities', () => {
     expect(only(events, 'heal').find((e) => e.target === 'yellow')?.amount).toBe(Math.round(member(state, 'yellow').maxHp * 0.1));
   });
 
+  it('Restore always cures poison and Slow, and leaves stat drops', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const state = calm(['bishop', 'monk', 'monk', 'monk'], { level: 1, seed });
+      give(member(state, 'blue'), { type: 'poison', turns: 4, maxHpShare: 0.05 }, { type: 'slow', turns: 4 }, { type: 'stat-down', stat: 'str', share: 0.2, turns: 3 });
+      expect(member(play(content, state, { red: ['restore', 'blue'] }).state, 'blue').statuses.map((s) => s.type)).toEqual(['stat-down']);
+    }
+  });
+
   it('Miracle revives to full with every blessing', () => {
     const state = calm(['bishop', 'monk', 'monk', 'monk'], { level: 70 });
     member(state, 'blue').hp = 0;

@@ -1,4 +1,3 @@
-import type { ArchetypeId } from '../data/schema';
 import { find, type Content } from './content';
 import type { Rng } from './rng';
 import { asElite, enemyAtWave, worldOfWave } from './stats';
@@ -7,7 +6,9 @@ import type { BattleState, Enemy } from './types';
 /** `enemy` is an id in enemies.json. */
 export interface Spawn { enemy: string; elite?: boolean }
 
-const LETTERS: Record<string, ArchetypeId> = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support' };
+const LETTERS: Record<string, { archetype: string; elite?: boolean }> = {
+  W: { archetype: 'weakling' }, B: { archetype: 'bruiser' }, C: { archetype: 'caster' }, S: { archetype: 'support' }, E: { archetype: 'bruiser', elite: true },
+};
 
 /** The enemies that the wave table puts in a wave. */
 export function spawnsForWave(content: Content, wave: number): Spawn[] {
@@ -16,11 +17,11 @@ export function spawnsForWave(content: Content, wave: number): Spawn[] {
   if (!world || wave < 1) throw new Error(`There is no wave ${wave}`);
   const composition = compositions[(wave - 1) % wavesPerWorld];
   // The composition list leaves out the last wave of a world, which is its boss.
-  const archetypes = composition === undefined ? ['boss'] : [...composition].map((letter) => LETTERS[letter]);
-  return archetypes.map((archetype) => {
-    const enemy = content.enemies.find((e) => e.world === world.id && e.archetype === archetype);
-    if (!enemy) throw new Error(`${world.name} has no ${archetype}`);
-    return { enemy: enemy.id };
+  const slots = composition === undefined ? [{ archetype: 'boss' }] : [...composition].map((letter) => LETTERS[letter]);
+  return slots.map((slot) => {
+    const enemy = content.enemies.find((e) => e.world === world.id && e.archetype === slot?.archetype);
+    if (!enemy) throw new Error(`${world.name} has no ${slot?.archetype}`);
+    return { enemy: enemy.id, ...(slot?.elite && { elite: true }) };
   });
 }
 
@@ -55,7 +56,7 @@ export function planEnemy(content: Content, state: BattleState, enemy: Enemy, rn
   const isBoss = def.archetype === 'boss';
   const actions = isBoss ? world?.bossActions ?? 1 : enemy.elite ? content.elite.actions : 1;
   // A boss uses its breath at most once a round and aims every attack at one character. Each action of an Elite is chosen afresh.
-  let usesLeft = enemy.elite ? content.elite.maxAbilityUses : 1;
+  let usesLeft = enemy.elite ? content.elite.maxAbilityUses[def.archetype] ?? 0 : 1;
   let mp = enemy.mp;
   const shared = isBoss ? pickTarget() : undefined;
   return Array.from({ length: actions }, () => {

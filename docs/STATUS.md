@@ -16,7 +16,7 @@ Needs Node 22.12 or newer.
 ```
 npm install
 npm run check      # types, tests, and generated tables up to date
-npm run survey     # how far scripted parties get, about 20 seconds
+npm run survey     # how far scripted parties get, about a minute and a half
 npm run tables     # rewrite docs/tables after a data change
 npm run fit        # print enemy HP curves that meet the targets
 npm run dev        # placeholder page only
@@ -54,7 +54,7 @@ npm run dev        # placeholder page only
 - Curves meet the hits-to-kill targets on every wave where the enemy appears.
 - Class stats, ability unlocks, and enemy DEF and MND match the original at every level, except the Monk fix.
 - A 90-wave run completes and replays identically, from its seed and from recorded commands with a save and reload after every round.
-- 400 random battles keep every state legal and use every ability.
+- 800 random battles keep every state legal and use every ability.
 
 `npm run check` also fails if `docs/tables/` does not match the data.
 
@@ -65,8 +65,8 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 ## Not done
 
 - The exit test restores the party between waves, because consumables, Tents and gear belong to the run layer. With wounds carried over and nothing to heal them, scripted parties usually die in the first world (`NUMBERS.md`).
-- Support and Elite enemies work and are tested, but have no named enemies and no place in the waves (P-15). The tests use stand-ins.
-- Restore is not in the data. Supports inflict poison and Slow, and only waiting, Shift, Phoenix Form and the Tavern remove them (G-08).
+- Elites and Supports are in the waves with draft names, and the type of Support per world is a draft (P-15).
+- Only one rank of Restore exists. A second would do the same thing for more MP, so its purpose is a question for Rett (G-08).
 - Item passives are named with amounts only. Nothing reads them, and gear does not reach combat yet.
 - Class change at the Tavern, rewards, stash, Tent and saves are phase 4.
 - Specials, forms and healing keep the original numbers and have not been tuned (P-17).
@@ -78,4 +78,4 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 
 Phase 3, the simulator and balance pass. Decide first what recovery between waves to assume, because it decides the result more than any other number. Phase 4 can also start: it does not need phase 3.
 
-Still needed from Rett: Elite ability uses (P-11), G-08 (Restore), P-15 (placement and names), the other provisional entries, and the open spec questions in `DECISIONS.md`.
+Still needed from Rett: what Restore 2 does (G-08), the Elite and Support names and types (P-15), the other provisional entries, and the open spec questions in `DECISIONS.md`.

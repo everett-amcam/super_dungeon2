@@ -18,7 +18,7 @@ export const steadyPolicy: Policy = (content, state) => {
   const toughest = [...enemies].sort((a, b) => b.str - a.str)[0] as Enemy;
   const longFight = enemies.reduce((sum, e) => sum + e.hp, 0) > 1.5 * state.party.reduce((sum, p) => sum + (p.hp > 0 ? physicalDamage(p, focus, roll, combat) : 0), 0);
   // Members choose in order, so later ones know which wounds and buffs are already being dealt with.
-  const healing = new Set<string>(), buffing = new Set<string>();
+  const healing = new Set<string>(), buffing = new Set<string>(), curing = new Set<string>();
   let rallying = false;
 
   const expected = (member: PartyMember, choice: Choice): number => {
@@ -64,6 +64,9 @@ export const steadyPolicy: Policy = (content, state) => {
     if (challenge && member.challenge === null && longFight) return command(challenge, toughest.id);
 
     if (longFight) {
+      const cure = choices.find((c) => c.ability.effects.length === 1 && c.ability.effects.some((e) => e.do === 'cleanse'));
+      const ill = state.party.find((p) => p.hp > 0 && !curing.has(p.id) && p.statuses.some((s) => (s.type === 'poison' || s.type === 'slow') && s.turns > 1));
+      if (cure && ill) { curing.add(ill.id); return command(cure, ill.id); }
       const striker = state.party.filter((p) => p.hp > 0 && !buffing.has(p.id)).sort((a, b) => b.str - a.str)[0];
       for (const kind of ['empower', 'fury']) {
         const buff = having(kind).filter((c) => c.ability.effects.length === 1).sort((a, b) => b.ability.mpCost - a.ability.mpCost)[0];

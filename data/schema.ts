@@ -80,8 +80,7 @@ export const effect = z.union([
   z.strictObject({ do: z.literal('lifelink'), to, turns, physicalDamageHealed: share }),
   z.strictObject({ do: z.literal('poison'), to, ...poison }),
   z.strictObject({ do: z.literal('slow'), to, chance: share, turns }),
-  /** Removes poison, Slow and stat drops. */
-  z.strictObject({ do: z.literal('cleanse'), to }),
+  z.strictObject({ do: z.literal('cleanse'), to, removes: z.array(z.enum(['poison', 'slow', 'stat-down'])).min(1) }),
   z.strictObject({ do: z.literal('gauge'), to, amount: positive }),
   z.strictObject({ do: z.literal('challenge'), to: z.literal('chosen') }),
   /** Takes the form and acts in it at once. */
@@ -182,6 +181,8 @@ export type EnemyArchetype = z.infer<typeof enemyArchetype>;
 export const enemyDef = z.strictObject({
   id, name: z.string(), world: id, archetype: archetypeId,
   ability: z.strictObject({ name: z.string(), kind: z.enum(['heavy-hit', 'orison', 'breath']), chance: share, element: element.optional() }).optional(),
+  /** What it is called as an Elite. */
+  eliteName: z.string().optional(),
   /** Which of support.types this enemy is. */
   supportType: id.optional(),
 }).refine((e) => (e.archetype === 'support') === (e.supportType !== undefined), 'supports, and only supports, have a supportType');
@@ -192,9 +193,9 @@ export const eliteRules = z.strictObject({
   statMultiplier: positive,
   scales: z.array(z.enum(['maxHp', 'str', 'def', 'int', 'mnd'])).min(1),
   actions: z.number().int().positive(),
-  /** How many of those actions may be the heavy hit or orison. */
-  maxAbilityUses: z.number().int().nonnegative(),
-});
+  /** How many of those actions may be the heavy hit or orison, by base archetype. */
+  maxAbilityUses: z.partialRecord(archetypeId, z.number().int().nonnegative()),
+}).refine((e) => e.baseArchetypes.every((b) => e.maxAbilityUses[b] !== undefined), 'every base archetype needs a maxAbilityUses');
 export type EliteRules = z.infer<typeof eliteRules>;
 /** On each action a Support casts its type's spell with this chance, and otherwise attacks. */
 export const supportRules = z.strictObject({
@@ -215,8 +216,8 @@ export const reward = z.enum(['consumable', 'gear']);
 export const wavesFile = file({
   wavesPerWorld: z.number().int().positive(),
   worlds: z.array(z.strictObject({ id, name: z.string(), bossActions: z.number().int().positive() })).min(1),
-  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support. Elites are not placed yet. */
-  compositions: z.array(z.string().regex(/^[WBCS]+$/).max(4)),
+  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support, E elite bruiser. */
+  compositions: z.array(z.string().regex(/^[WBCSE]+$/).max(4)),
   rewards: z.strictObject({
     offers: z.number().int().positive(), gearWaves: z.array(wave), bossGearPicks: z.number().int().positive(), bossLookaheadWaves: nonNegative,
   }),

@@ -262,7 +262,7 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
       case 'lifelink': addStatus(r, target, { type: 'lifelink', turns: effect.turns, share: effect.physicalDamageHealed }); break;
       case 'poison': tryStatus(r, target, effect.chance, { type: 'poison', turns: effect.turns, maxHpShare: effect.maxHpShare }); break;
       case 'slow': tryStatus(r, target, effect.chance, { type: 'slow', turns: effect.turns }); break;
-      case 'cleanse': for (const s of [...target.statuses]) if (s.type === 'poison' || s.type === 'slow' || s.type === 'stat-down') endStatus(r, target, s); break;
+      case 'cleanse': for (const s of [...target.statuses]) if ((effect.removes as string[]).includes(s.type)) endStatus(r, target, s); break;
       case 'gauge': if (target.side === 'party') addGauge(r, target, effect.amount); break;
       case 'challenge': {
         // An enemy answers one Challenge at a time, so a newer one replaces an older one.

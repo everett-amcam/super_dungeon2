@@ -9,7 +9,7 @@ import { heavyHitDamage } from '../engine/damage';
 import type { Combatant } from '../engine/stats';
 import { bestLoadout, equip } from './gear';
 import * as old from './legacy/model';
-import { averageRoll, bestSpell, eliteFoe, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
+import { averageRoll, bestSpell, eliteFoe, eliteWavesFor, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
 
 const SAMPLE_WAVES = [1, 15, 30, 45, 60, 75, 90];
 const { combat, targets, waves } = content;
@@ -86,11 +86,10 @@ function proposalDoc(): string {
     })];
   }));
 
-  // An Elite is measured on the waves where its base archetype appears, because Elites are not placed yet.
   const eliteRows = content.elite.baseArchetypes.flatMap((base) => {
     const ability = content.enemies.find((e) => e.archetype === base && e.ability)?.ability?.kind;
     if (!ability || ability === 'breath') throw new Error(`No Elite table for the ability of ${base}`);
-    const over = (value: (wave: number) => number, show: (n: number) => string) => waves.worlds.map((_, w) => show(mean(wavesFor(base, w).map(value))));
+    const over = (value: (wave: number) => number, show: (n: number) => string) => waves.worlds.map((_, w) => show(mean(eliteWavesFor(base, w).map(value))));
     const share = (group: 'tanks' | 'casters') => over((v) => mean(targets[group].map((c) => enemyHit(ability, eliteFoe(base, v), hero(c, v)) / hero(c, v).maxHp)), (n) => `${pct(n)} (${one(1 / n)})`);
     const label = `Elite ${byId(content.archetypes, base).name}`;
     return [
@@ -138,16 +137,20 @@ function proposalDoc(): string {
 
   // A rough budget, not a simulation: everyone alive, plain attacks only, one reference party.
   const party = ['barbarian', 'valkyrie', 'sorceress', 'bishop'];
-  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support' } as const;
+  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support', E: 'bruiser' } as const;
   const chanceOf = (world: string, a: string) => content.enemies.find((e) => e.world === world && e.archetype === a)?.ability?.chance ?? 0;
   const pressure = waves.compositions.map((comp, i) => [i + 1, comp, ...waves.worlds.map((world, w) => {
     const v = w * waves.wavesPerWorld + i + 1, heroes = party.map((c) => hero(c, v));
     let rounds = 0, lost = 0;
     for (const ch of comp) {
-      const a = letters[ch as keyof typeof letters], f = foe(a, v), p = chanceOf(world.id, a);
+      const a = letters[ch as keyof typeof letters], f = ch === 'E' ? eliteFoe(a, v) : foe(a, v), p = chanceOf(world.id, a);
       rounds += f.maxHp / heroes.reduce((s, h) => s + plainHit(h, f), 0);
       const single = (k: 'basic' | 'heavy-hit') => mean(heroes.map((h) => enemyHit(k, f, h) / h.maxHp)) / heroes.length;
-      lost += a === 'caster' ? p * mean(heroes.map((h) => enemyHit('orison', f, h) / h.maxHp)) + (1 - p) * single('basic') : p * single('heavy-hit') + (1 - p) * single('basic');
+      lost += a === 'caster' ? p * mean(heroes.map((h) => enemyHit('orison', f, h) / h.maxHp)) + (1 - p) * single('basic')
+        : a === 'support' ? (1 - content.support.castChance) * single('basic')
+        // Two tries at the ability, but it lands at most once.
+        : ch === 'E' ? (1 - (1 - p) ** 2) * single('heavy-hit') + (1 + (1 - p) ** 2) * single('basic')
+        : p * single('heavy-hit') + (1 - p) * single('basic');
     }
     return `${one(rounds)} / ${pct(lost)}`;
   })]);
@@ -162,7 +165,7 @@ function proposalDoc(): string {
 
 ${intro} Reasoning is in \`docs/NUMBERS.md\`. \`docs/DECISIONS.md\` says which values are confirmed.
 
-Assumptions: character level equals the wave, average roll, no gear, no buffs, no debuffs. "4.1 (3.9-4.4)" is the average over the waves of a world where that enemy appears, then the lowest and highest. Support is not placed in waves yet, so it uses every non-boss wave.
+Assumptions: character level equals the wave, average roll, no gear, no buffs, no debuffs. "4.1 (3.9-4.4)" is the average over the waves of a world where that enemy appears, then the lowest and highest.
 
 ## Party to enemy: target hits to kill
 
@@ -188,7 +191,7 @@ ${incoming('casters')}
 
 ## Elites
 
-A Bruiser or Caster with stats x${content.elite.statMultiplier} and ${content.elite.actions} actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and an Elite can hit the same character with every action. Elites have no targets of their own. These numbers follow from the base enemy.
+A Bruiser or Caster with stats x${content.elite.statMultiplier} and ${content.elite.actions} actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and both actions can hit the same character, though an Elite Bruiser uses its heavy hit at most once a round. Elite Bruisers are measured on their own wave. Elite Casters are not placed in any wave, so they use the waves of plain Casters. Elites have no targets of their own. These numbers follow from the base enemy.
 
 ${table(['Enemy', 'Measure', ...worldHead], eliteRows)}
 
@@ -232,7 +235,7 @@ ${table(['Wave', 'Barbarian damage', 'Hits to kill a Weakling', "Sorceress's bes
 
 ## Pressure per wave: rounds to clear / average HP share each member loses per round
 
-Arithmetic, not a simulation: ${party.map(className).join(', ')}, all alive, plain attacks only, no healing, and enemies hit for as long as the wave lasts. It overstates losses because dead enemies stop hitting.
+Arithmetic, not a simulation: ${party.map(className).join(', ')}, all alive, plain attacks only, no healing, and enemies hit for as long as the wave lasts. It overstates losses because dead enemies stop hitting. Support spells are left out.
 
 ${table(['Wave in world', 'Enemies', ...worldHead], pressure)}
 `;

@@ -14,6 +14,8 @@ describe('waves', () => {
   it('follow the wave table, with a boss at the end of each world', () => {
     expect(spawnsForWave(real, 1)).toEqual([{ enemy: 'rat' }]);
     expect(spawnsForWave(real, 24).map((s) => s.enemy)).toEqual(['mummy', 'thief', 'sand-worm']);
+    expect(spawnsForWave(real, 14)).toEqual([{ enemy: 'kobold' }, { enemy: 'goblin', elite: true }, { enemy: 'kobold' }]);
+    expect([8, 26, 43, 53, 71, 88].map((w) => spawnsForWave(real, w).find((s) => real.enemies.find((e) => e.id === s.enemy)!.supportType)?.enemy)).toEqual(['hedge-witch', 'scorpion-priest', 'gravebinder', 'moss-druid', 'ash-viper', 'nightgaunt']);
     expect([15, 30, 45, 60, 75, 90].map((w) => spawnsForWave(real, w).map((s) => s.enemy).join())).toEqual(['white-dragon', 'blue-dragon', 'black-dragon', 'green-dragon', 'red-dragon', 'king-in-yellow']);
     expect(() => spawnsForWave(real, 91)).toThrow();
     expect(() => spawnsForWave(real, 0)).toThrow();
@@ -52,16 +54,17 @@ describe('Elites', () => {
     let split = 0;
     for (let seed = 0; seed < 30; seed++) {
       const acts = byEnemy(play(sure, scene(sure, { level: 90, wave: 40, seed, spawns: [{ enemy: 'goblin', elite: true }] })).events);
-      expect(acts.map((a) => a.action)).toEqual(['heavy-hit', 'heavy-hit']);
+      expect(acts.map((a) => a.action).sort()).toEqual(['attack', 'heavy-hit']);
       if (acts[0]!.targets[0] !== acts[1]!.targets[0]) split++;
     }
     expect(split).toBeGreaterThan(10);
   });
 
   it('use their ability no more often than the data allows', () => {
-    const once = testContent((c) => { c.elite.maxAbilityUses = 1; for (const e of c.enemies) if (e.ability) e.ability.chance = 1; });
-    const acts = byEnemy(play(once, scene(once, { level: 90, wave: 40, spawns: [{ enemy: 'goblin', elite: true }] })).events);
-    expect(acts.map((a) => a.action).sort()).toEqual(['attack', 'heavy-hit']);
+    const twice = testContent((c) => { c.elite.maxAbilityUses.bruiser = 2; for (const e of c.enemies) if (e.ability) e.ability.chance = 1; });
+    const acts = (c: typeof sure, base: string) => byEnemy(play(c, scene(c, { level: 90, wave: 40, spawns: [{ enemy: base, elite: true }] })).events).map((a) => a.action);
+    expect(acts(twice, 'goblin')).toEqual(['heavy-hit', 'heavy-hit']);
+    expect(acts(sure, 'kobold')).toEqual(['orison', 'orison']);
   });
 
   it('exist only for bruisers and casters', () => {
@@ -71,18 +74,18 @@ describe('Elites', () => {
 
 describe('Supports', () => {
   it('a healer restores 25% to the most wounded ally, and attacks when nobody else is wounded', () => {
-    const state = scene(sure, { spawns: [{ enemy: 'test-healer' }, { enemy: 'rat' }, { enemy: 'rat' }] });
+    const state = scene(sure, { spawns: [{ enemy: 'hedge-witch' }, { enemy: 'rat' }, { enemy: 'rat' }] });
     enemy(state, 2).hp = 300_000;
     enemy(state, 3).hp = 500_000;
     const { events } = play(sure, state);
     expect(only(events, 'heal').find((e) => e.source === 'enemy-1')).toMatchObject({ target: 'enemy-2', amount: 250_000 });
-    expect(byEnemy(play(sure, scene(sure, { spawns: [{ enemy: 'test-healer' }] })).events).map((a) => a.action)).toEqual(['attack']);
+    expect(byEnemy(play(sure, scene(sure, { spawns: [{ enemy: 'hedge-witch' }] })).events).map((a) => a.action)).toEqual(['attack']);
   });
 
   it('a poisoner and a slower reach the whole party with the spells players use', () => {
     const hits = { poison: 0, slow: 0 };
     for (let seed = 0; seed < 50; seed++) {
-      const { state } = play(sure, scene(sure, { seed, spawns: [{ enemy: 'test-poisoner' }, { enemy: 'test-slower' }] }));
+      const { state } = play(sure, scene(sure, { seed, spawns: [{ enemy: 'scorpion-priest' }, { enemy: 'gravebinder' }] }));
       for (const p of state.party) { if (has(p, 'poison')) hits.poison++; if (has(p, 'slow')) hits.slow++; }
     }
     expect(hits.poison / 200).toBeCloseTo(0.7, 0);
@@ -92,7 +95,7 @@ describe('Supports', () => {
 
   it('cast about half the time', () => {
     let casts = 0;
-    for (let seed = 0; seed < 200; seed++) if (byEnemy(play(content, scene(content, { seed, spawns: [{ enemy: 'test-poisoner' }] })).events)[0]!.action === 'support') casts++;
+    for (let seed = 0; seed < 200; seed++) if (byEnemy(play(content, scene(content, { seed, spawns: [{ enemy: 'scorpion-priest' }] })).events)[0]!.action === 'support') casts++;
     expect(casts).toBeGreaterThan(70);
     expect(casts).toBeLessThan(130);
   });

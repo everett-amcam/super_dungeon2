@@ -50,7 +50,7 @@
       "mp": {"base": 20, "perLevel": 5, "compoundRate": 1.05, "cap": 999},
       "abilities": [
         {"id": "heal1", "level": 1},
-        {"id": "empower1", "level": 1},
+        {"id": "empower1", "level": 1}, {"id": "restore", "level": 1},
         {"id": "heal2", "level": 10},
         {"id": "empower2", "level": 18},
         {"id": "revive", "level": 25},
@@ -73,7 +73,7 @@
       "abilities": [
         {"id": "heal1", "level": 1},
         {"id": "rally", "level": 1},
-        {"id": "empower1", "level": 16},
+        {"id": "empower1", "level": 16}, {"id": "restore", "level": 16},
         {"id": "heal2", "level": 25},
         {"id": "empower2", "level": 32},
         {"id": "fury", "level": 35},
@@ -128,7 +128,7 @@
         {"id": "frost1", "level": 16},
         {"id": "hydro1", "level": 16},
         {"id": "poison", "level": 16},
-        {"id": "empower1", "level": 16},
+        {"id": "empower1", "level": 16}, {"id": "restore", "level": 16},
         {"id": "heal2", "level": 25},
         {"id": "fire2", "level": 25},
         {"id": "empower2", "level": 33},

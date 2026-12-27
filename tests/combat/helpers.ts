@@ -11,17 +11,12 @@ type EventOf<T extends BattleEvent['type']> = Extract<BattleEvent, { type: T }>;
 export const only = <T extends BattleEvent['type']>(events: readonly BattleEvent[], type: T): EventOf<T>[] =>
   events.filter((e): e is EventOf<T> => e.type === type);
 
-/** The three kinds of Support, which have no named enemies yet (P-15). */
-export const SUPPORTS = ['healer', 'poisoner', 'slower'] as const;
-
 /**
- * Game data with the damage roll fixed at 1.7, so expected numbers can be worked out, plus one
- * stand-in enemy for each kind of Support. `change` edits this copy only.
+ * Game data with the damage roll fixed at 1.7, so expected numbers can be worked out. `change` edits this copy only.
  */
 export function testContent(change: (c: Content) => void = () => {}): Content {
   const c = structuredClone(real);
   c.combat.roll = { min: 1.7, max: 1.7 };
-  for (const type of SUPPORTS) c.enemies.push({ id: `test-${type}`, name: `Test ${type}`, world: 'overworld', archetype: 'support', supportType: type });
   change(c);
   return c;
 }
