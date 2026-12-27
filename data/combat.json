@@ -1,10 +1,7 @@
 {
   "provisional": [
     {"path": "spellTierPower", "decision": "P-05"},
-    {"path": "empowerMultiplier", "decision": "P-04"},
-    {"path": "rage.damageMultiplier", "decision": "P-04"},
-    {"path": "damageMultiplierCap", "decision": "P-04"},
-    {"path": "priorityTiers.slowed", "decision": "P-09"}
+    {"path": "empowerMultiplier", "decision": "P-16"}
   ],
   "roll": {"min": 1.5, "max": 1.95},
   "minDamage": 1,

@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { byId, content, rawFiles } from '../data/index';
 import * as schema from '../data/schema';
+import { asElite } from '../engine/stats';
 import { bestLoadout, budgetOf, canEquip, pointsOf } from '../sim/gear';
-import { enemyHit, foe, hero, plainHit, wavesFor } from '../sim/measure';
+import { eliteFoe, enemyHit, foe, hero, plainHit, wavesFor } from '../sim/measure';
 
 const { targets, waves, proficiency, items } = content;
 const unique = (ids: string[]) => expect(ids).toEqual([...new Set(ids)]);
@@ -17,6 +18,8 @@ describe('data files', () => {
   it('refers only to things that exist', () => {
     for (const c of content.classes) for (const a of c.abilities) byId(content.abilities, a.id);
     for (const e of content.enemies) { byId(waves.worlds, e.world); byId(content.archetypes, e.archetype); }
+    for (const base of content.elite.baseArchetypes) byId(content.archetypes, base);
+    for (const t of content.support.types) if (t.cast.kind === 'ability') byId(content.abilities, t.cast.ability);
     for (const id of [targets.referenceAttacker, ...targets.tanks, ...targets.casters]) byId(content.classes, id);
     expect(proficiency.classes.map((p) => p.class).sort()).toEqual(content.classes.map((c) => c.id).sort());
     for (const list of Object.values(targets.partyHitsToKill)) expect(list).toHaveLength(waves.worlds.length);
@@ -66,6 +69,22 @@ describe('curves meet the hits-to-kill targets on every wave where the enemy app
     for (const c of content.classes) for (const a of content.archetypes) for (const w of worlds) for (const wave of wavesFor(a.id, w)) {
       expect(plainHit(hero(c.id, wave), foe(a.id, wave), content.combat.roll.min), `${c.id} on ${a.id}, wave ${wave}`).toBeGreaterThan(content.combat.minDamage);
     }
+  });
+});
+
+describe('elites', () => {
+  it.each(content.elite.baseArchetypes)('an elite %s has its base stats raised, at the same level', (base) => {
+    for (const wave of [1, 45, 89]) {
+      const plain = foe(base, wave), elite = eliteFoe(base, wave);
+      expect(elite.level).toBe(plain.level);
+      for (const stat of content.elite.scales) expect(Math.abs(elite[stat] - plain[stat] * content.elite.statMultiplier), `${stat}, wave ${wave}`).toBeLessThanOrEqual(0.5 + 1e-6);
+    }
+  });
+
+  it('raises only the listed stats and leaves the base enemy alone', () => {
+    const plain = foe('bruiser', 45), before = { ...plain };
+    expect(asElite(plain, { ...content.elite, scales: ['str'] })).toEqual({ ...before, str: Math.round(before.str * content.elite.statMultiplier) });
+    expect(plain).toEqual(before);
   });
 });
 

@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27, end of session 1. Phase 1 (numbers and data) is drafted and waiting for Rett's review. Phase 2 (combat engine) has not started.
+Last updated 2026-12-27. Rett has settled the combat questions that blocked phase 2 (combat engine), so it can begin. It has not started. The rest of phase 1 (numbers and data) is drafted and waiting for Rett's review.
 
 ## Start here
 
@@ -51,6 +51,8 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 ## Not done
 
 - No combat resolution, run layer, simulator or rendering.
+- Support and Elite enemies have rules in `data/enemies.json`, but no named enemies and no place in the waves (P-15).
+- Restore is not in the data. Supports will inflict poison and Slow, so the party needs a cure (G-08).
 - Specials, Sylvan form abilities, Challenge, Guard and enemy ability effects are described in `CURRENT_GAME.md` and `SPEC.md`, but are not data yet.
 - Item passives are named with amounts only. Nothing reads them.
 - Healing, MP and Special numbers have not been checked against the new HP curves.
@@ -60,6 +62,7 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 
 ## Next
 
-1. Apply Rett's answers to `DECISIONS.md`, the spec and the data.
-2. Phase 2: state, commands and events; then turn order, the basic attack, statuses, the classes one at a time, and enemy actions. Put Specials and form abilities in data first.
-3. Exit test: a scripted 90-wave run completes and replays identically from its seed.
+1. Phase 2: state, commands and events; then turn order, the basic attack, statuses, the classes one at a time, and enemy actions. Put Specials and form abilities in data first.
+2. Exit test: a scripted 90-wave run completes and replays identically from its seed.
+
+Still needed from Rett: P-15 (placement and names), G-08 (Restore), the other provisional entries, and the open spec questions in `DECISIONS.md`.

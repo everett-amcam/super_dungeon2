@@ -1,6 +1,6 @@
 # Numbers proposal
 
-Everything here is provisional until Rett confirms it. The tables are generated: [`tables/legacy.md`](tables/legacy.md) for the current game, [`tables/proposal.md`](tables/proposal.md) for the proposal. This page explains the choices. Decision IDs refer to [`DECISIONS.md`](DECISIONS.md).
+Everything here is provisional unless [`DECISIONS.md`](DECISIONS.md) lists it as confirmed. The tables are generated: [`tables/legacy.md`](tables/legacy.md) for the current game, [`tables/proposal.md`](tables/proposal.md) for the proposal. This page explains the choices. Decision IDs refer to [`DECISIONS.md`](DECISIONS.md).
 
 ## How hits are counted
 
@@ -16,7 +16,9 @@ Everything here is provisional until Rett confirms it. The tables are generated:
 
 ## Choices
 
-**Targets (P-01).** Party hits to kill stay nearly flat across worlds. Weaklings and Casters stay at two hits so that area damage always has a job. Bruisers and Elites rise a little to absorb later buffs. Bosses rise from 12 to 19 hits, mostly in the first three worlds. That keeps the length of a boss fight steady as Empower ranks arrive, and leaves extra actions to make bosses harder, as the spec asks. Enemy shares are the same in every world. The spec sets the bruiser's 25% and 60 to 70%, and the rest are placed around it.
+**Targets (P-01).** Party hits to kill stay nearly flat across worlds. Weaklings and Casters stay at two hits so that area damage always has a job. Bruisers rise a little to absorb later buffs. Bosses rise from 12 to 19 hits, mostly in the first three worlds. That keeps the length of a boss fight steady as Empower ranks arrive, and leaves extra actions to make bosses harder, as the spec asks. Enemy shares are the same in every world. The spec sets the bruiser's 25% and 60 to 70%, and the rest are placed around it.
+
+**Elites have no targets.** An Elite is a Bruiser or Caster with stats x1.1 and two actions, so its numbers follow from its base. It takes about 5 hits as a Bruiser and 2 as a Caster, against the 7 to 9 first drafted for a separate Elite stat line. The danger is in the second action: two heavy hits from an Elite Bruiser on the same Sorceress, Bishop or Shaman in one round KO them from full HP on every wave. No other class falls to two.
 
 **Difficulty between worlds** therefore comes from ability chances (50% to 100% for bruisers), stronger orison debuffs, boss actions and wave composition, not from bigger numbers.
 
@@ -26,7 +28,7 @@ Everything here is provisional until Rett confirms it. The tables are generated:
 
 **Spell tiers (P-05).** The multipliers become 0.7, 0.8, 0.9 and 1.2 for Omni. A Sorceress then deals about 60% of a Barbarian hit at wave 1, matches it around wave 15, and leads by about a quarter in the 40s and by about two times once she has Omni, to every enemy at once. The gap between tiers is small, so tier 3 may not justify six times the MP of tier 1. The simulator should look at that together with MP growth (P-13).
 
-**Rage and the cap (P-04).** Rage today replaces the roll with 3.0. Replacing it with 2.0 would give only about a quarter more damage than a normal hit, for double damage taken. The proposal instead doubles the finished damage, which also makes the x4 cap meaningful: Rage x2 and Empower 3 x2 reach it exactly.
+**Rage and the cap (confirmed 2026-12-27).** Rage today replaces the roll with 3.0. Replacing it with 2.0 would give only about a quarter more damage than a normal hit, for double damage taken. The rebuild instead doubles the finished damage, which also makes the x4 cap meaningful: Rage x2 and Empower 3 x2 reach it exactly.
 
 **Paladin (P-06).** Base HP 28, STR 6, DEF 8, INT 4, MND 6. It starts with the highest DEF of any class, and its MND makes up for growing only +1 a level. The four stats add up to 24, between the Barbarian's 23 and the Monk's 25. Its heavy-hit share sits inside the tank band on every wave where Bruisers appear.
 

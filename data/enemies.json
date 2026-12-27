@@ -5,7 +5,8 @@
     {"path": "archetypes.2.curves.int", "decision": "P-03"},
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},
     {"path": "archetypes.3", "decision": "P-11"},
-    {"path": "archetypes.4", "decision": "P-11"}
+    {"path": "elite.scales.0", "decision": "P-11"},
+    {"path": "support", "decision": "P-11"}
   ],
   "archetypes": [
     {
@@ -50,26 +51,13 @@
     {
       "id": "support",
       "name": "Support",
-      "role": "Heals or buffs its allies",
+      "role": "Attacks, or casts by type: heals an ally, poisons the party, or slows the party",
       "curves": {
         "hp": {"base": 32.6, "perWave": 7.6, "perWorld": 0},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},
         "str": {"base": 7.2, "perWave": 1.88, "perWorld": 0},
         "def": {"base": 3.6, "perWave": 0.9, "perWorld": 4.5},
         "int": {"base": 4, "perWave": 1, "perWorld": 5},
-        "mnd": {"base": 4.4, "perWave": 1.1, "perWorld": 5.5}
-      }
-    },
-    {
-      "id": "elite",
-      "name": "Elite",
-      "role": "Rare mini-boss with two actions per round",
-      "curves": {
-        "hp": {"base": 75.3, "perWave": 21, "perWorld": 17.4},
-        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
-        "str": {"base": 10.7, "perWave": 3.66, "perWorld": 0},
-        "def": {"base": 4.8, "perWave": 1.2, "perWorld": 6},
-        "int": {"base": 5.2, "perWave": 1.3, "perWorld": 6.5},
         "mnd": {"base": 4.4, "perWave": 1.1, "perWorld": 5.5}
       }
     },
@@ -87,6 +75,15 @@
       }
     }
   ],
+  "elite": {"baseArchetypes": ["bruiser", "caster"], "statMultiplier": 1.1, "scales": ["maxHp", "str", "def", "int", "mnd"], "actions": 2},
+  "support": {
+    "castChance": 0.5,
+    "types": [
+      {"id": "healer", "cast": {"kind": "heal", "target": "most-wounded-ally", "maxHpShare": 0.25}},
+      {"id": "poisoner", "cast": {"kind": "ability", "target": "party", "ability": "poison"}},
+      {"id": "slower", "cast": {"kind": "ability", "target": "party", "ability": "slow"}}
+    ]
+  },
   "enemies": [
     {"id": "rat", "name": "Rat", "world": "overworld", "archetype": "weakling"},
     {

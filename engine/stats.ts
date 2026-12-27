@@ -1,4 +1,4 @@
-import type { ClassDef, EnemyArchetype, LinearCurve } from '../data/schema';
+import type { ClassDef, EliteRules, EnemyArchetype, LinearCurve } from '../data/schema';
 
 export interface Combatant {
   level: number;
@@ -56,4 +56,11 @@ export function enemyAtWave(archetype: EnemyArchetype, wave: number, wavesPerWor
     maxHp: at(curves.hp), maxMp: at(curves.mp),
     str: at(curves.str), def: at(curves.def), int: at(curves.int), mnd: at(curves.mnd),
   };
+}
+
+/** Raises the stats of an enemy built from its base archetype. Its level stays the wave number. */
+export function asElite(base: Combatant, rules: EliteRules): Combatant {
+  const elite = { ...base };
+  for (const stat of rules.scales) elite[stat] = Math.round(Number((base[stat] * rules.statMultiplier).toFixed(6)));
+  return elite;
 }

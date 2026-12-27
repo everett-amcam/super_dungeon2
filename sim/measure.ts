@@ -1,7 +1,7 @@
 import { byId, content } from '../data/index';
 import type { ArchetypeId } from '../data/schema';
 import { heavyHitDamage, magicDamage, physicalDamage } from '../engine/damage';
-import { characterAtLevel, enemyAtWave, type Combatant } from '../engine/stats';
+import { asElite, characterAtLevel, enemyAtWave, type Combatant } from '../engine/stats';
 
 export type AttackKind = 'basic' | 'heavy-hit' | 'orison';
 
@@ -12,6 +12,7 @@ export const lastWave = waves.worlds.length * waves.wavesPerWorld;
 /** Characters enter wave n at level n: everyone starts at 1 and gains one level per wave survived. */
 export const hero = (classId: string, wave: number): Combatant => characterAtLevel(byId(content.classes, classId), wave);
 export const foe = (archetype: ArchetypeId, wave: number): Combatant => enemyAtWave(byId(content.archetypes, archetype), wave, waves.wavesPerWorld);
+export const eliteFoe = (base: ArchetypeId, wave: number): Combatant => asElite(foe(base, wave), content.elite);
 
 export const plainHit = (attacker: Combatant, target: Combatant, roll = averageRoll): number => physicalDamage(attacker, target, roll, combat);
 
@@ -35,11 +36,11 @@ export function bestSpell(classId: string, wave: number, target: Combatant): { n
 }
 
 /** The letter each archetype uses in the wave compositions. Bosses have the last wave to themselves. */
-const compositionLetter: Record<Exclude<ArchetypeId, 'boss'>, string> = { weakling: 'W', bruiser: 'B', caster: 'C', support: 'S', elite: 'E' };
+const compositionLetter: Record<Exclude<ArchetypeId, 'boss'>, string> = { weakling: 'W', bruiser: 'B', caster: 'C', support: 'S' };
 
 /**
- * The waves of a world (counted from 0) where an archetype appears. Support and Elite are not
- * placed yet, so they are measured on every non-boss wave.
+ * The waves of a world (counted from 0) where an archetype appears. Support is not placed yet,
+ * so it is measured on every non-boss wave.
  */
 export function wavesFor(archetype: ArchetypeId, world: number): number[] {
   const first = world * waves.wavesPerWorld + 1;

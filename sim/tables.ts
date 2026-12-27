@@ -9,7 +9,7 @@ import { heavyHitDamage } from '../engine/damage';
 import type { Combatant } from '../engine/stats';
 import { bestLoadout, equip } from './gear';
 import * as old from './legacy/model';
-import { averageRoll, bestSpell, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
+import { averageRoll, bestSpell, eliteFoe, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
 
 const SAMPLE_WAVES = [1, 15, 30, 45, 60, 75, 90];
 const { combat, targets, waves } = content;
@@ -86,6 +86,20 @@ function proposalDoc(): string {
     })];
   }));
 
+  // An Elite is measured on the waves where its base archetype appears, because Elites are not placed yet.
+  const eliteRows = content.elite.baseArchetypes.flatMap((base) => {
+    const ability = content.enemies.find((e) => e.archetype === base && e.ability)?.ability?.kind;
+    if (!ability || ability === 'breath') throw new Error(`No Elite table for the ability of ${base}`);
+    const over = (value: (wave: number) => number, show: (n: number) => string) => waves.worlds.map((_, w) => show(mean(wavesFor(base, w).map(value))));
+    const share = (group: 'tanks' | 'casters') => over((v) => mean(targets[group].map((c) => enemyHit(ability, eliteFoe(base, v), hero(c, v)) / hero(c, v).maxHp)), (n) => `${pct(n)} (${one(1 / n)})`);
+    const label = `Elite ${byId(content.archetypes, base).name}`;
+    return [
+      [label, 'Hits to kill', ...over((v) => eliteFoe(base, v).maxHp / plainHit(hero(targets.referenceAttacker, v), eliteFoe(base, v)), one)],
+      [label, `${ability.replace('-', ' ')} on a tank`, ...share('tanks')],
+      [label, `${ability.replace('-', ' ')} on a caster`, ...share('casters')],
+    ];
+  });
+
   const heavy = content.classes.map((c) => [c.name, ...SAMPLE_WAVES.map((w) => {
     const h = hero(c.id, w); return pct(heavyHitDamage(foe('bruiser', w), h, combat) / h.maxHp);
   })]);
@@ -124,7 +138,7 @@ function proposalDoc(): string {
 
   // A rough budget, not a simulation: everyone alive, plain attacks only, one reference party.
   const party = ['barbarian', 'valkyrie', 'sorceress', 'bishop'];
-  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support', E: 'elite' } as const;
+  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support' } as const;
   const chanceOf = (world: string, a: string) => content.enemies.find((e) => e.world === world && e.archetype === a)?.ability?.chance ?? 0;
   const pressure = waves.compositions.map((comp, i) => [i + 1, comp, ...waves.worlds.map((world, w) => {
     const v = w * waves.wavesPerWorld + i + 1, heroes = party.map((c) => hero(c, v));
@@ -146,9 +160,9 @@ function proposalDoc(): string {
 
   return `# Hits-to-kill proposal and the curves that meet it
 
-${intro} Reasoning is in \`docs/NUMBERS.md\`. Everything here is provisional.
+${intro} Reasoning is in \`docs/NUMBERS.md\`. \`docs/DECISIONS.md\` says which values are confirmed.
 
-Assumptions: character level equals the wave, average roll, no gear, no buffs, no debuffs. "4.1 (3.9-4.4)" is the average over the waves of a world where that enemy appears, then the lowest and highest. Support and Elite are not placed in waves yet, so they use every non-boss wave.
+Assumptions: character level equals the wave, average roll, no gear, no buffs, no debuffs. "4.1 (3.9-4.4)" is the average over the waves of a world where that enemy appears, then the lowest and highest. Support is not placed in waves yet, so it uses every non-boss wave.
 
 ## Party to enemy: target hits to kill
 
@@ -171,6 +185,12 @@ ${incoming('tanks')}
 Average of ${targets.casters.map(className).join(', ')}.
 
 ${incoming('casters')}
+
+## Elites
+
+A Bruiser or Caster with stats x${content.elite.statMultiplier} and ${content.elite.actions} actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and an Elite can hit the same character with every action. Elites have no targets of their own. These numbers follow from the base enemy.
+
+${table(['Enemy', 'Measure', ...worldHead], eliteRows)}
 
 ## Bruiser heavy hit against every class
 

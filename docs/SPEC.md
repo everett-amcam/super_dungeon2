@@ -72,7 +72,7 @@ The party is always Red, Blue, Green and Yellow, and each wears one of nine clas
 | Ninja | Spellblade | Night Slash |
 | Shaman | Spells and Prayers | Elemental Fury |
 | Monk | Arts: Rapid, Zen, Focus, Kick; no MP | Nirvana Fist |
-| Sylvan | Shift into Bear, Unicorn or Cobra for 3 uncontrolled turns | Phoenix Form |
+| Sylvan | Shift into Bear, Unicorn or Cobra for 3 actions, including the Shift turn | Phoenix Form |
 | Paladin | Challenge, Aura, Guard; no MP | Chivalrous Code |
 
 **Systems carried over, with numbers retuned**
@@ -80,7 +80,7 @@ The party is always Red, Blue, Green and Yellow, and each wears one of nine clas
 - **Limit gauges and Specials.** The gauge fills from damage taken as a share of max HP, plus a small kill credit. At 100% the Attack command becomes the class Special. It resets on use, on KO and at the Tavern.
 - **Rally.** A free party restore of HP and MP.
 - **Lifelink.** Heals 50% of physical damage dealt. It does not apply to spell damage.
-- **Priority tiers.** Tier 0 specials, 1 always-first, 2 boss breath, 3 normal, 4 always-last, with a random speed roll inside a tier.
+- **Priority tiers.** Tier 0 specials, 1 always-first, 2 boss breath, 3 normal, 4 always-last, 5 slowed, with a random speed roll inside a tier. Slow moves all of its target’s actions to tier 5, except Specials, which stay in tier 0.
 
 **Fix carried into the rebuild:** the Monk’s MND growth is never applied in the current game. Growth comes from the class data file in the rebuild.
 
@@ -149,7 +149,8 @@ The four stats and the subtractive damage formulas stay; the numbers around them
 **Changes**
 
 - **HP growth.** The current 5% compounding HP growth outruns linear damage, which makes plain hits lethal early and negligible late. Player and enemy HP grow roughly in line with damage in the rebuild.
-- **Multiplier stack.** Empower, Fury and Rage are compressed and capped so enemy HP does not need to balloon to absorb them. The current values are Empower x1.5 / x3 / x5 and Rage x3.0. Starting values for the simulator: Empower x1.25 / x1.5 / x2, Rage x2, Fury unchanged at two attacks, combined cap x4.
+- **Multiplier stack.** Empower, Fury and Rage are compressed and capped so enemy HP does not need to balloon to absorb them. The current values are Empower x1.5 / x3 / x5 and Rage x3.0. Starting values for the simulator: Empower x1.25 / x1.5 / x2, Rage x2, Fury unchanged at two attacks, combined cap x4. Rage doubles the finished damage. The cap applies to Empower times Rage on each hit. Fury’s second attack does not count toward the cap and does not get Rage. Challenge’s double damage sits outside the cap.
+- **Stat drops.** Effects that lower a stat work on both sides, enemies included.
 - **Stat buffs.** Buffs that raise a stat (Justice, Wisdom) apply before the formula and are outside the cap.
 - **Damage reduction.** Reductions from different sources multiply together.
 
@@ -167,11 +168,13 @@ Enemies come in five archetypes plus bosses, and the main late-game threat is a 
 | Weakling | Basic attacker, low HP |
 | Bruiser | High HP, single-target heavy hit |
 | Caster | Area orison against the whole party |
-| Support | Heals or buffs its allies |
-| Elite | Rare mini-boss with two actions per round |
+| Support | Attacks, or casts by type: heals an ally, poisons the party or slows the party |
+| Elite | A Caster or Bruiser with 10% increased stats and two actions per round |
 | Boss | Wave 15 of each world, several actions per round |
 
 - **Bruiser ability.** A heavy physical hit through the normal formula in which DEF counts double: (level + STR) x 3 - 2 x (level + DEF). The tuning target is about 25% of a Barbarian’s, Monk’s or Paladin’s HP and 60 to 70% of a caster’s. Challenge, Guard and Protection all reduce it. This replaces the current “20% of the bruiser’s own max HP” rule.
+- **Elite.** Usually a Caster or Bruiser with 10% increased stats. It has access to a bruiser ability or an orison, and two actions instead of one.
+- **Support.** It either attacks or casts, depending on its type: a healing spell on an allied enemy, a poison spell against the party, or a slow spell against the party.
 - **Targeting.** Each enemy picks a random living character before the round resolves. Challenge is the only way to redirect attacks.
 - **Bosses.** Bosses get harder through more actions per round, not larger health pools. Starting proposal: two actions in worlds 1 to 3, three in worlds 4 to 6.
 - **Final world.** The “???” world keeps its own enemies: Mi-go, Shoggoth and Elder.
@@ -289,7 +292,7 @@ These points were proposed during design but not explicitly confirmed, or not ye
 - Wiping on the fallen party’s own wave counts as failing to clear it, so the old drop is overwritten.
 - Boss gear draws from about 10 waves ahead on the loot table.
 - Consumables take effect when picked, as in the current game.
-- The starting multiplier values (Empower x1.25 / x1.5 / x2, Rage x2, cap x4) and boss action counts (two, then three) are proposals for the simulator.
+- The starting Empower values (x1.25 / x1.5 / x2) and boss action counts (two, then three) are proposals for the simulator.
 
 **Open questions**
 
@@ -298,7 +301,7 @@ These points were proposed during design but not explicitly confirmed, or not ye
 - [ ] Which categories can each class equip, and what are the Head categories?
 - [ ] Which classes can dual wield, and how does an off-hand weapon add damage?
 - [ ] What are the named items and their passives?
-- [ ] What do Support and Elite enemies do in each world?
+- [ ] Which waves and worlds do Support and Elite enemies appear in, and what are they called?
 - [ ] What actions does each boss have, and do Dragon Breath and Annihilate stay at 25% of max HP?
 - [ ] Does a Tent revive KO’d characters?
 - [ ] Do KO’d characters still miss the level-up after a wave?

@@ -10,10 +10,19 @@ From the spec (2026-12-25) and the session brief (2026-12-27). Only points that 
 
 - The spec wins for the rebuild, `game.js` wins for how the current game behaves, and the README comes last.
 - The Monk's MND growth is applied in the rebuild.
-- Slow moves the target to the bottom of the turn order. Its exact place is P-09.
+- Slow moves the target to the bottom of the turn order. Its exact place is below.
 - Taunt is replaced by the Paladin's Challenge as the only way to redirect attacks.
 - `ephaugh/superdungeon` stays live and is never pushed to.
 - No logic branches on a class name, and every balance change ships with a run showing its effect.
+
+Confirmed by Rett on 2026-12-27, after session 1:
+
+- **Rage and the cap (was P-04).** Rage doubles the finished damage. Empower and Rage multiply together, capped at x4 per hit. Fury's second attack does not count toward the cap and does not get Rage. Challenge's double damage sits outside the cap.
+- **Slow (was P-09).** Tier 5, below always-last. A slowed actor's actions all go there, except Specials, which stay first. Inside the tier, the normal order applies, then the speed roll. A slowed boss's breath therefore comes last but still happens.
+- **Stat drops work on enemies (was G-01).** The simulator must count Frost and Hydro as real party buffs.
+- **A Sylvan form lasts 3 actions, including the Shift turn (was G-10).**
+- **Elite.** In Rett's words: "usually a Caster or Bruiser with 10% increased stats, access to a Bruiser Ability or Orison, and have two actions instead of 1."
+- **Support.** In Rett's words: "either attacks or depending on the type of support it will cast a healing spell on an allied enemy, cast a poison spell against the player party, or a slow spell against the party."
 
 ## Provisional
 
@@ -27,9 +36,6 @@ Linear, `base + perLevel x level`. Per level: Barbarian 28, Monk and Paladin 26,
 
 ### P-03 Enemy HP, STR and Caster INT
 Straight-line curves per archetype replace the compounding HP and the archetype multipliers. Enemy STR is a bit more than twice the current value, because the spec's bruiser formula cannot reach its own targets otherwise. DEF and MND are unchanged.
-
-### P-04 Rage, Empower and the x4 cap
-The spec says "Rage x2" and "combined cap x4". Read as: Rage doubles the finished damage instead of replacing the roll. Empower and Rage multiply together, and the product is capped at x4. Still to settle inside this: whether Fury's second attack counts toward the cap (proposed: no, the cap is per hit), whether that second hit gets Rage (today it does not), and whether Challenge's double damage sits outside the cap (proposed: yes).
 
 ### P-05 Spell tier multipliers
 0.7, 0.8, 0.9 and Omni 1.2, replacing 1, 2, 3 and 5. With the old values one tier 3 spell would kill a whole normal wave.
@@ -57,14 +63,16 @@ Only the Valkyrie and Paladin wear heavy armor, so plate stays tied to the two s
 ### P-08 Dual wield
 Barbarian, Ninja and Monk. An off-hand weapon adds half its stats, rounded down, and never an extra attack. A second attack would double damage and stack with Fury. Half stats make two one-handed weapons about equal to one two-handed weapon.
 
-### P-09 Where Slow sits
-A new tier 5, after always-last. A slowed actor's actions all go there, except Specials, which stay first. Inside the tier, the normal order applies, then the speed roll. A slowed boss's breath therefore comes last but still happens. Why below always-last: otherwise a slowed enemy could still act before the Monk's Focus, and Slow would not be the bottom.
-
 ### P-10 Item list and stat budget
 75 items in six overlapping wave bands, in `data/items.json`. An item's points scale with the middle of its band and its slot. Rare items give up a quarter of their points for a passive. The names, the passives and the 12 passive kinds are all drafts, and no passive is implemented.
 
-### P-11 Support and Elite stat lines
-Only stats, so the tables can include them. They have no enemies, no abilities and no place in the wave list. What they do is still an open question in the spec.
+### P-11 Support and Elite details
+What they do is confirmed above. These values are not:
+
+- **Support stats:** the Support curves in `data/enemies.json`.
+- **Support casting:** 50% chance to cast instead of attacking. The healer restores 25% of the target's maximum HP to the most wounded living ally. The poisoner and slower hit the whole party with the player's own Poison (70% each, 5 turns, 5% of maximum HP) and Slow (60% each, 5 turns), read from `data/abilities.json`.
+- **Healer with nobody wounded:** it attacks instead.
+- **Elite:** the 10% applies to maximum HP as well as STR, DEF, INT and MND. It does not apply to level or MP. The Elite uses its base's ability, and each action picks its own random target.
 
 ### P-12 Zod for schemas
 One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "rare items have a passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
@@ -75,6 +83,12 @@ Player MP is carried over exactly, compounding included, because the spec only c
 ### P-14 Boss actions
 Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 
+### P-15 Where Support and Elite appear
+Proposed only. **Not applied to `data/waves.json`.** In each world an Elite replaces the bruiser in wave 14 (`CBC`), and a Support replaces one Weakling in waves 8, 11 and 13. Support type by world: healer, poisoner, slower, healer, poisoner, slower. Rett needs to name them.
+
+### P-16 Empower starting values
+x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
+
 ## Open
 
 ### Found in the current code
@@ -82,20 +96,18 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 
 | ID | Question | Default |
 | --- | --- | --- |
-| G-01 | Stat drops do nothing to enemies today. Should they work? | Yes. The spells and the README promise it. It makes Frost and Hydro real party buffs, so the simulator must include them |
 | G-02 | Enemies whose target is already KO'd hit each other. Keep it? | No. They pick another living character |
 | G-03 | Poison and Fury wins can give two levels. Keep it? | No. One level per wave, always |
-| G-04 | Slow has no effect | Build it as P-09 |
+| G-04 | Slow has no effect | Settled: see Confirmed |
 | G-05 | A wipe freezes the game | Settled by the spec: game-over screen |
 | G-06 | Monk MND growth | Settled by the spec: applied |
 | G-07 | Monk Taunt and Dodge exist but cannot be obtained. Drop them? | Drop. Challenge replaces Taunt |
-| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | Leave out until an enemy inflicts poison or Slow |
+| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | The old default, leaving it out until an enemy inflicts poison or Slow, no longer holds: Supports will. Recommended: bring it back at the levels commented out in the old code, curing poison and Slow. Restore 1: Bishop 1, Valkyrie 16, Shaman 16. Restore 2: Bishop 24, Valkyrie 38, Shaman 39. Still to settle: the old success chances were 33% and 66%, and always succeeding is recommended. Not in the data yet |
 | G-09 | Orisons have unused strength values, 1.0 to 2.75. Should orisons differ? | No. All use 1.25 |
-| G-10 | Does a Sylvan form last 3 actions including the Shift turn, or 3 uncontrolled turns after it? | 3 actions in total, as today |
 | G-11 | Should recasting the same Empower rank refresh it? | Yes |
 | G-12 | Should buffs keep skipping a countdown on the round that wins a wave? | Yes, as today |
 | G-13 | Battle Cry heals by the Valkyrie's maximum HP. Intended? | Keep |
 | G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
 
 ### Still open from the spec
-Whether the run stays at 15 waves per world. What Support and Elite enemies do. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-04 and P-14.
+Whether the run stays at 15 waves per world. Which waves and worlds Support and Elite enemies appear in, and their names (P-15). Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.

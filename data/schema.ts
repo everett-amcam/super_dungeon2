@@ -74,7 +74,7 @@ export type CombatRules = z.infer<typeof combatRules>;
 /** base + perWave x (wave - 1) + perWorld x worlds completed, rounded. */
 export const linearCurve = z.strictObject({ base: nonNegative, perWave: nonNegative, perWorld: nonNegative });
 export type LinearCurve = z.infer<typeof linearCurve>;
-export const archetypeId = z.enum(['weakling', 'bruiser', 'caster', 'support', 'elite', 'boss']);
+export const archetypeId = z.enum(['weakling', 'bruiser', 'caster', 'support', 'boss']);
 export type ArchetypeId = z.infer<typeof archetypeId>;
 export const enemyArchetype = z.strictObject({
   id: archetypeId, name: z.string(), role: z.string(),
@@ -85,15 +85,35 @@ export const enemyDef = z.strictObject({
   id, name: z.string(), world: id, archetype: archetypeId,
   ability: z.strictObject({ name: z.string(), kind: z.enum(['heavy-hit', 'orison', 'breath']), chance: share, element: z.string().optional() }).optional(),
 });
-export const enemiesFile = file({ archetypes: z.array(enemyArchetype), enemies: z.array(enemyDef) });
+/** An Elite is a base archetype with raised stats and more actions. It keeps the base's ability. */
+export const eliteRules = z.strictObject({
+  baseArchetypes: z.array(archetypeId).min(1),
+  statMultiplier: positive,
+  scales: z.array(z.enum(['maxHp', 'str', 'def', 'int', 'mnd'])).min(1),
+  actions: z.number().int().positive(),
+});
+export type EliteRules = z.infer<typeof eliteRules>;
+/** On each action a Support casts its type's spell with this chance, and otherwise attacks. */
+export const supportRules = z.strictObject({
+  castChance: share,
+  types: z.array(z.strictObject({
+    id,
+    cast: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('heal'), target: z.literal('most-wounded-ally'), maxHpShare: share }),
+      /** Uses the chance, turns and strength of an entry in abilities.json. */
+      z.strictObject({ kind: z.literal('ability'), target: z.literal('party'), ability: id }),
+    ]),
+  })).min(1),
+});
+export const enemiesFile = file({ archetypes: z.array(enemyArchetype), elite: eliteRules, support: supportRules, enemies: z.array(enemyDef) });
 
 // --- Waves ---
 export const reward = z.enum(['consumable', 'gear']);
 export const wavesFile = file({
   wavesPerWorld: z.number().int().positive(),
   worlds: z.array(z.strictObject({ id, name: z.string(), bossActions: z.number().int().positive() })).min(1),
-  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support, E elite. */
-  compositions: z.array(z.string().regex(/^[WBCSE]+$/).max(4)),
+  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support. Elites are not placed yet. */
+  compositions: z.array(z.string().regex(/^[WBCS]+$/).max(4)),
   rewards: z.strictObject({
     offers: z.number().int().positive(), gearWaves: z.array(wave), bossGearPicks: z.number().int().positive(), bossLookaheadWaves: nonNegative,
   }),

@@ -27,6 +27,8 @@ export const content = {
   classes: classes.classes,
   combat: check('combat', schema.combatRules, combatJson),
   archetypes: enemies.archetypes,
+  elite: enemies.elite,
+  support: enemies.support,
   enemies: enemies.enemies,
   waves: check('waves', schema.wavesFile, wavesJson),
   targets: check('targets', schema.targetsFile, targetsJson),
