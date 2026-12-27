@@ -24,7 +24,7 @@ const fourStats = <T extends z.ZodType>(v: T) => z.strictObject({ str: v, def: v
 export const classDef = z.strictObject({
   id, name: z.string(),
   commands: z.array(id).min(1),
-  special: z.string(),
+  special: id,
   baseStats: fourStats(z.number().int().positive()),
   /** Gain per level as a repeating cycle starting at level 1: [1, 2] is +1 on odd levels, +2 on even. */
   statGain: fourStats(gainCycle),
@@ -37,19 +37,107 @@ export type ClassDef = z.infer<typeof classDef>;
 export const classesFile = file({ classes: z.array(classDef) });
 
 // --- Abilities ---
+const statKey = z.enum(['str', 'def', 'int', 'mnd']);
+export type StatKey = z.infer<typeof statKey>;
+export const element = z.enum(['fire', 'frost', 'shock', 'hydro', 'darkness']);
+const turns = z.number().int().positive();
+const poison = { chance: share, turns, maxHpShare: share };
+
+/** Who an effect reaches. "chosen" is the target picked with the command. "party" is living members only. */
+export const effectTarget = z.enum(['chosen', 'self', 'random-enemy', 'all-enemies', 'party', 'other-party', 'party-and-ko']);
+export type EffectTarget = z.infer<typeof effectTarget>;
+const to = effectTarget;
+
+export const damageEffect = z.strictObject({
+  do: z.literal('damage'), to,
+  formula: z.enum(['physical', 'spell', 'spellblade']),
+  /** Which entry of combat.spellTierPower a spell uses. */
+  tier: z.number().int().positive().optional(),
+  multiplier: positive,
+  /** For random-enemy: each hit picks its own target. */
+  hits: z.number().int().positive().optional(),
+  /** Whether Empower raises it. */
+  empowered: z.boolean().optional(),
+  /** What Fury adds: another hit on the same target if it survived, or twice as many random hits. */
+  fury: z.enum(['second-hit', 'double-hits']).optional(),
+  statDown: z.strictObject({ stats: z.array(statKey).min(1), share, turns }).optional(),
+  poison: z.strictObject(poison).optional(),
+  /** Heals the attacker for this share of the damage. */
+  healShare: positive.optional(),
+}).refine((e) => (e.formula === 'spell') === (e.tier !== undefined), 'a spell needs a tier and nothing else has one')
+  .refine((e) => (e.to === 'random-enemy') === (e.hits !== undefined), 'random hits need a count and nothing else has one');
+export type DamageEffect = z.infer<typeof damageEffect>;
+
+export const effect = z.union([
+  damageEffect,
+  /** base + (level + INT) x intPower x roll + level x perLevel */
+  z.strictObject({ do: z.literal('heal'), to, base: nonNegative, intPower: nonNegative, perLevel: nonNegative, rollMin: positive, rollMax: positive }),
+  /** A share of the target's or the caster's maximum HP. Only with `revives` does it reach the KO'd. */
+  z.strictObject({ do: z.literal('heal-share'), to, of: z.enum(['target', 'caster']), hpShare: share, revives: z.boolean().optional() }),
+  z.strictObject({ do: z.literal('restore-mp'), to, share, min: nonNegative.optional(), max: positive.optional() }),
+  z.strictObject({ do: z.literal('empower'), to, rank: z.number().int().min(1).max(3), turns }),
+  z.strictObject({ do: z.literal('fury'), to, turns }),
+  z.strictObject({ do: z.literal('lifelink'), to, turns, physicalDamageHealed: share }),
+  z.strictObject({ do: z.literal('poison'), to, ...poison }),
+  z.strictObject({ do: z.literal('slow'), to, chance: share, turns }),
+  /** Removes poison, Slow and stat drops. */
+  z.strictObject({ do: z.literal('cleanse'), to }),
+  z.strictObject({ do: z.literal('gauge'), to, amount: positive }),
+  z.strictObject({ do: z.literal('challenge'), to: z.literal('chosen') }),
+  /** Takes the form and acts in it at once. */
+  z.strictObject({ do: z.literal('form'), form: id }),
+]);
+export type Effect = z.infer<typeof effect>;
+
+export const auraEffect = z.strictObject({
+  damageTaken: share.optional(),
+  /** Raises a stat before the damage formula: 0.25 is +25%. */
+  statIncrease: z.partialRecord(statKey, positive).optional(),
+  /** Share of maximum MP restored at the end of each round. */
+  mpShare: share.optional(),
+  /** Share of all damage dealt that heals the attacker. */
+  damageHealed: share.optional(),
+});
+
 export const ability = z.strictObject({
   id, name: z.string(),
-  kind: z.enum(['spell', 'prayer', 'art', 'spellblade', 'rally', 'form', 'aura']),
+  kind: z.enum(['command', 'spell', 'prayer', 'art', 'spellblade', 'rally', 'form', 'aura', 'special', 'form-move']),
+  /** What the player picks. Only enemy, ally, ko-ally and any-ally need a choice. The rest describe the reach. */
   target: z.enum(['enemy', 'all-enemies', 'random-enemies', 'ally', 'ko-ally', 'any-ally', 'party', 'self']),
   mpCost: nonNegative,
-  priority: z.enum(['always-first', 'normal', 'always-last']),
+  priority: z.enum(['special', 'always-first', 'normal', 'always-last']),
   tier: z.number().int().positive().optional(),
-  element: z.enum(['fire', 'frost', 'shock', 'hydro', 'darkness']).optional(),
-  effect: z.string(),
-  values: z.record(z.string(), z.number()).optional(),
-});
+  element: element.optional(),
+  /** Takes hold when the command is chosen and lasts the round. */
+  stance: z.enum(['rage', 'guard']).optional(),
+  /** The plain Attack: a full limit gauge replaces it, and Challenge doubles it. */
+  basicAttack: z.literal(true).optional(),
+  aura: auraEffect.optional(),
+  effects: z.array(effect),
+}).refine((a) => (a.kind === 'aura') === (a.aura !== undefined), 'auras, and only auras, have an aura');
 export type Ability = z.infer<typeof ability>;
-export const abilitiesFile = file({ abilities: z.array(ability) });
+
+export const form = z.strictObject({
+  id, name: z.string(),
+  /** Counts the turn of shifting. */
+  actions: z.number().int().positive(),
+  damageTaken: positive, damageDealt: positive,
+  /** Multiplies Heal prayers on everyone else while this form is alive. */
+  otherAlliesHealPrayers: positive.optional(),
+  /** The priority of its turns after the first. */
+  laterTurns: z.enum(['always-first', 'normal']).optional(),
+  revivesAtRoundEndHp: z.number().int().positive().optional(),
+  moves: z.array(z.strictObject({ move: id, chance: share })).min(1),
+}).refine((f) => Math.abs(f.moves.reduce((sum, m) => sum + m.chance, 0) - 1) < 1e-9, 'move chances must add up to 1');
+export type Form = z.infer<typeof form>;
+
+export const abilitiesFile = file({
+  /** Always available to a class that lists them. */
+  commands: z.array(ability),
+  /** Learned at a level. */
+  abilities: z.array(ability),
+  specials: z.array(ability), formMoves: z.array(ability), forms: z.array(form),
+});
 
 // --- Combat rules ---
 export const combatRules = file({
@@ -58,15 +146,25 @@ export const combatRules = file({
   /** Multiplies (level + INT) before the roll, by spell tier. */
   spellTierPower: z.record(z.string().regex(/^\d$/), positive),
   orisonPower: positive,
+  /** An orison also lowers stats. Its rank is the caster's level / levelsPerRank, from 1 to maxRank, and is also the turns it lasts. */
+  orison: z.strictObject({ mpCost: nonNegative, levelsPerRank: positive, maxRank: z.number().int().positive(), baseStatDownShare: share, statDownSharePerRank: share }),
   heavyHit: z.strictObject({ offenseMultiplier: positive, defenseMultiplier: positive }),
   empowerMultiplier: z.tuple([positive, positive, positive]),
   rage: z.strictObject({ damageMultiplier: positive, damageTakenMultiplier: positive }),
+  guardDamageTaken: share,
+  challenge: z.strictObject({ damageTaken: share, attackDamage: positive }),
+  /** What happens when a stat that is already lowered is lowered again. */
+  statDownReapplied: z.strictObject({ party: z.enum(['keep', 'replace']), enemy: z.enum(['keep', 'replace']) }),
   furyAttacks: z.number().int().positive(),
   damageMultiplierCap: positive,
   limitGauge: z.strictObject({ perPercentHpLost: positive, killer: nonNegative, otherLivingMembers: nonNegative, max: positive }),
   /** Lower tiers act first. */
   priorityTiers: z.strictObject({ special: z.int(), alwaysFirst: z.int(), bossBreath: z.int(), normal: z.int(), alwaysLast: z.int(), slowed: z.int() }),
+  /** Speed rolls are whole numbers from 0 to this minus 1. */
+  speedRoll: z.number().int().positive(),
   bossBreathMaxHpShare: share,
+  /** The stats each element lowers. */
+  elementStats: z.record(element, z.array(statKey).min(1)),
 });
 export type CombatRules = z.infer<typeof combatRules>;
 
@@ -83,14 +181,19 @@ export const enemyArchetype = z.strictObject({
 export type EnemyArchetype = z.infer<typeof enemyArchetype>;
 export const enemyDef = z.strictObject({
   id, name: z.string(), world: id, archetype: archetypeId,
-  ability: z.strictObject({ name: z.string(), kind: z.enum(['heavy-hit', 'orison', 'breath']), chance: share, element: z.string().optional() }).optional(),
-});
+  ability: z.strictObject({ name: z.string(), kind: z.enum(['heavy-hit', 'orison', 'breath']), chance: share, element: element.optional() }).optional(),
+  /** Which of support.types this enemy is. */
+  supportType: id.optional(),
+}).refine((e) => (e.archetype === 'support') === (e.supportType !== undefined), 'supports, and only supports, have a supportType');
+export type EnemyDef = z.infer<typeof enemyDef>;
 /** An Elite is a base archetype with raised stats and more actions. It keeps the base's ability. */
 export const eliteRules = z.strictObject({
   baseArchetypes: z.array(archetypeId).min(1),
   statMultiplier: positive,
   scales: z.array(z.enum(['maxHp', 'str', 'def', 'int', 'mnd'])).min(1),
   actions: z.number().int().positive(),
+  /** How many of those actions may be the heavy hit or orison. */
+  maxAbilityUses: z.number().int().nonnegative(),
 });
 export type EliteRules = z.infer<typeof eliteRules>;
 /** On each action a Support casts its type's spell with this chance, and otherwise attacks. */
@@ -99,7 +202,7 @@ export const supportRules = z.strictObject({
   types: z.array(z.strictObject({
     id,
     cast: z.discriminatedUnion('kind', [
-      z.strictObject({ kind: z.literal('heal'), target: z.literal('most-wounded-ally'), maxHpShare: share }),
+      z.strictObject({ kind: z.literal('heal'), target: z.literal('most-wounded-ally'), maxHpShare: share, mpCost: nonNegative }),
       /** Uses the chance, turns and strength of an entry in abilities.json. */
       z.strictObject({ kind: z.literal('ability'), target: z.literal('party'), ability: id }),
     ]),
@@ -154,7 +257,7 @@ export const passive = z.strictObject({
     'element-damage-taken', 'healing-done', 'heavy-hit-taken', 'debuff-immunity', 'mp-cost',
   ]),
   amount: z.number(),
-  element: z.enum(['fire', 'frost', 'shock', 'hydro', 'darkness']).optional(),
+  element: element.optional(),
 });
 const common = {
   id, name: z.string().min(3),

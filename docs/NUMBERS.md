@@ -42,3 +42,20 @@ Small stat changes matter most early. The table "How sharply small stat changes 
 - **Late waves in every world** (`BBC`, `WWBC`, `CBC`) cost about 25% to 37% a round for two and a half to four rounds in the same rough arithmetic.
 - **Kick** gives the Monk a full-strength area attack for free from level 30.
 - **Healing** formulas are carried over and have not been checked against the new HP.
+
+## First look from real combat
+
+`npm run survey` plays 200 seeded runs per party with the scripted player in `sim/policy.ts`. No gear, no consumables, no Tent. Results on 2026-12-27:
+
+| Party | Median waves, wounds carried over | Cleared all 90, wounds carried over | Median waves, restored between waves | Cleared all 90, restored between waves |
+| --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 8 | 0% | 74 | 24% |
+| Paladin, Barbarian, Sorceress, Bishop | 7 | 0% | 90 | 81% |
+| Paladin, Monk, Shaman, Bishop | 7 | 1% | 90 | 89% |
+| Ninja, Sylvan, Valkyrie, Shaman | 4 | 0% | 59 | 16% |
+
+- **Recovery between waves decides the run.** Without any, parties usually die in the first world. The real game will sit between the two columns, because consumables, Tents and gear arrive with the run layer.
+- **Restored parties die mostly to bosses.** Wave 60, where bosses go from two actions to three, and wave 15 are the worst.
+- **The two Paladin parties do far better** in this test. That may be the Paladin, or how the scripted player uses it.
+
+The scripted player is simple, so read these as rough. Phase 3 is the real balance pass.

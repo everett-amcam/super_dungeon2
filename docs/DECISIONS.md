@@ -71,8 +71,9 @@ What they do is confirmed above. These values are not:
 
 - **Support stats:** the Support curves in `data/enemies.json`.
 - **Support casting:** 50% chance to cast instead of attacking. The healer restores 25% of the target's maximum HP to the most wounded living ally. The poisoner and slower hit the whole party with the player's own Poison (70% each, 5 turns, 5% of maximum HP) and Slow (60% each, 5 turns), read from `data/abilities.json`.
-- **Healer with nobody wounded:** it attacks instead.
+- **Healer:** it heals another enemy, never itself, for 5 MP. With nobody else wounded when its turn comes, it attacks instead. The other two pay the spell's own MP cost, and a Support without the MP attacks.
 - **Elite:** the 10% applies to maximum HP as well as STR, DEF, INT and MND. It does not apply to level or MP. The Elite uses its base's ability, and each action picks its own random target.
+- **Elite ability uses:** `elite.maxAbilityUses` in `data/enemies.json` is 2, so an Elite Bruiser can use its heavy hit twice in a round. Set it to 1 to forbid that. Rett has been asked.
 
 ### P-12 Zod for schemas
 One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "rare items have a passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
@@ -89,10 +90,25 @@ Proposed only. **Not applied to `data/waves.json`.** In each world an Elite repl
 ### P-16 Empower starting values
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
 
+### P-17 Specials and Sylvan forms
+In `data/abilities.json`. Hits, multipliers, chances and durations are carried over from the current game unchanged, except that Empower uses its new values. The spec says they will be retuned, which is phase 3 work. Chivalrous Code's 60% is from the spec and is not in question.
+
+### P-18 Rules the combat engine had to settle
+Neither the spec nor the current game answers these. Each is built as described and is a small change to undo.
+
+- **Slow takes hold at once.** If it lands on someone who has not acted yet, their action moves to the bottom in that same round.
+- **Rounding.** All multipliers on a hit are multiplied together and rounded once, and a hit always does at least 1. The current game rounds after each multiplier, and can reach 0.
+- **Stat drops with Auras.** A drop takes its share of the stat after Justice or Wisdom raises it.
+- **Two Paladins on one enemy.** The newer Challenge replaces the older one.
+- **Boss targeting.** A boss breathes once a round and aims all its other attacks at one character, as today.
+- **Poison and stances.** Protection, Guard, Rage and a form's damage modifier apply to poison, as Rage and forms do today.
+- **Life and form drains.** Life heals from every hit a character lands, Specials and form attacks included, and not from poison.
+- **Double KO.** If poison finishes both sides in the same round, it is a loss, as today.
+
 ## Open
 
 ### Found in the current code
-Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 should build if nobody answers.
+Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 built, because nobody has answered yet.
 
 | ID | Question | Default |
 | --- | --- | --- |

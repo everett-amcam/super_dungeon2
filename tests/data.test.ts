@@ -17,6 +17,16 @@ describe('data files', () => {
 
   it('refers only to things that exist', () => {
     for (const c of content.classes) for (const a of c.abilities) byId(content.abilities, a.id);
+    const listed = content.actions.map((a) => a.id);
+    unique(listed);
+    for (const c of content.classes) expect(byId(content.actions, c.special).kind).toBe('special');
+    for (const f of content.forms) for (const m of f.moves) expect(byId(content.actions, m.move).kind).toBe('form-move');
+    for (const a of content.actions) for (const e of a.effects) {
+      if (e.do === 'form') byId(content.forms, e.form);
+      if (e.do === 'damage' && e.tier !== undefined) expect(content.combat.spellTierPower).toHaveProperty(String(e.tier));
+      if (e.do === 'damage' && a.element) expect(e.statDown?.stats, a.id).toEqual(content.combat.elementStats[a.element]);
+    }
+    for (const e of content.enemies) if (e.supportType !== undefined) byId(content.support.types, e.supportType);
     for (const e of content.enemies) { byId(waves.worlds, e.world); byId(content.archetypes, e.archetype); }
     for (const base of content.elite.baseArchetypes) byId(content.archetypes, base);
     for (const t of content.support.types) if (t.cast.kind === 'ability') byId(content.abilities, t.cast.ability);

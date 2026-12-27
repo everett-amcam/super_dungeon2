@@ -24,6 +24,11 @@ const items = check('items', schema.itemsFile, itemsJson);
 /** All game data, checked against its schema when first imported. */
 export const content = {
   abilities: abilities.abilities,
+  commands: abilities.commands,
+  specials: abilities.specials,
+  forms: abilities.forms,
+  /** Everything an actor can do, whichever list it comes from. */
+  actions: [...abilities.commands, ...abilities.abilities, ...abilities.specials, ...abilities.formMoves],
   classes: classes.classes,
   combat: check('combat', schema.combatRules, combatJson),
   archetypes: enemies.archetypes,

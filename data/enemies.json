@@ -6,6 +6,7 @@
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},
     {"path": "archetypes.3", "decision": "P-11"},
     {"path": "elite.scales.0", "decision": "P-11"},
+    {"path": "elite.maxAbilityUses", "decision": "P-11"},
     {"path": "support", "decision": "P-11"}
   ],
   "archetypes": [
@@ -75,11 +76,11 @@
       }
     }
   ],
-  "elite": {"baseArchetypes": ["bruiser", "caster"], "statMultiplier": 1.1, "scales": ["maxHp", "str", "def", "int", "mnd"], "actions": 2},
+  "elite": {"baseArchetypes": ["bruiser", "caster"], "statMultiplier": 1.1, "scales": ["maxHp", "str", "def", "int", "mnd"], "actions": 2, "maxAbilityUses": 2},
   "support": {
     "castChance": 0.5,
     "types": [
-      {"id": "healer", "cast": {"kind": "heal", "target": "most-wounded-ally", "maxHpShare": 0.25}},
+      {"id": "healer", "cast": {"kind": "heal", "target": "most-wounded-ally", "maxHpShare": 0.25, "mpCost": 5}},
       {"id": "poisoner", "cast": {"kind": "ability", "target": "party", "ability": "poison"}},
       {"id": "slower", "cast": {"kind": "ability", "target": "party", "ability": "slow"}}
     ]

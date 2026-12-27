@@ -7,12 +7,18 @@
   "minDamage": 1,
   "spellTierPower": {"1": 0.7, "2": 0.8, "3": 0.9, "5": 1.2},
   "orisonPower": 1.25,
+  "orison": {"mpCost": 5, "levelsPerRank": 5, "maxRank": 3, "baseStatDownShare": 0.15, "statDownSharePerRank": 0.05},
   "heavyHit": {"offenseMultiplier": 3, "defenseMultiplier": 2},
   "empowerMultiplier": [1.25, 1.5, 2],
   "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 2},
+  "guardDamageTaken": 0.5,
+  "challenge": {"damageTaken": 0.5, "attackDamage": 2},
+  "statDownReapplied": {"party": "keep", "enemy": "replace"},
   "furyAttacks": 2,
   "damageMultiplierCap": 4,
   "limitGauge": {"perPercentHpLost": 0.5, "killer": 2, "otherLivingMembers": 1, "max": 100},
   "priorityTiers": {"special": 0, "alwaysFirst": 1, "bossBreath": 2, "normal": 3, "alwaysLast": 4, "slowed": 5},
-  "bossBreathMaxHpShare": 0.25
+  "speedRoll": 100,
+  "bossBreathMaxHpShare": 0.25,
+  "elementStats": {"fire": ["str"], "frost": ["def"], "shock": ["int"], "hydro": ["mnd"], "darkness": ["str", "def", "int", "mnd"]}
 }

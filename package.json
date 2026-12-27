@@ -13,6 +13,7 @@
     "test": "vitest run",
     "tables": "tsx sim/tables.ts",
     "fit": "tsx sim/fit.ts",
+    "survey": "tsx sim/survey.ts",
     "check": "npm run typecheck && npm test && npm run tables -- --check"
   },
   "dependencies": {
