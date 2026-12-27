@@ -1,0 +1,212 @@
+{
+  "provisional": [
+    {"path": "archetypes.*.curves.hp", "decision": "P-03"},
+    {"path": "archetypes.*.curves.str", "decision": "P-03"},
+    {"path": "archetypes.2.curves.int", "decision": "P-03"},
+    {"path": "archetypes.*.curves.mp", "decision": "P-13"},
+    {"path": "archetypes.3", "decision": "P-11"},
+    {"path": "archetypes.4", "decision": "P-11"}
+  ],
+  "archetypes": [
+    {
+      "id": "weakling",
+      "name": "Weakling",
+      "role": "Basic attacker, low HP",
+      "curves": {
+        "hp": {"base": 18.9, "perWave": 4.5, "perWorld": 0},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 8.4, "perWave": 2.37, "perWorld": 0},
+        "def": {"base": 3.6, "perWave": 0.9, "perWorld": 4.5},
+        "int": {"base": 4, "perWave": 1, "perWorld": 5},
+        "mnd": {"base": 4, "perWave": 1, "perWorld": 5}
+      }
+    },
+    {
+      "id": "bruiser",
+      "name": "Bruiser",
+      "role": "High HP, single-target heavy hit",
+      "curves": {
+        "hp": {"base": 38.8, "perWave": 10.7, "perWorld": 14.1},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 10, "perWave": 3.34, "perWorld": 0},
+        "def": {"base": 4.4, "perWave": 1.1, "perWorld": 5.5},
+        "int": {"base": 4, "perWave": 1, "perWorld": 5},
+        "mnd": {"base": 2.4, "perWave": 0.6, "perWorld": 3}
+      }
+    },
+    {
+      "id": "caster",
+      "name": "Caster",
+      "role": "Area orison against the whole party",
+      "curves": {
+        "hp": {"base": 26.2, "perWave": 5.5, "perWorld": 0},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 7.2, "perWave": 1.88, "perWorld": 0},
+        "def": {"base": 3.2, "perWave": 0.8, "perWorld": 4},
+        "int": {"base": 5, "perWave": 1.49, "perWorld": 0},
+        "mnd": {"base": 5.2, "perWave": 1.3, "perWorld": 6.5}
+      }
+    },
+    {
+      "id": "support",
+      "name": "Support",
+      "role": "Heals or buffs its allies",
+      "curves": {
+        "hp": {"base": 32.6, "perWave": 7.6, "perWorld": 0},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 7.2, "perWave": 1.88, "perWorld": 0},
+        "def": {"base": 3.6, "perWave": 0.9, "perWorld": 4.5},
+        "int": {"base": 4, "perWave": 1, "perWorld": 5},
+        "mnd": {"base": 4.4, "perWave": 1.1, "perWorld": 5.5}
+      }
+    },
+    {
+      "id": "elite",
+      "name": "Elite",
+      "role": "Rare mini-boss with two actions per round",
+      "curves": {
+        "hp": {"base": 75.3, "perWave": 21, "perWorld": 17.4},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 10.7, "perWave": 3.66, "perWorld": 0},
+        "def": {"base": 4.8, "perWave": 1.2, "perWorld": 6},
+        "int": {"base": 5.2, "perWave": 1.3, "perWorld": 6.5},
+        "mnd": {"base": 4.4, "perWave": 1.1, "perWorld": 5.5}
+      }
+    },
+    {
+      "id": "boss",
+      "name": "Boss",
+      "role": "Wave 15 of each world, several actions per round",
+      "curves": {
+        "hp": {"base": 566.8, "perWave": 0, "perWorld": 683.3},
+        "mp": {"base": 10, "perWave": 2, "perWorld": 0},
+        "str": {"base": 14, "perWave": 4, "perWorld": 0},
+        "def": {"base": 6, "perWave": 1.5, "perWorld": 7.5},
+        "int": {"base": 5.2, "perWave": 1.3, "perWorld": 6.5},
+        "mnd": {"base": 5.2, "perWave": 1.3, "perWorld": 6.5}
+      }
+    }
+  ],
+  "enemies": [
+    {"id": "rat", "name": "Rat", "world": "overworld", "archetype": "weakling"},
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "world": "overworld",
+      "archetype": "bruiser",
+      "ability": {"name": "Goblin Punch", "kind": "heavy-hit", "chance": 0.5}
+    },
+    {
+      "id": "kobold",
+      "name": "Kobold",
+      "world": "overworld",
+      "archetype": "caster",
+      "ability": {"name": "Pyro", "kind": "orison", "chance": 0.41, "element": "fire"}
+    },
+    {
+      "id": "white-dragon",
+      "name": "White Dragon",
+      "world": "overworld",
+      "archetype": "boss",
+      "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
+    },
+    {"id": "sand-worm", "name": "Sand Worm", "world": "desert", "archetype": "weakling"},
+    {"id": "thief", "name": "Thief", "world": "desert", "archetype": "bruiser", "ability": {"name": "Backstab", "kind": "heavy-hit", "chance": 0.5}},
+    {
+      "id": "mummy",
+      "name": "Mummy",
+      "world": "desert",
+      "archetype": "caster",
+      "ability": {"name": "Lightning", "kind": "orison", "chance": 0.5, "element": "shock"}
+    },
+    {
+      "id": "blue-dragon",
+      "name": "Blue Dragon",
+      "world": "desert",
+      "archetype": "boss",
+      "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
+    },
+    {"id": "skeleton", "name": "Skeleton", "world": "catacombs", "archetype": "weakling"},
+    {
+      "id": "ooze",
+      "name": "Ooze",
+      "world": "catacombs",
+      "archetype": "bruiser",
+      "ability": {"name": "Acid Splash", "kind": "heavy-hit", "chance": 0.5}
+    },
+    {
+      "id": "banshee",
+      "name": "Banshee",
+      "world": "catacombs",
+      "archetype": "caster",
+      "ability": {"name": "Freeze", "kind": "orison", "chance": 0.7, "element": "frost"}
+    },
+    {
+      "id": "black-dragon",
+      "name": "Black Dragon",
+      "world": "catacombs",
+      "archetype": "boss",
+      "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
+    },
+    {"id": "raptor", "name": "Raptor", "world": "jungle", "archetype": "weakling"},
+    {
+      "id": "megasaurus",
+      "name": "Megasaurus",
+      "world": "jungle",
+      "archetype": "bruiser",
+      "ability": {"name": "Stomp", "kind": "heavy-hit", "chance": 0.5}
+    },
+    {
+      "id": "nessiedon",
+      "name": "Nessiedon",
+      "world": "jungle",
+      "archetype": "caster",
+      "ability": {"name": "Wave", "kind": "orison", "chance": 0.7, "element": "hydro"}
+    },
+    {
+      "id": "green-dragon",
+      "name": "Green Dragon",
+      "world": "jungle",
+      "archetype": "boss",
+      "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
+    },
+    {"id": "doomhound", "name": "Doomhound", "world": "badlands", "archetype": "weakling"},
+    {
+      "id": "dracoguard",
+      "name": "Dracoguard",
+      "world": "badlands",
+      "archetype": "bruiser",
+      "ability": {"name": "Slash", "kind": "heavy-hit", "chance": 0.75}
+    },
+    {
+      "id": "elite-kobold",
+      "name": "Elite Kobold",
+      "world": "badlands",
+      "archetype": "caster",
+      "ability": {"name": "Pyro+", "kind": "orison", "chance": 0.7, "element": "fire"}
+    },
+    {
+      "id": "red-dragon",
+      "name": "Red Dragon",
+      "world": "badlands",
+      "archetype": "boss",
+      "ability": {"name": "Dragon Breath", "kind": "breath", "chance": 1}
+    },
+    {"id": "mi-go", "name": "Mi-go", "world": "unknown", "archetype": "weakling"},
+    {"id": "shoggoth", "name": "Shoggoth", "world": "unknown", "archetype": "bruiser", "ability": {"name": "Crush", "kind": "heavy-hit", "chance": 1}},
+    {
+      "id": "elder-thing",
+      "name": "Elder Thing",
+      "world": "unknown",
+      "archetype": "caster",
+      "ability": {"name": "Corruption", "kind": "orison", "chance": 0.75, "element": "darkness"}
+    },
+    {
+      "id": "king-in-yellow",
+      "name": "King in Yellow",
+      "world": "unknown",
+      "archetype": "boss",
+      "ability": {"name": "Annihilate", "kind": "breath", "chance": 1}
+    }
+  ]
+}

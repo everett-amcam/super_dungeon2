@@ -1,0 +1,164 @@
+import { z } from 'zod';
+
+const id = z.string().regex(/^[a-z][a-z0-9-]*$/, 'ids are lowercase words joined by hyphens');
+const positive = z.number().positive();
+const nonNegative = z.number().nonnegative();
+const share = z.number().min(0).max(1);
+const wave = z.number().int().min(1);
+
+/** Marks values that Rett has not confirmed. `path` points into the same file. */
+const provisional = z.array(z.strictObject({ path: z.string(), decision: z.string().regex(/^P-\d\d$/) }));
+const file = <T extends z.ZodRawShape>(shape: T) => z.strictObject({ provisional, ...shape });
+
+// --- Equipment categories ---
+export const weaponCategory = z.enum(['simple', 'martial']);
+export const armorCategory = z.enum(['light', 'medium', 'heavy']);
+export const headCategory = z.enum(['circlet', 'hood', 'helm']);
+export const offHandCategory = z.enum(['shield', 'focus']);
+export const slot = z.enum(['mainHand', 'offHand', 'armor', 'head']);
+
+// --- Classes ---
+const gainCycle = z.array(z.number().int().nonnegative()).min(1);
+const fourStats = <T extends z.ZodType>(v: T) => z.strictObject({ str: v, def: v, int: v, mnd: v });
+
+export const classDef = z.strictObject({
+  id, name: z.string(),
+  commands: z.array(id).min(1),
+  special: z.string(),
+  baseStats: fourStats(z.number().int().positive()),
+  /** Gain per level as a repeating cycle starting at level 1: [1, 2] is +1 on odd levels, +2 on even. */
+  statGain: fourStats(gainCycle),
+  /** Maximum HP is base + perLevel x level. */
+  hp: z.strictObject({ base: positive, perLevel: positive }),
+  mp: z.strictObject({ base: nonNegative, perLevel: nonNegative, compoundRate: z.number().min(1), cap: nonNegative }),
+  abilities: z.array(z.strictObject({ id, level: z.number().int().min(1) })),
+});
+export type ClassDef = z.infer<typeof classDef>;
+export const classesFile = file({ classes: z.array(classDef) });
+
+// --- Abilities ---
+export const ability = z.strictObject({
+  id, name: z.string(),
+  kind: z.enum(['spell', 'prayer', 'art', 'spellblade', 'rally', 'form', 'aura']),
+  target: z.enum(['enemy', 'all-enemies', 'random-enemies', 'ally', 'ko-ally', 'any-ally', 'party', 'self']),
+  mpCost: nonNegative,
+  priority: z.enum(['always-first', 'normal', 'always-last']),
+  tier: z.number().int().positive().optional(),
+  element: z.enum(['fire', 'frost', 'shock', 'hydro', 'darkness']).optional(),
+  effect: z.string(),
+  values: z.record(z.string(), z.number()).optional(),
+});
+export type Ability = z.infer<typeof ability>;
+export const abilitiesFile = file({ abilities: z.array(ability) });
+
+// --- Combat rules ---
+export const combatRules = file({
+  roll: z.strictObject({ min: positive, max: positive }).refine((r) => r.min <= r.max, 'min must not exceed max'),
+  minDamage: z.number().int().nonnegative(),
+  /** Multiplies (level + INT) before the roll, by spell tier. */
+  spellTierPower: z.record(z.string().regex(/^\d$/), positive),
+  orisonPower: positive,
+  heavyHit: z.strictObject({ offenseMultiplier: positive, defenseMultiplier: positive }),
+  empowerMultiplier: z.tuple([positive, positive, positive]),
+  rage: z.strictObject({ damageMultiplier: positive, damageTakenMultiplier: positive }),
+  furyAttacks: z.number().int().positive(),
+  damageMultiplierCap: positive,
+  limitGauge: z.strictObject({ perPercentHpLost: positive, killer: nonNegative, otherLivingMembers: nonNegative, max: positive }),
+  /** Lower tiers act first. */
+  priorityTiers: z.strictObject({ special: z.int(), alwaysFirst: z.int(), bossBreath: z.int(), normal: z.int(), alwaysLast: z.int(), slowed: z.int() }),
+  bossBreathMaxHpShare: share,
+});
+export type CombatRules = z.infer<typeof combatRules>;
+
+// --- Enemies ---
+/** base + perWave x (wave - 1) + perWorld x worlds completed, rounded. */
+export const linearCurve = z.strictObject({ base: nonNegative, perWave: nonNegative, perWorld: nonNegative });
+export type LinearCurve = z.infer<typeof linearCurve>;
+export const archetypeId = z.enum(['weakling', 'bruiser', 'caster', 'support', 'elite', 'boss']);
+export type ArchetypeId = z.infer<typeof archetypeId>;
+export const enemyArchetype = z.strictObject({
+  id: archetypeId, name: z.string(), role: z.string(),
+  curves: z.strictObject({ hp: linearCurve, mp: linearCurve, str: linearCurve, def: linearCurve, int: linearCurve, mnd: linearCurve }),
+});
+export type EnemyArchetype = z.infer<typeof enemyArchetype>;
+export const enemyDef = z.strictObject({
+  id, name: z.string(), world: id, archetype: archetypeId,
+  ability: z.strictObject({ name: z.string(), kind: z.enum(['heavy-hit', 'orison', 'breath']), chance: share, element: z.string().optional() }).optional(),
+});
+export const enemiesFile = file({ archetypes: z.array(enemyArchetype), enemies: z.array(enemyDef) });
+
+// --- Waves ---
+export const reward = z.enum(['consumable', 'gear']);
+export const wavesFile = file({
+  wavesPerWorld: z.number().int().positive(),
+  worlds: z.array(z.strictObject({ id, name: z.string(), bossActions: z.number().int().positive() })).min(1),
+  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support, E elite. */
+  compositions: z.array(z.string().regex(/^[WBCSE]+$/).max(4)),
+  rewards: z.strictObject({
+    offers: z.number().int().positive(), gearWaves: z.array(wave), bossGearPicks: z.number().int().positive(), bossLookaheadWaves: nonNegative,
+  }),
+}).refine((w) => w.compositions.length === w.wavesPerWorld - 1, 'need one composition for each non-boss wave');
+
+// --- Hits-to-kill targets ---
+const perWorld = z.array(positive);
+const band = z.strictObject({ min: share, max: share }).refine((b) => b.min < b.max, 'min must be below max');
+export const attackKind = z.enum(['basic', 'heavy-hit', 'orison']);
+export const targetsFile = file({
+  /** Hits are plain, unbuffed, average-roll attacks by this class at level = wave with no gear. */
+  referenceAttacker: id,
+  tanks: z.array(id).min(1), casters: z.array(id).min(1),
+  partyHitsToKill: z.record(archetypeId, perWorld),
+  partyHitsTolerance: share,
+  /** Share of maximum HP that one hit removes. Hits to KO is 1 / share. */
+  enemyHitShare: z.array(z.strictObject({ archetype: archetypeId, attack: attackKind, tank: band, caster: band })),
+});
+
+// --- Proficiency ---
+export const proficiencyFile = file({
+  classes: z.array(z.strictObject({
+    class: id, weapons: z.array(weaponCategory), twoHanded: z.boolean(), dualWield: z.boolean(),
+    offHand: z.array(offHandCategory), armor: z.array(armorCategory).min(1), head: z.array(headCategory).min(1),
+  })),
+  /** Share of an off-hand weapon's stats that count. It never adds an attack. */
+  offHandWeaponStatShare: share,
+});
+export type Proficiency = z.infer<typeof proficiencyFile>['classes'][number];
+
+// --- Items ---
+const bonuses = z.strictObject({
+  str: z.number().int(), def: z.number().int(), int: z.number().int(), mnd: z.number().int(), maxHp: z.number().int(), maxMp: z.number().int(),
+}).partial();
+export const passive = z.strictObject({
+  kind: z.enum([
+    'limit-gauge-gain', 'start-wave-gauge', 'poison-on-hit', 'heal-on-kill', 'mp-on-kill', 'end-of-round-hp', 'end-of-round-mp',
+    'element-damage-taken', 'healing-done', 'heavy-hit-taken', 'debuff-immunity', 'mp-cost',
+  ]),
+  amount: z.number(),
+  element: z.enum(['fire', 'frost', 'shock', 'hydro', 'darkness']).optional(),
+});
+const common = {
+  id, name: z.string().min(3),
+  rarity: z.enum(['common', 'rare']),
+  band: z.tuple([wave, wave]).refine(([a, b]) => a < b, 'band must run from low to high'),
+  bonuses: bonuses.refine((b) => Object.keys(b).length > 0, 'an item needs at least one bonus'),
+  passive: passive.optional(),
+};
+export const item = z.discriminatedUnion('slot', [
+  z.strictObject({ slot: z.literal('mainHand'), category: weaponCategory, family: z.enum(['dagger', 'mace', 'staff', 'claws', 'sword', 'axe', 'spear']), twoHanded: z.boolean(), ...common }),
+  z.strictObject({ slot: z.literal('offHand'), category: offHandCategory, ...common }),
+  z.strictObject({ slot: z.literal('armor'), category: armorCategory, ...common }),
+  z.strictObject({ slot: z.literal('head'), category: headCategory, ...common }),
+]).refine((i) => (i.rarity === 'rare') === (i.passive !== undefined), 'rare items have a passive and common items do not');
+export type Item = z.infer<typeof item>;
+export const itemsFile = file({
+  /** Bonus points an item may spend: base + perWave x middle of its band, times the slot's share. */
+  budget: z.strictObject({
+    base: nonNegative, perWave: positive, tolerance: share,
+    slotShare: z.strictObject({ mainHand: positive, twoHanded: positive, shield: positive, focus: positive, light: positive, medium: positive, heavy: positive, head: positive }),
+    /** How much maximum HP or MP costs one point. */
+    hpPerPoint: positive, mpPerPoint: positive,
+    /** Rare items give up this share of their points for the passive. */
+    passiveCost: share,
+  }),
+  items: z.array(item),
+});

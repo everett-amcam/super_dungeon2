@@ -1,0 +1,101 @@
+# Decisions
+
+`docs/SPEC.md` is the source of truth and changes only when Rett confirms something. This file records what is settled, what is provisional and what is open. Data files mark provisional values with the IDs below, and a test checks that every marker has an entry here.
+
+When Rett confirms a provisional entry: move it to Confirmed with the date, update `docs/SPEC.md`, and remove its markers from the data files.
+
+## Confirmed
+
+From the spec (2026-12-25) and the session brief (2026-12-27). Only points that are easy to get wrong are repeated.
+
+- The spec wins for the rebuild, `game.js` wins for how the current game behaves, and the README comes last.
+- The Monk's MND growth is applied in the rebuild.
+- Slow moves the target to the bottom of the turn order. Its exact place is P-09.
+- Taunt is replaced by the Paladin's Challenge as the only way to redirect attacks.
+- `ephaugh/superdungeon` stays live and is never pushed to.
+- No logic branches on a class name, and every balance change ships with a run showing its effect.
+
+## Provisional
+
+Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
+
+### P-01 Hits-to-kill targets
+In `data/targets.json`. Party hits to kill: Weakling 1.5, Caster 1.75, Support 2.5, Bruiser 3.5 to 4.5, Elite 7 to 9, Boss 12 to 19. Enemy hits: see the table in `docs/tables/proposal.md`. Why: `docs/NUMBERS.md`.
+
+### P-02 Player HP
+Linear, `base + perLevel x level`. Per level: Barbarian 28, Monk and Paladin 26, Sylvan 21, Valkyrie and Ninja 19, Shaman 15, Sorceress and Bishop 14. The spec lists linear HP as an assumption to confirm.
+
+### P-03 Enemy HP, STR and Caster INT
+Straight-line curves per archetype replace the compounding HP and the archetype multipliers. Enemy STR is a bit more than twice the current value, because the spec's bruiser formula cannot reach its own targets otherwise. DEF and MND are unchanged.
+
+### P-04 Rage, Empower and the x4 cap
+The spec says "Rage x2" and "combined cap x4". Read as: Rage doubles the finished damage instead of replacing the roll. Empower and Rage multiply together, and the product is capped at x4. Still to settle inside this: whether Fury's second attack counts toward the cap (proposed: no, the cap is per hit), whether that second hit gets Rage (today it does not), and whether Challenge's double damage sits outside the cap (proposed: yes).
+
+### P-05 Spell tier multipliers
+0.7, 0.8, 0.9 and Omni 1.2, replacing 1, 2, 3 and 5. With the old values one tier 3 spell would kill a whole normal wave.
+
+### P-06 Paladin base stats
+HP 28, STR 6, DEF 8, INT 4, MND 6. Growth is as the spec says.
+
+### P-07 Equipment categories
+In `data/proficiencies.json`. Head categories: circlet, hood, helm. "Two-handed" is a property of a weapon, not a category.
+
+| Class | Weapons | Two-handed | Off hand | Armor | Head |
+| --- | --- | --- | --- | --- | --- |
+| Barbarian | Simple, martial | Yes | Second weapon | Light, medium | Hood, helm |
+| Sorceress | Simple | Yes | Focus | Light | Circlet |
+| Bishop | Simple | Yes | Focus, shield | Light, medium | Circlet |
+| Valkyrie | Simple, martial | Yes | Shield | Medium, heavy | Circlet, helm |
+| Ninja | Simple, martial | No | Second weapon | Light, medium | Hood |
+| Shaman | Simple | Yes | Focus, shield | Light, medium | Circlet, hood |
+| Monk | Simple | No | Second weapon | Light, medium | Hood |
+| Sylvan | Simple | Yes | Focus | Light, medium | Circlet, hood |
+| Paladin | Simple, martial | Yes | Shield | Medium, heavy | Helm |
+
+Only the Valkyrie and Paladin wear heavy armor, so plate stays tied to the two shield-bearers.
+
+### P-08 Dual wield
+Barbarian, Ninja and Monk. An off-hand weapon adds half its stats, rounded down, and never an extra attack. A second attack would double damage and stack with Fury. Half stats make two one-handed weapons about equal to one two-handed weapon.
+
+### P-09 Where Slow sits
+A new tier 5, after always-last. A slowed actor's actions all go there, except Specials, which stay first. Inside the tier, the normal order applies, then the speed roll. A slowed boss's breath therefore comes last but still happens. Why below always-last: otherwise a slowed enemy could still act before the Monk's Focus, and Slow would not be the bottom.
+
+### P-10 Item list and stat budget
+75 items in six overlapping wave bands, in `data/items.json`. An item's points scale with the middle of its band and its slot. Rare items give up a quarter of their points for a passive. The names, the passives and the 12 passive kinds are all drafts, and no passive is implemented.
+
+### P-11 Support and Elite stat lines
+Only stats, so the tables can include them. They have no enemies, no abilities and no place in the wave list. What they do is still an open question in the spec.
+
+### P-12 Zod for schemas
+One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "rare items have a passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
+
+### P-13 MP growth
+Player MP is carried over exactly, compounding included, because the spec only changes HP. Enemy MP becomes linear. Caster MP reaches the 999 cap before level 60, so late spell costs barely matter. Recommended: make player MP linear in phase 3, once the simulator can show MP running out.
+
+### P-14 Boss actions
+Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
+
+## Open
+
+### Found in the current code
+Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 should build if nobody answers.
+
+| ID | Question | Default |
+| --- | --- | --- |
+| G-01 | Stat drops do nothing to enemies today. Should they work? | Yes. The spells and the README promise it. It makes Frost and Hydro real party buffs, so the simulator must include them |
+| G-02 | Enemies whose target is already KO'd hit each other. Keep it? | No. They pick another living character |
+| G-03 | Poison and Fury wins can give two levels. Keep it? | No. One level per wave, always |
+| G-04 | Slow has no effect | Build it as P-09 |
+| G-05 | A wipe freezes the game | Settled by the spec: game-over screen |
+| G-06 | Monk MND growth | Settled by the spec: applied |
+| G-07 | Monk Taunt and Dodge exist but cannot be obtained. Drop them? | Drop. Challenge replaces Taunt |
+| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | Leave out until an enemy inflicts poison or Slow |
+| G-09 | Orisons have unused strength values, 1.0 to 2.75. Should orisons differ? | No. All use 1.25 |
+| G-10 | Does a Sylvan form last 3 actions including the Shift turn, or 3 uncontrolled turns after it? | 3 actions in total, as today |
+| G-11 | Should recasting the same Empower rank refresh it? | Yes |
+| G-12 | Should buffs keep skipping a countdown on the round that wins a wave? | Yes, as today |
+| G-13 | Battle Cry heals by the Valkyrie's maximum HP. Intended? | Keep |
+| G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
+
+### Still open from the spec
+Whether the run stays at 15 waves per world. What Support and Elite enemies do. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-04 and P-14.

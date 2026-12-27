@@ -1,0 +1,25 @@
+{
+  "provisional": [{"path": "partyHitsToKill", "decision": "P-01"}, {"path": "enemyHitShare", "decision": "P-01"}],
+  "referenceAttacker": "barbarian",
+  "tanks": ["barbarian", "monk", "paladin"],
+  "casters": ["sorceress", "bishop"],
+  "partyHitsToKill": {
+    "weakling": [1.5, 1.5, 1.5, 1.5, 1.5, 1.5],
+    "bruiser": [3.5, 3.7, 3.9, 4.1, 4.3, 4.5],
+    "caster": [1.75, 1.75, 1.75, 1.75, 1.75, 1.75],
+    "support": [2.5, 2.5, 2.5, 2.5, 2.5, 2.5],
+    "elite": [7, 7.4, 7.8, 8.2, 8.6, 9],
+    "boss": [12, 15, 17, 18, 19, 19]
+  },
+  "partyHitsTolerance": 0.12,
+  "enemyHitShare": [
+    {"archetype": "weakling", "attack": "basic", "tank": {"min": 0.08, "max": 0.13}, "caster": {"min": 0.24, "max": 0.34}},
+    {"archetype": "bruiser", "attack": "basic", "tank": {"min": 0.13, "max": 0.19}, "caster": {"min": 0.34, "max": 0.44}},
+    {"archetype": "bruiser", "attack": "heavy-hit", "tank": {"min": 0.22, "max": 0.28}, "caster": {"min": 0.6, "max": 0.7}},
+    {"archetype": "caster", "attack": "basic", "tank": {"min": 0.05, "max": 0.09}, "caster": {"min": 0.18, "max": 0.27}},
+    {"archetype": "caster", "attack": "orison", "tank": {"min": 0.05, "max": 0.14}, "caster": {"min": 0.12, "max": 0.2}},
+    {"archetype": "support", "attack": "basic", "tank": {"min": 0.05, "max": 0.09}, "caster": {"min": 0.18, "max": 0.27}},
+    {"archetype": "elite", "attack": "basic", "tank": {"min": 0.15, "max": 0.22}, "caster": {"min": 0.38, "max": 0.49}},
+    {"archetype": "boss", "attack": "basic", "tank": {"min": 0.17, "max": 0.24}, "caster": {"min": 0.45, "max": 0.56}}
+  ]
+}

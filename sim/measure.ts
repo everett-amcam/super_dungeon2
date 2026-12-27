@@ -1,0 +1,50 @@
+import { byId, content } from '../data/index';
+import type { ArchetypeId } from '../data/schema';
+import { heavyHitDamage, magicDamage, physicalDamage } from '../engine/damage';
+import { characterAtLevel, enemyAtWave, type Combatant } from '../engine/stats';
+
+export type AttackKind = 'basic' | 'heavy-hit' | 'orison';
+
+const { combat, waves } = content;
+export const averageRoll = (combat.roll.min + combat.roll.max) / 2;
+export const lastWave = waves.worlds.length * waves.wavesPerWorld;
+
+/** Characters enter wave n at level n: everyone starts at 1 and gains one level per wave survived. */
+export const hero = (classId: string, wave: number): Combatant => characterAtLevel(byId(content.classes, classId), wave);
+export const foe = (archetype: ArchetypeId, wave: number): Combatant => enemyAtWave(byId(content.archetypes, archetype), wave, waves.wavesPerWorld);
+
+export const plainHit = (attacker: Combatant, target: Combatant, roll = averageRoll): number => physicalDamage(attacker, target, roll, combat);
+
+export function enemyHit(attack: AttackKind, attacker: Combatant, target: Combatant, roll = averageRoll): number {
+  switch (attack) {
+    case 'basic': return physicalDamage(attacker, target, roll, combat);
+    case 'heavy-hit': return heavyHitDamage(attacker, target, combat);
+    case 'orison': return magicDamage(attacker, target, combat.orisonPower, roll, combat);
+  }
+}
+
+/** Damage per target of the strongest elemental spell the class knows, or undefined if it knows none. */
+export function bestSpell(classId: string, wave: number, target: Combatant): { name: string; damage: number } | undefined {
+  const known = byId(content.classes, classId).abilities.filter((a) => a.level <= wave).map((a) => byId(content.abilities, a.id));
+  const spells = known.filter((a) => a.kind === 'spell' && a.element !== undefined);
+  const best = spells.sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0))[0];
+  if (!best) return undefined;
+  const power = combat.spellTierPower[String(best.tier)];
+  if (power === undefined) throw new Error(`combat.json has no spellTierPower for tier ${best.tier}`);
+  return { name: best.name, damage: magicDamage(hero(classId, wave), target, power, averageRoll, combat) };
+}
+
+/** The letter each archetype uses in the wave compositions. Bosses have the last wave to themselves. */
+const compositionLetter: Record<Exclude<ArchetypeId, 'boss'>, string> = { weakling: 'W', bruiser: 'B', caster: 'C', support: 'S', elite: 'E' };
+
+/**
+ * The waves of a world (counted from 0) where an archetype appears. Support and Elite are not
+ * placed yet, so they are measured on every non-boss wave.
+ */
+export function wavesFor(archetype: ArchetypeId, world: number): number[] {
+  const first = world * waves.wavesPerWorld + 1;
+  if (archetype === 'boss') return [first + waves.wavesPerWorld - 1];
+  const all = waves.compositions.map((composition, i) => ({ composition, wave: first + i }));
+  const placed = all.filter((w) => w.composition.includes(compositionLetter[archetype]));
+  return (placed.length ? placed : all).map((w) => w.wave);
+}

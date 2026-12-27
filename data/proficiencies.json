@@ -1,0 +1,83 @@
+{
+  "provisional": [
+    {"path": "classes", "decision": "P-07"},
+    {"path": "classes.*.dualWield", "decision": "P-08"},
+    {"path": "offHandWeaponStatShare", "decision": "P-08"}
+  ],
+  "classes": [
+    {
+      "class": "barbarian",
+      "weapons": ["simple", "martial"],
+      "twoHanded": true,
+      "dualWield": true,
+      "offHand": [],
+      "armor": ["light", "medium"],
+      "head": ["hood", "helm"]
+    },
+    {
+      "class": "sorceress",
+      "weapons": ["simple"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["focus"],
+      "armor": ["light"],
+      "head": ["circlet"]
+    },
+    {
+      "class": "bishop",
+      "weapons": ["simple"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["focus", "shield"],
+      "armor": ["light", "medium"],
+      "head": ["circlet"]
+    },
+    {
+      "class": "valkyrie",
+      "weapons": ["simple", "martial"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["shield"],
+      "armor": ["medium", "heavy"],
+      "head": ["circlet", "helm"]
+    },
+    {
+      "class": "ninja",
+      "weapons": ["simple", "martial"],
+      "twoHanded": false,
+      "dualWield": true,
+      "offHand": [],
+      "armor": ["light", "medium"],
+      "head": ["hood"]
+    },
+    {
+      "class": "shaman",
+      "weapons": ["simple"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["focus", "shield"],
+      "armor": ["light", "medium"],
+      "head": ["circlet", "hood"]
+    },
+    {"class": "monk", "weapons": ["simple"], "twoHanded": false, "dualWield": true, "offHand": [], "armor": ["light", "medium"], "head": ["hood"]},
+    {
+      "class": "sylvan",
+      "weapons": ["simple"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["focus"],
+      "armor": ["light", "medium"],
+      "head": ["circlet", "hood"]
+    },
+    {
+      "class": "paladin",
+      "weapons": ["simple", "martial"],
+      "twoHanded": true,
+      "dualWield": false,
+      "offHand": ["shield"],
+      "armor": ["medium", "heavy"],
+      "head": ["helm"]
+    }
+  ],
+  "offHandWeaponStatShare": 0.5
+}

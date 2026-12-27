@@ -1,0 +1,42 @@
+# Numbers proposal
+
+Everything here is provisional until Rett confirms it. The tables are generated: [`tables/legacy.md`](tables/legacy.md) for the current game, [`tables/proposal.md`](tables/proposal.md) for the proposal. This page explains the choices. Decision IDs refer to [`DECISIONS.md`](DECISIONS.md).
+
+## How hits are counted
+
+- **Party to enemy:** one hit is a plain Barbarian Attack with the average roll, no gear and no buffs. A full party of four lands roughly 2.6 of these a round without buffs. Fractions are deliberate: 1.5 means two hits on almost any roll, where exactly 2.0 would flip between two and three.
+- **Enemy to party:** the share of maximum HP one hit removes, against a tank (Barbarian, Monk, Paladin) and a caster (Sorceress, Bishop). Hits to KO is 1 divided by the share.
+- Characters are at level = wave, which is what surviving every wave gives.
+
+## What the current game shows
+
+- A Weakling takes about one Barbarian hit at wave 1 and more than thirty at wave 90. The wave 90 boss takes well over a hundred.
+- The Sorceress's best spell overtakes the Barbarian by wave 15 and needs about a tenth of the hits by wave 90, on every enemy at once. The cause is that the spell tier (1, 2, 3, 5) multiplies the attack side of a subtraction.
+- Plain enemy hits fall to about 1% of a Barbarian's HP by wave 90. Only the bruiser ability and boss breath, which are shares of HP, still matter.
+
+## Choices
+
+**Targets (P-01).** Party hits to kill stay nearly flat across worlds. Weaklings and Casters stay at two hits so that area damage always has a job. Bruisers and Elites rise a little to absorb later buffs. Bosses rise from 12 to 19 hits, mostly in the first three worlds. That keeps the length of a boss fight steady as Empower ranks arrive, and leaves extra actions to make bosses harder, as the spec asks. Enemy shares are the same in every world. The spec sets the bruiser's 25% and 60 to 70%, and the rest are placed around it.
+
+**Difficulty between worlds** therefore comes from ability chances (50% to 100% for bruisers), stronger orison debuffs, boss actions and wave composition, not from bigger numbers.
+
+**Player HP (P-02).** `base + perLevel x level`, keeping the current base HP for the eight existing classes. The per-level amounts keep the current class order, but the gap narrows: the Barbarian has twice the Sorceress's HP, where the growth table says three times. The spec's two bruiser percentages force this. In a subtractive formula, the caster takes only the DEF difference more than the tank.
+
+**Enemy stats (P-03).** DEF and MND are carried over exactly. STR had to rise to a bit more than twice the current value. With today's STR the spec's bruiser formula lands on the 1-damage floor at wave 1 and never passes 6% of a Barbarian's HP, because DEF counts double. The table "Why enemy STR has to change" shows this. The Caster's INT needed only a small change. HP is derived from the targets by `npm run fit`.
+
+**Spell tiers (P-05).** The multipliers become 0.7, 0.8, 0.9 and 1.2 for Omni. A Sorceress then deals about 60% of a Barbarian hit at wave 1, matches it around wave 15, and leads by about a quarter in the 40s and by about two times once she has Omni, to every enemy at once. The gap between tiers is small, so tier 3 may not justify six times the MP of tier 1. The simulator should look at that together with MP growth (P-13).
+
+**Rage and the cap (P-04).** Rage today replaces the roll with 3.0. Replacing it with 2.0 would give only about a quarter more damage than a normal hit, for double damage taken. The proposal instead doubles the finished damage, which also makes the x4 cap meaningful: Rage x2 and Empower 3 x2 reach it exactly.
+
+**Paladin (P-06).** Base HP 28, STR 6, DEF 8, INT 4, MND 6. It starts with the highest DEF of any class, and its MND makes up for growing only +1 a level. The four stats add up to 24, between the Barbarian's 23 and the Monk's 25. Its heavy-hit share sits inside the tank band on every wave where Bruisers appear.
+
+## Gear and swing
+
+Small stat changes matter most early. The table "How sharply small stat changes swing results" shows why the first item tier gives only 1 to 5 points. A full on-band set in all four slots raises Barbarian damage by up to about half, and cuts a heavy hit on a Paladin by about a fifth. The targets assume no gear, so gear makes the run easier than the tables show. Phase 3 must decide how much of that the difficulty should expect.
+
+## Known risks for the simulator
+
+- **Boss fights look too deadly.** Breath at 25% to everyone every round, plus attacks, costs each member about 35% to 44% a round. With plain attacks alone a boss lasts 5 to 9 rounds. Buffs, Specials, healing and the Paladin have to close that gap, and in world 1 few of those exist. This is the strongest argument for lowering breath, which is an open question in the spec.
+- **Late waves in every world** (`BBC`, `WWBC`, `CBC`) cost about 25% to 37% a round for two and a half to four rounds in the same rough arithmetic.
+- **Kick** gives the Monk a full-strength area attack for free from level 30.
+- **Healing** formulas are carried over and have not been checked against the new HP.

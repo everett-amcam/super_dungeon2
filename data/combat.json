@@ -1,0 +1,21 @@
+{
+  "provisional": [
+    {"path": "spellTierPower", "decision": "P-05"},
+    {"path": "empowerMultiplier", "decision": "P-04"},
+    {"path": "rage.damageMultiplier", "decision": "P-04"},
+    {"path": "damageMultiplierCap", "decision": "P-04"},
+    {"path": "priorityTiers.slowed", "decision": "P-09"}
+  ],
+  "roll": {"min": 1.5, "max": 1.95},
+  "minDamage": 1,
+  "spellTierPower": {"1": 0.7, "2": 0.8, "3": 0.9, "5": 1.2},
+  "orisonPower": 1.25,
+  "heavyHit": {"offenseMultiplier": 3, "defenseMultiplier": 2},
+  "empowerMultiplier": [1.25, 1.5, 2],
+  "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 2},
+  "furyAttacks": 2,
+  "damageMultiplierCap": 4,
+  "limitGauge": {"perPercentHpLost": 0.5, "killer": 2, "otherLivingMembers": 1, "max": 100},
+  "priorityTiers": {"special": 0, "alwaysFirst": 1, "bossBreath": 2, "normal": 3, "alwaysLast": 4, "slowed": 5},
+  "bossBreathMaxHpShare": 0.25
+}

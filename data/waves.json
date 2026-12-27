@@ -1,0 +1,14 @@
+{
+  "provisional": [{"path": "worlds.*.bossActions", "decision": "P-14"}],
+  "wavesPerWorld": 15,
+  "worlds": [
+    {"id": "overworld", "name": "Overworld", "bossActions": 2},
+    {"id": "desert", "name": "Desert", "bossActions": 2},
+    {"id": "catacombs", "name": "Catacombs", "bossActions": 2},
+    {"id": "jungle", "name": "Jungle", "bossActions": 3},
+    {"id": "badlands", "name": "Badlands", "bossActions": 3},
+    {"id": "unknown", "name": "???", "bossActions": 3}
+  ],
+  "compositions": ["W", "WW", "B", "WB", "BB", "C", "CW", "BWW", "CBW", "CC", "WWWW", "BBC", "WWBC", "CBC"],
+  "rewards": {"offers": 3, "gearWaves": [3, 6, 9, 12], "bossGearPicks": 2, "bossLookaheadWaves": 10}
+}

@@ -1,0 +1,59 @@
+import type { ClassDef, EnemyArchetype, LinearCurve } from '../data/schema';
+
+export interface Combatant {
+  level: number;
+  maxHp: number;
+  maxMp: number;
+  str: number;
+  def: number;
+  int: number;
+  mnd: number;
+}
+
+/** Total of a repeating per-level gain. `[1, 2]` is +1 on odd levels and +2 on even levels. */
+function totalGain(cycle: readonly number[], level: number): number {
+  let total = 0;
+  for (let i = 0; i < level; i++) total += cycle[i % cycle.length] ?? 0;
+  return total;
+}
+
+function maxMpAtLevel(mp: ClassDef['mp'], level: number): number {
+  let value = mp.base;
+  for (let l = 1; l <= level; l++) {
+    if (l > 1) value = Math.round(value * mp.compoundRate);
+    value = Math.min(value + mp.perLevel, mp.cap);
+  }
+  return value;
+}
+
+export function characterAtLevel(def: ClassDef, level: number): Combatant {
+  const stat = (key: 'str' | 'def' | 'int' | 'mnd'): number => def.baseStats[key] + totalGain(def.statGain[key], level);
+  return {
+    level,
+    maxHp: Math.round(def.hp.base + def.hp.perLevel * level),
+    maxMp: maxMpAtLevel(def.mp, level),
+    str: stat('str'), def: stat('def'), int: stat('int'), mnd: stat('mnd'),
+  };
+}
+
+/** Worlds count from 0. */
+export function worldOfWave(wave: number, wavesPerWorld: number): number {
+  return Math.floor((wave - 1) / wavesPerWorld);
+}
+
+function curveAt(curve: LinearCurve, wave: number, world: number): number {
+  const exact = curve.base + curve.perWave * (wave - 1) + curve.perWorld * world;
+  // Drop floating-point noise first, so a value such as 31.5 always rounds the same way.
+  return Math.round(Number(exact.toFixed(6)));
+}
+
+export function enemyAtWave(archetype: EnemyArchetype, wave: number, wavesPerWorld: number): Combatant {
+  const world = worldOfWave(wave, wavesPerWorld);
+  const at = (curve: LinearCurve): number => curveAt(curve, wave, world);
+  const { curves } = archetype;
+  return {
+    level: wave,
+    maxHp: at(curves.hp), maxMp: at(curves.mp),
+    str: at(curves.str), def: at(curves.def), int: at(curves.int), mnd: at(curves.mnd),
+  };
+}

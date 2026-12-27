@@ -1,0 +1,737 @@
+{
+  "provisional": [{"path": "budget", "decision": "P-10"}, {"path": "items", "decision": "P-10"}],
+  "budget": {
+    "base": 0,
+    "perWave": 0.32,
+    "tolerance": 0.12,
+    "slotShare": {"mainHand": 1, "twoHanded": 1.5, "shield": 0.5, "focus": 0.6, "light": 0.8, "medium": 0.9, "heavy": 1, "head": 0.5},
+    "hpPerPoint": 8,
+    "mpPerPoint": 4,
+    "passiveCost": 0.25
+  },
+  "items": [
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "dagger",
+      "twoHanded": false,
+      "id": "kitchen-shiv",
+      "name": "Kitchen Shiv",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"str": 3}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "crooked-staff",
+      "name": "Crooked Staff",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"int": 4, "mnd": 1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "mace",
+      "twoHanded": false,
+      "id": "pilgrims-cudgel",
+      "name": "Pilgrim's Cudgel",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"str": 2, "int": 2}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": false,
+      "id": "watchmans-sword",
+      "name": "Watchman's Sword",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"str": 3}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "axe",
+      "twoHanded": true,
+      "id": "goblin-cleaver",
+      "name": "Goblin Cleaver",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"str": 5}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "barrel-lid-shield",
+      "name": "Barrel-Lid Shield",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"def": 2}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "rat-bone-charm",
+      "name": "Rat-Bone Charm",
+      "rarity": "rare",
+      "band": [1, 20],
+      "bonuses": {"int": 2},
+      "passive": {"kind": "limit-gauge-gain", "amount": 0.1}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "patched-robe",
+      "name": "Patched Robe",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"def": 1, "mnd": 1, "maxMp": 4}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "hunters-leathers",
+      "name": "Hunter's Leathers",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"def": 2, "str": 1}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "dented-breastplate",
+      "name": "Dented Breastplate",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"def": 3, "maxHp": 7}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "copper-circlet",
+      "name": "Copper Circlet",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"int": 1, "mnd": 1}
+    },
+    {
+      "slot": "head",
+      "category": "hood",
+      "id": "poachers-hood",
+      "name": "Poacher's Hood",
+      "rarity": "common",
+      "band": [1, 20],
+      "bonuses": {"def": 1, "str": 1}
+    },
+    {
+      "slot": "head",
+      "category": "helm",
+      "id": "white-scale-helm",
+      "name": "White-Scale Helm",
+      "rarity": "rare",
+      "band": [1, 20],
+      "bonuses": {"def": 1},
+      "passive": {"kind": "heavy-hit-taken", "amount": -0.05}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "claws",
+      "twoHanded": false,
+      "id": "scorpion-claws",
+      "name": "Scorpion Claws",
+      "rarity": "rare",
+      "band": [12, 36],
+      "bonuses": {"str": 6},
+      "passive": {"kind": "poison-on-hit", "amount": 0.15}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "sunbleached-staff",
+      "name": "Sunbleached Staff",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"int": 9, "mnd": 3}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "spear",
+      "twoHanded": false,
+      "id": "caravan-spear",
+      "name": "Caravan Spear",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"str": 6, "def": 2}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": true,
+      "id": "dune-greatsword",
+      "name": "Dune Greatsword",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"str": 12}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "mirror-shield",
+      "name": "Mirror Shield",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"def": 2, "mnd": 2}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "mirage-lens",
+      "name": "Mirage Lens",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"int": 3, "maxMp": 6}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "burial-wrappings",
+      "name": "Burial Wrappings",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"mnd": 4, "def": 2}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "nomads-mail",
+      "name": "Nomad's Mail",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"def": 5, "maxHp": 18}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "sandworm-plate",
+      "name": "Sandworm Plate",
+      "rarity": "common",
+      "band": [12, 36],
+      "bonuses": {"def": 8}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "oasis-diadem",
+      "name": "Oasis Diadem",
+      "rarity": "rare",
+      "band": [12, 36],
+      "bonuses": {"mnd": 1, "maxMp": 6},
+      "passive": {"kind": "end-of-round-mp", "amount": 0.02}
+    },
+    {"slot": "head", "category": "hood", "id": "thiefs-cowl", "name": "Thief's Cowl", "rarity": "common", "band": [12, 36], "bonuses": {"str": 4}},
+    {"slot": "head", "category": "helm", "id": "bronze-sallet", "name": "Bronze Sallet", "rarity": "common", "band": [12, 36], "bonuses": {"def": 4}},
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "dagger",
+      "twoHanded": false,
+      "id": "gravediggers-knife",
+      "name": "Gravedigger's Knife",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"str": 13}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "mace",
+      "twoHanded": false,
+      "id": "reliquary-mace",
+      "name": "Reliquary Mace",
+      "rarity": "rare",
+      "band": [28, 52],
+      "bonuses": {"int": 6, "mnd": 3},
+      "passive": {"kind": "healing-done", "amount": 0.1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "banshee-staff",
+      "name": "Banshee Staff",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"int": 19}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": false,
+      "id": "bonesaw-blade",
+      "name": "Bonesaw Blade",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"str": 13}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "axe",
+      "twoHanded": true,
+      "id": "headsmans-axe",
+      "name": "Headsman's Axe",
+      "rarity": "rare",
+      "band": [28, 52],
+      "bonuses": {"str": 14},
+      "passive": {"kind": "heal-on-kill", "amount": 0.1}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "coffin-lid-shield",
+      "name": "Coffin-Lid Shield",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"def": 5, "maxHp": 13}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "saints-knucklebone",
+      "name": "Saint's Knucklebone",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"int": 4, "mnd": 4}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "shroud-of-the-quiet-dead",
+      "name": "Shroud of the Quiet Dead",
+      "rarity": "rare",
+      "band": [28, 52],
+      "bonuses": {"mnd": 4, "def": 4},
+      "passive": {"kind": "element-damage-taken", "amount": -0.25, "element": "frost"}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "ghoulhide-jerkin",
+      "name": "Ghoulhide Jerkin",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"def": 9, "str": 3}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "crypt-wardens-plate",
+      "name": "Crypt Warden's Plate",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"def": 10, "mnd": 3}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "candlelit-crown",
+      "name": "Candlelit Crown",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"int": 6}
+    },
+    {
+      "slot": "head",
+      "category": "hood",
+      "id": "mourners-hood",
+      "name": "Mourner's Hood",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"str": 3, "mnd": 3}
+    },
+    {
+      "slot": "head",
+      "category": "helm",
+      "id": "black-scale-helm",
+      "name": "Black-Scale Helm",
+      "rarity": "common",
+      "band": [28, 52],
+      "bonuses": {"def": 6}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "claws",
+      "twoHanded": false,
+      "id": "raptor-talons",
+      "name": "Raptor Talons",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"str": 18}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "rootbound-staff",
+      "name": "Rootbound Staff",
+      "rarity": "rare",
+      "band": [44, 68],
+      "bonuses": {"int": 13, "mnd": 7},
+      "passive": {"kind": "end-of-round-hp", "amount": 0.03}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "spear",
+      "twoHanded": false,
+      "id": "thornwood-spear",
+      "name": "Thornwood Spear",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"str": 18}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": true,
+      "id": "fang-of-the-megasaurus",
+      "name": "Fang of the Megasaurus",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"str": 27}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "turtleback-shield",
+      "name": "Turtleback Shield",
+      "rarity": "rare",
+      "band": [44, 68],
+      "bonuses": {"def": 7},
+      "passive": {"kind": "element-damage-taken", "amount": -0.25, "element": "hydro"}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "amber-seed",
+      "name": "Amber Seed",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"int": 5, "maxMp": 22}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "mossweave-robe",
+      "name": "Mossweave Robe",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"mnd": 7, "def": 7}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "raptorhide-vest",
+      "name": "Raptorhide Vest",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"def": 11, "str": 5}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "ironbark-plate",
+      "name": "Ironbark Plate",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"def": 12, "maxHp": 48}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "orchid-circlet",
+      "name": "Orchid Circlet",
+      "rarity": "rare",
+      "band": [44, 68],
+      "bonuses": {"int": 3, "mnd": 3},
+      "passive": {"kind": "healing-done", "amount": 0.1}
+    },
+    {"slot": "head", "category": "hood", "id": "stalkers-hood", "name": "Stalker's Hood", "rarity": "common", "band": [44, 68], "bonuses": {"str": 9}},
+    {
+      "slot": "head",
+      "category": "helm",
+      "id": "tusked-helm",
+      "name": "Tusked Helm",
+      "rarity": "common",
+      "band": [44, 68],
+      "bonuses": {"def": 6, "str": 3}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "dagger",
+      "twoHanded": false,
+      "id": "emberglass-dagger",
+      "name": "Emberglass Dagger",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"str": 23}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "mace",
+      "twoHanded": false,
+      "id": "cinder-scepter",
+      "name": "Cinder Scepter",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"int": 23}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": false,
+      "id": "hellhounds-bite",
+      "name": "Hellhound's Bite",
+      "rarity": "rare",
+      "band": [60, 84],
+      "bonuses": {"str": 17},
+      "passive": {"kind": "start-wave-gauge", "amount": 0.1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "axe",
+      "twoHanded": true,
+      "id": "dracoguard-halberd",
+      "name": "Dracoguard Halberd",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"str": 28, "def": 7}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "staff-of-the-ashen-choir",
+      "name": "Staff of the Ashen Choir",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"int": 23, "mnd": 12}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "red-scale-shield",
+      "name": "Red-Scale Shield",
+      "rarity": "rare",
+      "band": [60, 84],
+      "bonuses": {"def": 9},
+      "passive": {"kind": "element-damage-taken", "amount": -0.25, "element": "fire"}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "coal-heart",
+      "name": "Coal Heart",
+      "rarity": "rare",
+      "band": [60, 84],
+      "bonuses": {"int": 10},
+      "passive": {"kind": "mp-on-kill", "amount": 0.05}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "cinderproof-robe",
+      "name": "Cinderproof Robe",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"mnd": 9, "def": 9}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "doomhound-pelt",
+      "name": "Doomhound Pelt",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"def": 14, "str": 7}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "dracoguard-plate",
+      "name": "Dracoguard Plate",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"def": 23}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "smoldering-halo",
+      "name": "Smoldering Halo",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"int": 12}
+    },
+    {
+      "slot": "head",
+      "category": "hood",
+      "id": "ashwalkers-hood",
+      "name": "Ashwalker's Hood",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"str": 6, "def": 6}
+    },
+    {
+      "slot": "head",
+      "category": "helm",
+      "id": "horned-warhelm",
+      "name": "Horned Warhelm",
+      "rarity": "common",
+      "band": [60, 84],
+      "bonuses": {"def": 6, "str": 6}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "claws",
+      "twoHanded": false,
+      "id": "mi-go-pincers",
+      "name": "Mi-go Pincers",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"str": 28}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "staff-of-unspoken-names",
+      "name": "Staff of Unspoken Names",
+      "rarity": "rare",
+      "band": [74, 100],
+      "bonuses": {"int": 31},
+      "passive": {"kind": "mp-cost", "amount": -0.15}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "sword",
+      "twoHanded": false,
+      "id": "blade-from-elsewhere",
+      "name": "Blade from Elsewhere",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"str": 28}
+    },
+    {
+      "slot": "mainHand",
+      "category": "martial",
+      "family": "axe",
+      "twoHanded": true,
+      "id": "the-last-argument",
+      "name": "The Last Argument",
+      "rarity": "rare",
+      "band": [74, 100],
+      "bonuses": {"str": 31},
+      "passive": {"kind": "limit-gauge-gain", "amount": 0.25}
+    },
+    {
+      "slot": "offHand",
+      "category": "shield",
+      "id": "elder-sign",
+      "name": "Elder Sign",
+      "rarity": "rare",
+      "band": [74, 100],
+      "bonuses": {"def": 5, "mnd": 5},
+      "passive": {"kind": "debuff-immunity", "amount": 1}
+    },
+    {
+      "slot": "offHand",
+      "category": "focus",
+      "id": "eye-of-the-elder-thing",
+      "name": "Eye of the Elder Thing",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"int": 17}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "the-tattered-mantle",
+      "name": "The Tattered Mantle",
+      "rarity": "rare",
+      "band": [74, 100],
+      "bonuses": {"mnd": 8, "def": 8},
+      "passive": {"kind": "end-of-round-mp", "amount": 0.04}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "shoggoth-skin-coat",
+      "name": "Shoggoth-Skin Coat",
+      "rarity": "rare",
+      "band": [74, 100],
+      "bonuses": {"def": 13, "maxHp": 50},
+      "passive": {"kind": "end-of-round-hp", "amount": 0.05}
+    },
+    {
+      "slot": "armor",
+      "category": "heavy",
+      "id": "plate-of-the-drowned-city",
+      "name": "Plate of the Drowned City",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"def": 21, "mnd": 7}
+    },
+    {
+      "slot": "head",
+      "category": "circlet",
+      "id": "the-pallid-mask",
+      "name": "The Pallid Mask",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"int": 9, "mnd": 5}
+    },
+    {
+      "slot": "head",
+      "category": "hood",
+      "id": "hood-of-carcosa",
+      "name": "Hood of Carcosa",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"str": 14}
+    },
+    {
+      "slot": "head",
+      "category": "helm",
+      "id": "yellow-kings-helm",
+      "name": "Yellow King's Helm",
+      "rarity": "common",
+      "band": [74, 100],
+      "bonuses": {"def": 14}
+    }
+  ]
+}
