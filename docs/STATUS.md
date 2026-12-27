@@ -56,7 +56,7 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 - Healing, MP and Special numbers have not been checked against the new HP curves.
 - There is no lint setup: `typescript-eslint` does not support TypeScript 7 yet. The engine guard is a test instead.
 - `three` is not installed. Add it in phase 6.
-- No GitHub repository or Pages deployment yet.
+- The working copy is on Rett's computer, in `/home/rett_h/Projects/SuperDungeon2/superdungeon-main/superdungeon-reborn`, as a git repository with no remote. No GitHub repository or Pages deployment yet.
 
 ## Next
 
