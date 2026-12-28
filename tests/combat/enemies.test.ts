@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content as real } from '../../data/index';
 import { createEnemies, spawnsForWave } from '../../engine/enemies';
-import { levelUpParty } from '../../engine/party';
+import { createParty, levelUpParty } from '../../engine/party';
 import { characterAtLevel } from '../../engine/stats';
 import type { BattleEvent } from '../../engine/types';
 import { enemy, give, has, member, only, play, scene, testContent } from './helpers';
@@ -26,13 +26,26 @@ describe('waves', () => {
 });
 
 describe('bosses', () => {
-  it.each([[15, 2], [45, 2], [60, 3], [90, 3]])('on wave %i take %i actions: breath once, and attacks on one character', (wave, actions) => {
-    const boss = spawnsForWave(content, wave);
-    const events = play(content, scene(content, { level: 90, wave, spawns: boss })).events;
+  const focused = structuredClone(content);
+  focused.combat.bossAttacksShareTarget = true;
+  it.each([[15, 2], [45, 2], [60, 3], [90, 3]])('on wave %i take %i actions: breath once, and attacks on one character when the rules say so', (wave, actions) => {
+    const boss = spawnsForWave(focused, wave);
+    const events = play(focused, scene(focused, { level: 90, wave, spawns: boss })).events;
     const acts = byEnemy(events);
     expect(acts).toHaveLength(actions);
     expect(acts.filter((a) => a.action === 'breath')).toHaveLength(1);
     expect(new Set(acts.filter((a) => a.action === 'attack').map((a) => a.targets[0])).size).toBe(1);
+  });
+
+  it('pick a target for each attack when the rules say so', () => {
+    const spread = structuredClone(content);
+    spread.combat.bossAttacksShareTarget = false;
+    const targets = new Set<string>();
+    for (let seed = 0; seed < 20; seed++) {
+      const acts = byEnemy(play(spread, scene(spread, { level: 90, wave: 60, seed, spawns: spawnsForWave(spread, 60) })).events).filter((a) => a.action === 'attack');
+      targets.add(String(new Set(acts.map((a) => a.targets[0])).size));
+    }
+    expect(targets).toContain('2');
   });
 });
 
@@ -117,6 +130,15 @@ describe('levelling', () => {
     expect(events).toHaveLength(3);
     const monk = party[1]!;
     expect(monk.maxHp).toBe(characterAtLevel(content.classes.find((c) => c.id === 'monk')!, 51).maxHp);
-    expect(monk.hp).toBe(won.party[1]!.hp);
+    expect(monk.hp).toBe(won.party[1]!.hp + Math.round((monk.maxHp - won.party[1]!.maxHp) * content.run.levelUp.hpGainRestored));
+  });
+
+  it('adds none of the gain to current HP when the rules say so, and never passes the maximum', () => {
+    const plain = structuredClone(content);
+    plain.run.levelUp = { hpGainRestored: 0, mpGainRestored: 0 };
+    const before = createParty(plain, ['monk', 'bishop', 'monk', 'monk'], 10).map((p) => ({ ...p, hp: 5, mp: 0 }));
+    expect(levelUpParty(plain, before).party.map((p) => [p.hp, p.mp])).toEqual(before.map(() => [5, 0]));
+    const full = createParty(content, ['monk', 'bishop', 'monk', 'monk'], 10);
+    for (const p of levelUpParty(content, full).party) { expect(p.hp).toBeLessThanOrEqual(p.maxHp); expect(p.mp).toBeLessThanOrEqual(p.maxMp); }
   });
 });

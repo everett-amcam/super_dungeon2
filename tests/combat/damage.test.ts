@@ -130,14 +130,15 @@ describe('damage taken', () => {
     expect(damageBy(events, 'enemy-1')).toHaveLength(4);
   });
 
-  it('Rage doubles breath and poison, and Guard halves both', () => {
+  it('Rage raises breath and poison by its damage-taken multiplier, and Guard halves both', () => {
     const state = scene(content, { classes: ['barbarian', 'paladin', 'monk', 'monk'], wave: 15, spawns: [{ enemy: 'white-dragon' }] });
     enemy(state).str = 0;
     for (const p of state.party) give(p, { type: 'poison', turns: 3, maxHpShare: 0.05 });
     const { events } = play(content, state, { red: ['rage', 'enemy-1'], blue: ['guard'] });
     const taken = (id: string, kind: string) => only(events, 'damage').find((e) => e.target === id && e.kind === kind)!.amount / member(state, id).maxHp;
-    expect(taken('red', 'breath')).toBeCloseTo(0.5, 2);
-    expect(taken('red', 'poison')).toBeCloseTo(0.1, 2);
+    const raging = content.combat.rage.damageTakenMultiplier;
+    expect(taken('red', 'breath')).toBeCloseTo(0.25 * raging, 2);
+    expect(taken('red', 'poison')).toBeCloseTo(0.05 * raging, 2);
     expect(taken('blue', 'breath')).toBeCloseTo(0.125, 2);
     expect(taken('blue', 'poison')).toBeCloseTo(0.025, 2);
     expect(taken('green', 'breath')).toBeCloseTo(0.25, 2);

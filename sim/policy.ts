@@ -37,6 +37,18 @@ export const steadyPolicy: Policy = (content, state) => {
     return total;
   };
 
+  /** Roughly the share of a member's maximum HP the enemies take in a round: area attacks in full, single hits spread over the living. */
+  const living = state.party.filter((p) => p.hp > 0).length;
+  const threat = (member: PartyMember): number => enemies.reduce((sum, e) => {
+    const def = content.enemies.find((d) => d.id === e.enemyId);
+    const actions = def?.archetype === 'boss' ? content.waves.worlds[Math.floor((state.wave - 1) / content.waves.wavesPerWorld)]?.bossActions ?? 1 : e.elite ? content.elite.actions : 1;
+    const hit = physicalDamage(e, member, roll, combat) / member.maxHp;
+    const kind = def?.ability?.kind, chance = def?.ability?.chance ?? 0;
+    if (kind === 'breath') return sum + combat.bossBreathMaxHpShare + ((actions - 1) * hit) / living;
+    if (kind === 'orison') return sum + actions * (chance * (magicDamage(e, member, combat.orisonPower, roll, combat) / member.maxHp) + ((1 - chance) * hit) / living);
+    return sum + (actions * hit * (kind === 'heavy-hit' ? 1 + chance / 2 : 1)) / living;
+  }, 0);
+
   return awaitingCommand(state).map((member) => {
     const choices = choicesFor(content, state, member.id);
     const command = (choice: Choice, target?: string): Command => ({ actor: member.id, ability: choice.ability.id, ...(choice.targets && { target: target ?? choice.targets[0] as string }) });
@@ -79,7 +91,23 @@ export const steadyPolicy: Policy = (content, state) => {
       }
     }
 
-    const best = choices.map((c) => ({ c, value: expected(member, c) * (c.ability.stance === 'rage' ? (share(member) > 0.6 ? combat.rage.damageMultiplier : 0.5) : 1) })).sort((a, b) => b.value - a.value)[0];
+    // A form is worth what its moves deal on an average turn. One that heals or revives is for a party in trouble.
+    const formOf = (c: Choice) => c.ability.effects.flatMap((e) => (e.do === 'form' ? [content.forms.find((f) => f.id === e.form)] : []))[0];
+    const formValue = (c: Choice): number => {
+      const form = formOf(c);
+      if (!form) return 0;
+      return form.damageDealt * form.moves.reduce((sum, m) => { const move = content.actions.find((a) => a.id === m.move); return sum + (move ? m.chance * expected(member, { ability: move, targets: null }) : 0); }, 0);
+    };
+    const mending = choices.find((c) => formOf(c)?.moves.some((m) => content.actions.find((a) => a.id === m.move)?.effects.some((e) => e.do === 'heal-share')));
+    if (mending && (state.party.some((p) => p.hp <= 0) || state.party.filter((p) => p.hp > 0 && share(p) < 0.5).length >= 2)) return command(mending);
+
+    // Rage is worth it when it finishes the target, or when what the enemies can do this round is small beside the HP in hand.
+    const raging = (c: Choice): number => {
+      const plain = expected(member, c);
+      if (plain < focus.hp && plain * combat.rage.damageMultiplier >= focus.hp) return combat.rage.damageMultiplier;
+      return share(member) - threat(member) * combat.rage.damageTakenMultiplier > 0.5 ? combat.rage.damageMultiplier : 0.5;
+    };
+    const best = choices.map((c) => ({ c, value: (expected(member, c) + formValue(c)) * (c.ability.stance === 'rage' ? raging(c) : 1) })).sort((a, b) => b.value - a.value)[0];
     if (!best) throw new Error(`${member.id} has nothing to do`);
     return command(best.c, member.challenge && best.c.ability.basicAttack ? member.challenge : focus.id);
   });

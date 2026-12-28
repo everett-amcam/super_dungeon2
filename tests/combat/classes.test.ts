@@ -46,6 +46,26 @@ describe('Paladin', () => {
     expect([member(after, 'red').challenge, member(after, 'blue').challenge]).toEqual([null, 'enemy-1']);
   });
 
+  it('a Challenge on a boss lasts the whole fight unless the rules limit it, and then only on bosses', () => {
+    const idle: Record<string, [string]> = { blue: ['zen'], green: ['zen'], yellow: ['zen'] };
+    const fight = (c: typeof content, spawn: string, rounds: number) => {
+      let state = scene(c, { classes: ['paladin', 'monk', 'monk', 'monk'], wave: 15, spawns: [{ enemy: spawn }] });
+      for (const e of state.enemies) e.str = 0;
+      state = play(c, state, { red: ['challenge', 'enemy-1'], ...idle }).state;
+      for (let i = 1; i < rounds; i++) state = play(c, state, { red: ['guard'], ...idle }).state;
+      return state;
+    };
+    expect(member(fight(content, 'white-dragon', 4), 'red').challenge).toBe('enemy-1');
+    const limited = testContent((c) => { c.combat.challenge.bossRounds = 2; c.combat.challenge.bossRepeat = false; });
+    expect(member(fight(limited, 'white-dragon', 1), 'red').challenge).toBe('enemy-1');
+    const after = fight(limited, 'white-dragon', 2);
+    expect(member(after, 'red').challenge).toBeNull();
+    expect(choicesFor(limited, after, 'red').some((c) => c.ability.id === 'challenge')).toBe(false);
+    const again = testContent((c) => { c.combat.challenge.bossRounds = 2; });
+    expect(choicesFor(again, fight(again, 'white-dragon', 2), 'red').some((c) => c.ability.id === 'challenge')).toBe(true);
+    expect(member(fight(limited, 'goblin', 4), 'red').challenge).toBe('enemy-1');
+  });
+
   it('an Aura costs the turn, then stays up for free and into the next wave, until the Tavern', () => {
     const state = calm(['paladin', 'monk', 'monk', 'monk'], { enemyHp: 1 });
     const { state: after, events } = play(content, state, { red: ['justice'], blue: ['zen'], green: ['zen'] });
@@ -156,11 +176,11 @@ describe('Specials', () => {
     expect(enemy(state).statuses).toHaveLength(4);
   });
 
-  it('Nirvana Fist: a full heal and every blessing, then one hit at x3 with its own Empower', () => {
+  it('Nirvana Fist: a full heal and Empower 3, then one hit at x3 with that Empower', () => {
     const { before, events, state } = special('monk', (s) => { member(s, 'red').hp = 1; });
     expect(damageBy(events, 'red')).toEqual([attackOf(before, 'red') * 3 * combat.empowerMultiplier[2]]);
     expect(only(events, 'heal')[0]).toMatchObject({ target: 'red', hp: member(before, 'red').maxHp });
-    expect(member(state, 'red').statuses.map((s) => s.type)).toEqual(['empower', 'fury', 'lifelink']);
+    expect(member(state, 'red').statuses.map((s) => s.type)).toEqual(['empower']);
   });
 
   it('Phoenix Form: a full heal and an attack at once, and it revives the KO at the end of the round', () => {
@@ -170,10 +190,10 @@ describe('Specials', () => {
     expect(member(state, 'red')).toMatchObject({ form: { id: 'phoenix', actionsLeft: 2 }, statuses: [] });
   });
 
-  it('Chivalrous Code: 60% of the gauge to each living ally, up to 100', () => {
+  it('Chivalrous Code: its share of the gauge to each living ally, up to 100', () => {
     const { events } = special('paladin', (s) => { member(s, 'blue').gauge = 70; member(s, 'yellow').hp = 0; });
     const first = (id: string) => only(events, 'gauge').find((e) => e.target === id)?.gauge;
-    expect([first('red'), first('blue'), first('green'), first('yellow')]).toEqual([0, 100, 60, undefined]);
+    expect([first('red'), first('blue'), first('green'), first('yellow')]).toEqual([0, 100, 50, undefined]);
   });
 });
 

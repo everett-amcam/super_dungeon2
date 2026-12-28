@@ -1,9 +1,11 @@
 import type { Content } from '../engine/content';
 import { resolveRound, startBattle } from '../engine/battle';
 import { spawnsForWave, type Spawn } from '../engine/enemies';
-import { createParty, levelUpParty, restoreParty } from '../engine/party';
+import { find } from '../engine/content';
+import { createParty, levelUpParty, recoverParty, restoreParty } from '../engine/party';
 import { Rng } from '../engine/rng';
 import type { BattleEvent, BattleState, Command, PartyMember } from '../engine/types';
+import { hpShareOf, mpShareOf, steadyCamp, type CampPolicy } from './camp';
 import type { Policy } from './policy';
 
 export interface RunOptions {
@@ -11,16 +13,28 @@ export interface RunOptions {
   seed: string | number;
   policy: Policy;
   /**
-   * What happens to the party between ordinary waves. The run layer (consumables, gear, Tents) does
-   * not exist yet, so "full-restore" stands in for it. "nothing" carries wounds over. The Tavern
-   * after each boss always restores.
+   * What happens to the party between ordinary waves. The Tavern after each boss always restores.
+   * "run-rules" follows data/run.json and the reward table: a consumable after each wave that offers
+   * one, and a Tent when the camp policy pitches it. Gear is left out, so it is a floor.
+   * "full-restore" and "nothing" are the two extremes, kept for comparison.
    */
-  between: 'nothing' | 'full-restore';
+  between: 'nothing' | 'full-restore' | 'run-rules';
+  camp?: CampPolicy;
+  /** Called after every wave with the state it began from, what happened, and the state it ended in. */
+  observe?: (start: BattleState, events: readonly BattleEvent[], end: BattleState) => void;
   spawns?: (wave: number) => Spawn[];
   /** A battle longer than this counts as a loss, so a stalemate cannot hang a run. */
   maxRounds?: number;
 }
-export interface WaveLog { wave: number; rounds: number; outcome: 'won' | 'lost'; knockedOut: number; damageShare: number }
+export interface WaveLog {
+  wave: number; rounds: number; outcome: 'won' | 'lost'; knockedOut: number;
+  /** Damage taken in the wave over the party's total maximum HP. */
+  damageShare: number;
+  /** Average HP and MP share the party walked in with. */
+  hpStart: number; mpStart: number;
+  /** What was used before this wave. */
+  consumable?: string; tent?: boolean;
+}
 export interface RunResult {
   waves: WaveLog[];
   cleared: number;
@@ -38,9 +52,11 @@ export function playRun(content: Content, options: RunOptions): RunResult {
   const events: BattleEvent[] = [], commands: Command[][] = [], waves: WaveLog[] = [];
   let party = createParty(content, options.classIds);
   let rng = Rng.fromSeed(options.seed).state();
+  const { run } = content, { gearWaves } = content.waves.rewards;
+  let tents = run.tent.startWith, used: Pick<WaveLog, 'consumable' | 'tent'> = {};
   for (let wave = 1; ; wave++) {
     let state = startBattle(content, party, wave, rng, options.spawns?.(wave) ?? spawnsForWave(content, wave));
-    const maxHp = state.party.reduce((sum, p) => sum + p.maxHp, 0), from = events.length;
+    const maxHp = state.party.reduce((sum, p) => sum + p.maxHp, 0), from = events.length, start = state;
     while (state.outcome === 'ongoing' && state.round < (options.maxRounds ?? 200)) {
       const chosen = options.policy(content, state);
       const result = resolveRound(content, state, chosen);
@@ -55,7 +71,8 @@ export function playRun(content: Content, options: RunOptions): RunResult {
       if (e.type === 'ko' && ids.has(e.target)) knockedOut++;
     }
     const outcome = state.outcome === 'won' ? 'won' : 'lost';
-    waves.push({ wave, rounds: state.round, outcome, knockedOut, damageShare: damage / maxHp });
+    waves.push({ wave, rounds: state.round, outcome, knockedOut, damageShare: damage / maxHp, hpStart: hpShareOf(start.party), mpStart: mpShareOf(start.party), ...used });
+    options.observe?.(start, events.slice(from), state);
     rng = state.rng;
     if (outcome === 'won') {
       const levelled = levelUpParty(content, state.party);
@@ -63,10 +80,17 @@ export function playRun(content: Content, options: RunOptions): RunResult {
       party = levelled.party;
     }
     if (outcome === 'lost' || wave === last) return { waves, cleared: outcome === 'won' ? wave : wave - 1, party: state.party, events, commands, finalState: state };
-    if (wave % wavesPerWorld === 0 || options.between === 'full-restore') {
+    const inWorld = wave % wavesPerWorld;
+    used = {};
+    if (inWorld === 0 || options.between === 'full-restore') {
       // Between ordinary waves the gauge and Auras stay. The Tavern clears them.
       const rested = restoreParty(party);
-      party = wave % wavesPerWorld === 0 ? rested : rested.map((p, i) => ({ ...p, gauge: party[i]?.gauge ?? 0, aura: party[i]?.aura ?? null }));
+      party = inWorld === 0 ? rested : rested.map((p, i) => ({ ...p, gauge: party[i]?.gauge ?? 0, aura: party[i]?.aura ?? null }));
+      if (inWorld === 0) tents = Math.min(run.tent.max, tents + run.tent.perTavern);
+    } else if (options.between === 'run-rules') {
+      const choice = (options.camp ?? steadyCamp)(content, party, { offered: !gearWaves.includes(inWorld), tents, bossNext: inWorld === wavesPerWorld - 1 });
+      if (choice.consumable !== undefined) { party = recoverParty(party, find(run.consumables, choice.consumable).restores); used.consumable = choice.consumable; }
+      if (choice.tent && tents > 0) { party = recoverParty(party, run.tent.restores); tents--; used.tent = true; }
     }
   }
 }

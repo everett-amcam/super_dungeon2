@@ -1,4 +1,5 @@
-import { find, type Content } from './content';
+import type { Recovery } from '../data/schema';
+import { find, roundClean, type Content } from './content';
 import { characterAtLevel } from './stats';
 import type { BattleEvent, PartyMember } from './types';
 
@@ -14,14 +15,17 @@ export function createParty(content: Content, classIds: readonly string[], level
   });
 }
 
-/** Every living character gains a level. Maximum HP and MP rise. Current HP and MP do not. */
+/** Every living character gains a level. Maximum HP and MP rise, and current HP and MP rise by the share of that gain set in run.json. */
 export function levelUpParty(content: Content, party: readonly PartyMember[]): { party: PartyMember[]; events: BattleEvent[] } {
   const events: BattleEvent[] = [];
   const next = party.map((member) => {
     if (member.hp <= 0) return member;
     const stats = characterAtLevel(find(content.classes, member.classId), member.level + 1);
     events.push({ type: 'level-up', target: member.id, level: stats.level, maxHp: stats.maxHp, maxMp: stats.maxMp });
-    return { ...member, ...stats };
+    const { hpGainRestored, mpGainRestored } = content.run.levelUp;
+    const hp = Math.min(stats.maxHp, member.hp + roundClean((stats.maxHp - member.maxHp) * hpGainRestored));
+    const mp = Math.min(stats.maxMp, member.mp + roundClean((stats.maxMp - member.maxMp) * mpGainRestored));
+    return { ...member, ...stats, hp, mp };
   });
   return { party: next, events };
 }
@@ -29,4 +33,19 @@ export function levelUpParty(content: Content, party: readonly PartyMember[]): {
 /** The Tavern's reset: everyone revived and full, with no statuses, gauge, Aura or form. */
 export function restoreParty(party: readonly PartyMember[]): PartyMember[] {
   return party.map((m) => ({ ...m, hp: m.maxHp, mp: m.maxMp, statuses: [], gauge: 0, stance: null, aura: null, challenge: null, form: null }));
+}
+
+/**
+ * A consumable or a Tent, used between waves. Shares are of each character's own maximum.
+ * A revived character comes back with nothing but HP: no statuses, gauge, Aura or form.
+ */
+export function recoverParty(party: readonly PartyMember[], restores: Recovery): PartyMember[] {
+  const { hpShare = 0, mpShare = 0, reviveHpShare = 0 } = restores;
+  return party.map((m) => {
+    const revived = m.hp <= 0 && reviveHpShare > 0;
+    if (m.hp <= 0 && !revived) return m;
+    const hp = revived ? Math.max(1, roundClean(m.maxHp * reviveHpShare)) : Math.min(m.maxHp, m.hp + roundClean(m.maxHp * hpShare));
+    const mp = Math.min(m.maxMp, m.mp + roundClean(m.maxMp * mpShare));
+    return revived ? { ...m, hp, mp, statuses: [], gauge: 0, stance: null, aura: null, challenge: null, form: null } : { ...m, hp, mp };
+  });
 }

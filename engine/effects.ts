@@ -269,6 +269,9 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
         // An enemy answers one Challenge at a time, so a newer one replaces an older one.
         for (const other of r.state.party) if (other !== actor && other.challenge === target.id) setChallenge(r, other, null);
         setChallenge(r, actor, target.id);
+        const { bossRounds } = r.content.combat.challenge;
+        delete actor.challengeRounds;
+        if (bossRounds !== null && target.side === 'enemy' && find(r.content.enemies, target.enemyId).archetype === 'boss') actor.challengeRounds = bossRounds;
         break;
       }
     }
@@ -313,4 +316,14 @@ export function enemyHex(r: Round, abilityId: string): void {
       tryStatus(r, target, effect.chance, effect.do === 'poison' ? { type: 'poison', turns: effect.turns, maxHpShare: effect.maxHpShare } : { type: 'slow', turns: effect.turns });
     }
   }
+}
+
+/** At the end of a round a limited Challenge counts down, and ends when it reaches 0. */
+export function tickChallenge(r: Round, member: PartyMember): void {
+  if (member.challenge === null) { delete member.challengeRounds; return; }
+  if (member.challengeRounds === undefined || --member.challengeRounds > 0) return;
+  const enemy = r.state.enemies.find((e) => e.id === member.challenge);
+  if (enemy && !r.content.combat.challenge.bossRepeat) enemy.challengeSpent = true;
+  delete member.challengeRounds;
+  setChallenge(r, member, null);
 }

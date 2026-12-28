@@ -1,7 +1,10 @@
 {
   "provisional": [
     {"path": "spellTierPower", "decision": "P-05"},
-    {"path": "empowerMultiplier", "decision": "P-16"}
+    {"path": "empowerMultiplier", "decision": "P-16"},
+    {"path": "rage.damageTakenMultiplier", "decision": "P-23"},
+    {"path": "bossAttacksShareTarget", "decision": "P-18"},
+    {"path": "challenge.bossRepeat", "decision": "P-24"}
   ],
   "roll": {"min": 1.5, "max": 1.95},
   "minDamage": 1,
@@ -10,9 +13,9 @@
   "orison": {"mpCost": 5, "levelsPerRank": 5, "maxRank": 3, "baseStatDownShare": 0.15, "statDownSharePerRank": 0.05},
   "heavyHit": {"offenseMultiplier": 3, "defenseMultiplier": 2},
   "empowerMultiplier": [1.25, 1.5, 2],
-  "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 2},
+  "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 1.25},
   "guardDamageTaken": 0.5,
-  "challenge": {"damageTaken": 0.5, "attackDamage": 2},
+  "challenge": {"damageTaken": 0.5, "attackDamage": 2, "bossRounds": null, "bossRepeat": true},
   "statDownReapplied": {"party": "keep", "enemy": "replace"},
   "furyAttacks": 2,
   "damageMultiplierCap": 4,
@@ -20,5 +23,6 @@
   "priorityTiers": {"special": 0, "alwaysFirst": 1, "bossBreath": 2, "normal": 3, "alwaysLast": 4, "slowed": 5},
   "speedRoll": 100,
   "bossBreathMaxHpShare": 0.25,
+  "bossAttacksShareTarget": false,
   "elementStats": {"fire": ["str"], "frost": ["def"], "shock": ["int"], "hydro": ["mnd"], "darkness": ["str", "def", "int", "mnd"]}
 }

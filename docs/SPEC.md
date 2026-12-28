@@ -125,7 +125,7 @@ The Paladin is a tank and party buffer with four commands: Attack, Challenge, Au
 - Protection, Guard and Challenge multiply together. A guarding Paladin under Protection takes 0.9 x 0.5 x 0.5 = 22.5% of a challenged enemy’s hit.
 - The Paladin has no MP, so Wisdom’s MP restore only helps allies.
 
-**Special: Chivalrous Code.** Adds 60% to every other living party member’s limit gauge, capped at 100.
+**Special: Chivalrous Code.** Adds 50% to every other living party member’s limit gauge, capped at 100.
 
 **Presentation:** a marker and outline on the Challenged enemy, status text on the Paladin, and clear animations for Challenge, Guard and each Aura. Damage numbers are not tagged or altered.
 

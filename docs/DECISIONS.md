@@ -45,6 +45,12 @@ Confirmed by Rett on 2026-12-28 ("Lock them in"):
 | Badlands | Kobold Archmage (Ember Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
 | ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
 
+Confirmed by Rett on 2026-12-28, after the phase 3 report:
+
+- **Chivalrous Code adds 50%, was 60%.** In Rett's words: "Reduce Chivalrous Code to 50% boost."
+- **Specials may be retuned.** "Since the damage/HP calculations are being redone we can totally retune specials and tone them down." No Special has been changed on the strength of this yet, apart from Nirvana Fist (P-23).
+- **No further balance changes for now.** "Hold off on further balancing changes, since I have found that human players identify and use very different strategies than AI and usually with greater success." The simulator's numbers are a floor set by a simple scripted player. The next tuning waits for people playing the 2D build (phase 5).
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -109,7 +115,7 @@ Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
 
 ### P-17 Specials and Sylvan forms
-In `data/abilities.json`. Hits, multipliers, chances and durations are carried over from the current game unchanged, except that Empower uses its new values. The spec says they will be retuned, which is phase 3 work. Chivalrous Code's 60% is from the spec and is not in question.
+In `data/abilities.json`. Hits, multipliers, chances and durations are carried over from the current game unchanged, except that Empower uses its new values. The spec says they will be retuned, which is phase 3 work. Chivalrous Code is confirmed at 50% (see Confirmed). Rett has said Specials may be retuned and toned down freely, since damage and HP are being redone.
 
 ### P-18 Rules the combat engine had to settle
 Neither the spec nor the current game answers these. Each is built as described and is a small change to undo.
@@ -118,7 +124,7 @@ Neither the spec nor the current game answers these. Each is built as described 
 - **Rounding.** All multipliers on a hit are multiplied together and rounded once, and a hit always does at least 1. The current game rounds after each multiplier, and can reach 0.
 - **Stat drops with Auras.** A drop takes its share of the stat after Justice or Wisdom raises it.
 - **Two Paladins on one enemy.** The newer Challenge replaces the older one.
-- **Boss targeting.** A boss breathes once a round and aims all its other attacks at one character, as today.
+- **Boss targeting (changed 2026-12-28, phase 3).** A boss breathes once a round and picks a target for each of its other attacks. The current game aims them all at one character, which KO'd a Sorceress or Bishop from full HP almost every round. The switch is `bossAttacksShareTarget` in `data/combat.json`. Effect: `docs/NUMBERS.md`, "Phase 3".
 - **Poison and stances.** Protection, Guard, Rage and a form's damage modifier apply to poison, as Rage and forms do today.
 - **Life and form drains.** Life heals from every hit a character lands, Specials and form attacks included, and not from poison.
 - **Double KO.** If poison finishes both sides in the same round, it is a loss, as today.
@@ -126,7 +132,42 @@ Neither the spec nor the current game answers these. Each is built as described 
 ### P-19 Line-ups for waves 6, 12 and 14
 Wave 6 is an Elite Caster and a Weakling (`KW`, was `C`). Wave 12 is an Elite Bruiser and a Bruiser (`EB`, was `BBC`). Wave 14 goes back to its original `CBC`. `docs/NUMBERS.md` has the comparison. An Elite Caster alone lasted one round on average, no longer than a plain Caster. Three enemies in wave 12 with an Elite among them (`BEC`) raised damage taken by about half over `EB`.
 
+### P-20 Recovery between waves
+In `data/run.json`. The simulator follows the spec's reward table: after every wave that is neither a gear wave nor a boss, the party takes one consumable and it works at once. Potion 10% of maximum HP to the living, Serum 50% of maximum MP, Scroll revives at 33%, all from the current game. A Tent restores 50% HP and MP as the spec says. Three things are assumed: the party **starts with a Tent**, a Tent **revives the KO'd at 50%**, and the party holds one at most. Gear is left out of the simulator altogether, so its results are a floor.
+
+### P-21 Clear-rate targets and reference parties
+In `data/targets.json`. Phase 1 set no target for how often a run should succeed. Proposed, with no gear and the scripted player: 25% to 50% of runs clear all 90 waves, and no world stops more than 15% of the parties that enter it. The four reference parties are the ones the phase 2 survey used. **The last world has its own floor (added 2026-12-28, answering S-01):** it may stop up to 35% of the parties that reach it, because the final boss is meant to be the hardest fight. The King in Yellow keeps three actions.
+
+### P-22 A level-up adds the HP and MP it grants
+`levelUp` in `data/run.json`. The current game raises maximum HP and MP on a level-up and leaves current HP and MP alone. With linear HP that costs a new party about a third of its health after wave 1 and a fifth after wave 4, before any enemy has hit it. Now a level-up adds the gain to current HP and MP as well, so the missing amount stays the same. It took the standard party's world 1 from 31% to 85%. Set both shares to 0 for the old rule.
+
+### P-23 Class changes from the simulator
+- **Rage: damage taken x1.25, was x2** (`data/combat.json`). At x2 the Barbarian was the weakest front-line class by a wide margin, and a scripted Barbarian did better never using Rage at all.
+- **Nirvana Fist no longer grants Fury and Lifelink** (`data/abilities.json`, also under P-17). It keeps the full heal, Empower 3 and the x3 hit. With all three blessings a Monk landed about 7 Barbarian hits a round for four rounds and healed half of it back.
+
+### P-24 A round limit for Challenge on a boss: built, and left off
+`challenge.bossRounds` and `challenge.bossRepeat` in `data/combat.json`. The spec says Challenge works on a boss for the whole fight, and that is still what happens: `bossRounds` is null. The limit was built to test S-02 and **did not do what was hoped**, so it is not switched on. 400 runs a party, share clearing all waves:
+
+| Setting | Barb, Valk, Sorc, Bish | Pal, Barb, Sorc, Bish | Pal, Monk, Sham, Bish | Ninja, Sylv, Valk, Sham |
+| --- | --- | --- | --- | --- |
+| Whole fight (as the spec says) | 32% | 49% | 64% | 36% |
+| 2 rounds, may be repeated | 32% | 38% | 63% | 36% |
+| 2 rounds, once a boss | 32% | 30% | 60% | 36% |
+| 3 rounds, once a boss | 32% | 43% | 67% | 36% |
+
+It pulls down the Paladin party that was already inside the target and leaves the one that is too easy where it was. Bosses fall in about 3 rounds, so the Paladin's strength is not mainly Challenge on bosses. See S-02.
+
 ## Open
+
+### Raised by the simulator (phase 3)
+Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
+
+| ID | Question | Recommendation |
+| --- | --- | --- |
+| S-02 | The Paladin carries any party it is in. Barbarian, Monk, Shaman, Bishop clears 2% of runs, and with a Paladin for the Barbarian 64% | Rett lowered Chivalrous Code to 50% on 2026-12-28 and paused further changes until people have played |
+| S-03 | The Shaman in the Sorceress's place takes the standard party from 31% to 9%. Earlier spells and more INT only reach 14%. The Ninja turned out fine: 47% in the same slot | The Shaman needs a damage tool of its own, which is a design choice. Nothing changed |
+| S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |
+| S-05 | Boss fights last about 3 rounds, against the 5 to 9 the hits-to-kill targets imply, because Specials arrive charged from earlier waves | Decide how long a boss fight should be. If longer: cut Specials or empty the gauges at a boss, and lower breath to match |
 
 ### Found in the current code
 Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 built, because nobody has answered yet.
