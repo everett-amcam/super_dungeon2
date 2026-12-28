@@ -2,7 +2,6 @@
   "provisional": [
     {"path": "spellTierPower", "decision": "P-05"},
     {"path": "empowerMultiplier", "decision": "P-16"},
-    {"path": "rage.damageTakenMultiplier", "decision": "P-23"},
     {"path": "bossAttacksShareTarget", "decision": "P-18"},
     {"path": "challenge.bossRepeat", "decision": "P-24"}
   ],
@@ -13,7 +12,7 @@
   "orison": {"mpCost": 5, "levelsPerRank": 5, "maxRank": 3, "baseStatDownShare": 0.15, "statDownSharePerRank": 0.05},
   "heavyHit": {"offenseMultiplier": 3, "defenseMultiplier": 2},
   "empowerMultiplier": [1.25, 1.5, 2],
-  "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 1.25},
+  "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 1.5},
   "guardDamageTaken": 0.5,
   "challenge": {"damageTaken": 0.5, "attackDamage": 2, "bossRounds": null, "bossRepeat": true},
   "statDownReapplied": {"party": "keep", "enemy": "replace"},

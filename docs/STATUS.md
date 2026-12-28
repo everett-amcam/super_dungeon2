@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 3, the simulator and balance pass, was merged into `main` on 2026-12-28 with Rett's approval. The simulator is built. The balance pass took the reference parties from 0-64% to 31-64% of runs clearing all waves, and two of the four are inside the target. The exit test is not met: the Paladin carries any party it is in, and the party without one is a few points short in worlds 2 to 4. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
+Last updated 2026-12-28. Phase 3, the simulator and balance pass, was merged into `main` on 2026-12-28 with Rett's approval. The simulator is built. The balance pass took the reference parties from 0-64% of runs clearing all waves to 25-89%, with Rett's own settings for Rage, Nirvana Fist and Chivalrous Code. One of the four is inside the target and the exit test is not met. Rett has paused balance changes until people have played. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
 
 ## Start here
 
@@ -81,4 +81,4 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Next
 
-Rett paused balance changes on 2026-12-28: people find different and better strategies than the scripted player, so the next tuning waits for the playable 2D build. Phase 3's exit test stays unmet until then. Rett has also said Specials may be retuned freely when tuning resumes. Go on to phase 4, the run layer. P-20 to P-24 and S-03 to S-05 in `DECISIONS.md` still need Rett's answers.
+Rett paused balance changes on 2026-12-28: people find different and better strategies than the scripted player, so the next tuning waits for the playable 2D build. Phase 3's exit test stays unmet until then. Rett has also said Specials may be retuned freely when tuning resumes. Go on to phase 4, the run layer. P-20 to P-22, P-24, S-04 and S-05 in `DECISIONS.md` still need Rett's answers.

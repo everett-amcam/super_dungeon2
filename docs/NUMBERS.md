@@ -98,8 +98,8 @@ Each row adds to the ones above it. 400 runs a party.
 | A level-up adds the HP and MP it grants (P-22) | 9% | 40% | 86% | 30% |
 | Bosses pick a target for each attack (P-18) | 14% | 36% | 87% | 36% |
 | The scripted player only uses Rage when it is safe or finishes a target | 15% | about the same | about the same | 36% |
-| Nirvana Fist loses Fury and Lifelink, Rage costs x1.5 damage taken | 24% | 43% | 67% | 35% |
-| Rage costs x1.25 damage taken (P-23) | 32% | 47% | 68% | 36% |
+| Nirvana Fist loses Fury and Lifelink (since undone), a raging Barbarian takes x1.5 damage that round | 24% | 43% | 67% | 35% |
+| A raging Barbarian takes x1.25 damage that round (P-23) | 32% | 47% | 68% | 36% |
 
 Tried and not adopted:
 
@@ -157,10 +157,19 @@ In `tables/simulation.md`. Bruiser and boss hits on tanks come in under their ba
 
 2,000 runs a party, share clearing all waves, at 60% and then at 50%: Barbarian, Valkyrie, Sorceress, Bishop 31% and 31% (it has no Paladin). Paladin, Barbarian, Sorceress, Bishop 49% and 52%. Paladin, Monk, Shaman, Bishop 64% and 66%. Ninja, Sylvan, Valkyrie, Shaman 36% and 36%. The change makes no difference the simulator can see: the margin is 2 points. The earlier test that pointed at Chivalrous Code removed it altogether, which is a much bigger change. Rett has paused further balance changes until people have played, so nothing else follows from this for now.
 
+### Rett's settings: Nirvana Fist keeps Fury and Lifelink, Rage at 1.5 times damage taken (2026-12-28)
+
+Rett restored the two blessings the first pass removed from Nirvana Fist, and set the damage a raging Barbarian takes that round to 1.5 times. 2,000 runs a party, share clearing all waves, before and after both:
+
+| Party | Before | After |
+| --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 31% | 25% |
+| Paladin, Barbarian, Sorceress, Bishop | 52% | 44% |
+| Paladin, Monk, Shaman, Bishop | 66% | 89% |
+| Ninja, Sylvan, Valkyrie, Shaman | 36% | 36% |
+
+With Nirvana Fist alone restored, the Monk party was already at 89%. Rage at 1.5 accounts for the two Barbarian parties. These are the scripted player's numbers and balance changes are paused, so nothing was done about them. This table replaces the figures further up wherever they differ: `tables/simulation.md` has the current state.
+
 ### What is left for the exit test
 
-With the last world's own floor (P-21), two of the four parties are inside the target: Paladin, Barbarian, Sorceress, Bishop at 49% and Ninja, Sylvan, Valkyrie, Shaman at 36%.
-
-1. **Barbarian, Valkyrie, Sorceress, Bishop** clears 31%, but worlds 2, 3 and 4 stop 17% to 22% of the parties entering them, against 15%. It needs a few points at the bosses of waves 30, 45 and 60.
-2. **Paladin, Monk, Shaman, Bishop** clears 64%, above the 50% ceiling. That is the Paladin (S-02), and anything that eases item 1 for everyone pushes this further out.
-3. So the two cannot both be met with global numbers. Either the Paladin comes down, or the party without one comes up through its own classes (Barbarian, Valkyrie), or the target band widens.
+Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

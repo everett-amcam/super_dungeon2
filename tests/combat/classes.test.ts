@@ -176,11 +176,11 @@ describe('Specials', () => {
     expect(enemy(state).statuses).toHaveLength(4);
   });
 
-  it('Nirvana Fist: a full heal and Empower 3, then one hit at x3 with that Empower', () => {
+  it('Nirvana Fist: a full heal and every blessing, then one hit at x3 with its own Empower', () => {
     const { before, events, state } = special('monk', (s) => { member(s, 'red').hp = 1; });
     expect(damageBy(events, 'red')).toEqual([attackOf(before, 'red') * 3 * combat.empowerMultiplier[2]]);
     expect(only(events, 'heal')[0]).toMatchObject({ target: 'red', hp: member(before, 'red').maxHp });
-    expect(member(state, 'red').statuses.map((s) => s.type)).toEqual(['empower']);
+    expect(member(state, 'red').statuses.map((s) => s.type)).toEqual(['empower', 'fury', 'lifelink']);
   });
 
   it('Phoenix Form: a full heal and an attack at once, and it revives the KO at the end of the round', () => {
