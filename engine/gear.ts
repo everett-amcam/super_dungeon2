@@ -1,0 +1,78 @@
+import type { Item, Proficiency } from '../data/schema';
+import { find, type Content } from './content';
+
+export const SLOTS = ['mainHand', 'offHand', 'armor', 'head'] as const;
+export type Slot = (typeof SLOTS)[number];
+/** An item id in each slot, or null. A two-handed weapon sits in mainHand and keeps offHand empty. */
+export type Equipment = Record<Slot, string | null>;
+export type Bonuses = Record<'str' | 'def' | 'int' | 'mnd' | 'maxHp' | 'maxMp', number>;
+
+export const emptyEquipment = (): Equipment => ({ mainHand: null, offHand: null, armor: null, head: null });
+export const noBonuses = (): Bonuses => ({ str: 0, def: 0, int: 0, mnd: 0, maxHp: 0, maxMp: 0 });
+export const wornItems = (equipment: Equipment): string[] => SLOTS.flatMap((slot) => equipment[slot] ?? []);
+
+export function proficiencyOf(content: Content, classId: string): Proficiency {
+  const found = content.proficiency.classes.find((p) => p.class === classId);
+  if (!found) throw new Error(`No proficiency entry for "${classId}"`);
+  return found;
+}
+
+/** Whether the class may use the item in the item's own slot. */
+export function canEquip(item: Item, p: Proficiency): boolean {
+  switch (item.slot) {
+    case 'mainHand': return p.weapons.includes(item.category) && (!item.twoHanded || p.twoHanded);
+    case 'offHand': return p.offHand.includes(item.category);
+    case 'armor': return p.armor.includes(item.category);
+    case 'head': return p.head.includes(item.category);
+  }
+}
+
+/** As canEquip, and a dual wielder may also carry a one-handed weapon in the off hand. */
+export function fitsSlot(item: Item, slot: Slot, p: Proficiency): boolean {
+  if (slot === 'offHand' && item.slot === 'mainHand') return p.dualWield && !item.twoHanded && canEquip(item, p);
+  return item.slot === slot && canEquip(item, p);
+}
+
+/** The slots the class could put the item in, the item's own slot first. */
+export const slotsFor = (item: Item, p: Proficiency): Slot[] =>
+  [item.slot, ...SLOTS.filter((s) => s !== item.slot)].filter((slot) => fitsSlot(item, slot, p));
+
+/** What the worn items add. A weapon in the off hand counts for a share of its stats, rounded down. */
+export function gearBonuses(content: Content, equipment: Equipment): Bonuses {
+  const total = noBonuses();
+  for (const slot of SLOTS) {
+    const id = equipment[slot];
+    if (id === null) continue;
+    const item = find(content.items, id);
+    const scale = slot === 'offHand' && item.slot === 'mainHand' ? content.proficiency.offHandWeaponStatShare : 1;
+    for (const key of Object.keys(total) as (keyof Bonuses)[]) total[key] += Math.floor((item.bonuses[key] ?? 0) * scale);
+  }
+  return total;
+}
+
+/**
+ * Puts an item in a slot and returns what came off to make room: whatever was in the slot, and the
+ * other hand's item when a two-handed weapon is involved. Changes `equipment`.
+ */
+export function wear(content: Content, equipment: Equipment, classId: string, itemId: string, slot: Slot): string[] {
+  const item = find(content.items, itemId);
+  if (!fitsSlot(item, slot, proficiencyOf(content, classId))) throw new Error(`A ${find(content.classes, classId).name} cannot put ${item.name} in ${slot}`);
+  const off: string[] = [];
+  const clear = (s: Slot): void => { const id = equipment[s]; if (id !== null) { off.push(id); equipment[s] = null; } };
+  clear(slot);
+  if (slot === 'mainHand' && item.slot === 'mainHand' && item.twoHanded) clear('offHand');
+  const main = equipment.mainHand === null ? undefined : find(content.items, equipment.mainHand);
+  if (slot === 'offHand' && main?.slot === 'mainHand' && main.twoHanded) clear('mainHand');
+  equipment[slot] = itemId;
+  return off;
+}
+
+/** Takes off everything the class cannot use where it is, and returns it. Changes `equipment`. */
+export function shed(content: Content, equipment: Equipment, classId: string): string[] {
+  const p = proficiencyOf(content, classId), off: string[] = [];
+  for (const slot of SLOTS) {
+    const id = equipment[slot];
+    if (id !== null && !fitsSlot(find(content.items, id), slot, p)) { off.push(id); equipment[slot] = null; }
+  }
+  return off;
+}

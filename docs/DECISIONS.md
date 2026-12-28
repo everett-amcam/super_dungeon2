@@ -161,6 +161,40 @@ In `data/targets.json`. Phase 1 set no target for how often a run should succeed
 
 It pulls down the Paladin party that was already inside the target and leaves the one that is too easy where it was. Bosses fall in about 3 rounds, so the Paladin's strength is not mainly Challenge on bosses. See S-02.
 
+### P-25 Equipment rules the run layer had to settle
+Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-07 and P-08 give who can use what.
+
+- **Stat bonuses reach combat. Passives do not.** A character's STR, DEF, INT, MND, maximum HP and maximum MP include what they wear. The 18 passives are still names with amounts, and the roadmap puts them in phase 8.
+- **Changing gear never heals.** Current HP and MP stay as they are and are only capped by the new maximum. Otherwise taking armor off and on at a Tent would heal. At the start of a run and in the Tavern the party is fully rested, so it stays full.
+- **Hands.** A two-handed weapon empties the off hand, and putting something in the off hand puts a two-handed weapon away. A dual wielder may carry a weapon in the off hand with the main hand empty.
+- **Whatever comes off goes to the stash.** If the stash is full the action is refused until the player names something to discard.
+- **Class change.** Gear the new class cannot use goes to the stash, and the character is fully restored, as in the current game.
+- **The same item can be held more than once**, in the stash or on two characters.
+
+### P-26 Reward rules the run layer had to settle
+- **A boss gives two offers of three, one after the other.** The spec says "two gear picks". The other reading is two picks from one offer of three.
+- **A gear offer draws evenly from every item in band.** It does not favour common items, and it does not leave out items the current party cannot wear, since a class change or a later party might use them.
+- **A normal wave offers all three consumables**, because there are three and an offer holds three. The current game offers Potion and one of the other two.
+- **The final boss still gives its two picks**, drawn from waves 74 to 100, for the stash.
+- **A picked item may be thrown away at once**, which is how an offer is declined.
+- **Offers have their own random rolls**, apart from the battle's, so what is offered never depends on how a fight went. Both are in the save.
+
+### P-27 How a run ends
+`endOfRun` in `data/run.json`. The spec covers a wipe and nothing else.
+
+- **Winning.** The spec says the stash is the only thing that persists, so worn gear would vanish on a win. Built: after wave 90 the stash opens one last time (`victoryCamp`), and whatever is still worn when the run is finished is gone. It is not left as a drop.
+- **Giving up a run counts as a wipe** at the wave the party is fighting or would fight next. Otherwise quitting before a hard boss would dodge the risk.
+- **A wipe always replaces the old drop**, even when the new party wore nothing. That is the spec read literally: "the old drop is lost for good". The other reading is that a party with nothing on leaves the old drop where it was.
+- **Recovery comes before the wave's reward**, after the level-up.
+
+### P-28 Saves
+`autosave` in `data/run.json`, and `save/`.
+
+- **One save.** The stash, the fallen party's drop and the run are one JSON document, so they cannot disagree. The export file is the same text.
+- **When.** At the start of every wave, as the spec says, and at the end of a run, so a wipe cannot be undone by closing the page. Reloading between two waves therefore replays the last wave, and the same offers come up again.
+- **A gap in the spec's rule.** A player who sees a fight going badly can close the page and retry the wave with other commands. The rolls are the same, but different commands give a different fight. `"every-action"` saves after every round and every choice, which closes it. It is built and tested, and left off because the spec says wave start. Recommended: switch it on.
+- **Reading a save checks it** against the game data, and a file that does not fit is refused with a reason. Nothing yet carries a save across a change to the data files: a run saved before a balance change continues with its old stats.
+
 ## Open
 
 ### Raised by the simulator (phase 3)
@@ -190,4 +224,4 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
 
 ### Still open from the spec
-Whether the run stays at 15 waves per world. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.
+Whether the run stays at 15 waves per world. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters (P-20 assumes yes, at 50%, and that the party starts with one). Whether KO'd characters miss the level-up (they do, as in the current game). Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.

@@ -243,6 +243,12 @@ export const runFile = file({
   /** The share of the maximum HP and MP gained on a level-up that is also added to current HP and MP. */
   levelUp: z.strictObject({ hpGainRestored: share, mpGainRestored: share }),
   tent: z.strictObject({ restores: recovery, startWith: z.number().int().nonnegative(), perTavern: z.number().int().nonnegative(), max: z.number().int().positive() }),
+  /** The stash persists between runs and is the party's bag during one. */
+  stash: z.strictObject({ slots: z.number().int().positive() }),
+  /** `victoryCamp`: after the last wave the stash opens once more, so worn gear can be put away before the run ends. */
+  endOfRun: z.strictObject({ victoryCamp: z.boolean() }),
+  /** When the game is written to storage: at the start of each wave and the end of a run, or after every action. */
+  autosave: z.enum(['wave-start', 'every-action']),
 });
 
 // --- Hits-to-kill targets ---

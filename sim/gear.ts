@@ -1,18 +1,12 @@
 /** Equipment sums, for measuring what draft items do to the tables. Not the run layer. */
 import { content } from '../data/index';
-import type { Item, Proficiency } from '../data/schema';
+import type { Item } from '../data/schema';
+import { canEquip } from '../engine/gear';
 import type { Combatant } from '../engine/stats';
 
-export type BonusKey = keyof Item['bonuses'];
+export { canEquip };
 
-export function canEquip(item: Item, p: Proficiency): boolean {
-  switch (item.slot) {
-    case 'mainHand': return p.weapons.includes(item.category) && (!item.twoHanded || p.twoHanded);
-    case 'offHand': return p.offHand.includes(item.category);
-    case 'armor': return p.armor.includes(item.category);
-    case 'head': return p.head.includes(item.category);
-  }
-}
+export type BonusKey = keyof Item['bonuses'];
 
 export function pointsOf(item: Item): number {
   const { hpPerPoint, mpPerPoint } = content.itemBudget;
