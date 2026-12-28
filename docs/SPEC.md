@@ -150,7 +150,7 @@ The four stats and the subtractive damage formulas stay; the numbers around them
 **Changes**
 
 - **HP growth.** The current 5% compounding HP growth outruns linear damage, which makes plain hits lethal early and negligible late. Player and enemy HP grow roughly in line with damage in the rebuild.
-- **Multiplier stack.** Empower, Fury and Rage are compressed and capped so enemy HP does not need to balloon to absorb them. The current values are Empower x1.5 / x3 / x5 and Rage x3.0. Starting values for the simulator: Empower x1.25 / x1.5 / x2, Rage x2, Fury unchanged at two attacks, combined cap x4. Rage doubles the finished damage. The cap applies to Empower times Rage on each hit. Fury’s second attack does not count toward the cap and does not get Rage. Challenge’s double damage sits outside the cap.
+- **Multiplier stack.** Empower, Fury and Rage are compressed and capped so enemy HP does not need to balloon to absorb them. The current values are Empower x1.5 / x3 / x5 and Rage x3.0. Starting values for the simulator: Empower x1.25 / x1.5 / x2, Rage x2, Fury unchanged at two attacks, combined cap x4. Rage doubles the finished damage, and the Barbarian takes 1.5 times damage for that round. It never costs HP. The cap applies to Empower times Rage on each hit. Fury’s second attack does not count toward the cap and does not get Rage. Challenge’s double damage sits outside the cap.
 - **Stat drops.** Effects that lower a stat work on both sides, enemies included.
 - **Stat buffs.** Buffs that raise a stat (Justice, Wisdom) apply before the formula and are outside the cap.
 - **Damage reduction.** Reductions from different sources multiply together.
