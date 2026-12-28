@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 5, the playable 2D build, is built on the branch `phase-5-playable-2d` and waits for Rett's review. A full run is playable, the game-over screen works, and a save exports and imports. **It is not published yet** (see "Publishing"). Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
+Last updated 2026-12-28. Phase 5, the playable 2D build, was merged into `main` and published on 2026-12-28 with Rett's approval, for friends to playtest at https://everett-amcam.github.io/super_dungeon2/. A full run is playable, the game-over screen works, and a save exports and imports. Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
 
 ## Start here
 
@@ -85,7 +85,7 @@ npm run build      # the site, in dist/
 
 ## Publishing
 
-The repository is `everett-amcam/super_dungeon2`: public, set as the remote `origin`, with Pages already set to deploy from GitHub Actions. Its first commit, the GPL-3.0 license, is merged in here. Nothing has been pushed: that waits for Rett's go-ahead. Then merge the phase branch into `main` and push `main`. The workflow publishes every push to `main` at https://everett-amcam.github.io/super_dungeon2/. Never use `ephaugh/superdungeon`.
+The repository is `everett-amcam/super_dungeon2`: public, set as the remote `origin`, with Pages already set to deploy from GitHub Actions. Its first commit, the GPL-3.0 license, is merged in here. The workflow publishes every push to `main` at https://everett-amcam.github.io/super_dungeon2/. Never use `ephaugh/superdungeon`.
 
 Saves belong to the address the game is played at, so one made at localhost moves to the published site by export and import.
 
@@ -122,6 +122,6 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Next
 
-Rett's review of the 2D build, then merging and publishing it. Tuning waits for people playing it. Phase 6 is the 3D battle scene.
+Playtesting of the 2D build. Tuning waits for it. Phase 6 is the 3D battle scene.
 
 Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-30, of which what a win does with worn gear (P-27) and how often a Scroll comes up (P-29) matter most. Also P-20 (the party starts with a Tent), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.
