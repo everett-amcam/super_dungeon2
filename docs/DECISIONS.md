@@ -159,8 +159,9 @@ Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
 | ID | Question | Recommendation |
 | --- | --- | --- |
 | S-02 | The Paladin carries any party it is in. Barbarian, Monk, Shaman, Bishop clears 2% of runs, and with a Paladin for the Barbarian 64%. A limit on Challenge against bosses does not change this (P-24). It is the whole kit together: Challenge on ordinary enemies, the Auras and Chivalrous Code each add to it | Rett's call, because every part is confirmed design. The strongest single lever found is Chivalrous Code's 60% |
-| S-03 | The Shaman in the Sorceress's place takes the standard party from 36% to 4%, and the Ninja is no better than a character who only attacks | A pass on the Shaman and Ninja kits and on Specials (P-17) |
+| S-03 | The Shaman in the Sorceress's place takes the standard party from 31% to 9%. Earlier spells and more INT only reach 14%. The Ninja turned out fine: 47% in the same slot | The Shaman needs a damage tool of its own, which is a design choice. Nothing changed |
 | S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |
+| S-05 | Boss fights last about 3 rounds, against the 5 to 9 the hits-to-kill targets imply, because Specials arrive charged from earlier waves | Decide how long a boss fight should be. If longer: cut Specials or empty the gauges at a boss, and lower breath to match |
 
 ### Found in the current code
 Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 built, because nobody has answered yet.

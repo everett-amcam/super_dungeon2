@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 3, the simulator and balance pass, is on the branch `phase-3-simulator` and is not merged. The simulator is built. The first balance pass took the reference parties from 0-64% to 31-64% of runs clearing all waves, but the exit test is not met: the last boss is a wall and the Paladin is too strong. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
+Last updated 2026-12-28. Phase 3, the simulator and balance pass, is on the branch `phase-3-simulator` and is not merged. The simulator is built. The balance pass took the reference parties from 0-64% to 31-64% of runs clearing all waves, and two of the four are inside the target. The exit test is not met: the Paladin carries any party it is in, and the party without one is a few points short in worlds 2 to 4. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
 
 ## Start here
 
@@ -70,7 +70,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Not done
 
-- The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-01 to S-04 in `DECISIONS.md`.
+- The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-02 to S-05 in `DECISIONS.md`.
 - The simulator has no gear. Recovery between waves is a stand-in in `sim/run.ts` using `data/run.json` and `recoverParty` in `engine/party.ts`. Phase 4 builds the real run layer and should reuse both.
 - The scripted player uses a Special as soon as it is ready, never Guards, and never stalls to heal (S-04).
 - Item passives are named with amounts only. Nothing reads them, and gear does not reach combat yet.
@@ -81,4 +81,4 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Next
 
-Get Rett's answers to S-01 to S-04 and P-20 to P-23, then finish the class pass and rerun. Phase 4 can start alongside: it does not need phase 3.
+Get Rett's answers to S-02 to S-05 and P-20 to P-24, then finish the class pass and rerun. Phase 4 can start alongside: it does not need phase 3.

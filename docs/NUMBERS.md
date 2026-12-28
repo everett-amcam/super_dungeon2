@@ -127,12 +127,36 @@ The standard party with one class changed, at breath 25% and with the boss targe
 - **Other slots,** at breath 20%: the Shaman in the Sorceress's place 4%, a second Barbarian in the Valkyrie's place 2%, a Valkyrie in the Bishop's place 69% against 36%. Battle Cry gives the whole party Empower 3 and Fury.
 - **Specials decide boss fights.** Gauges carry from wave to wave, so a party arrives with them nearly full and most bosses fall in about 3 rounds, against the 5 to 9 the targets imply. Bosses took 8 to 9 hits as played against a target of 12 to 19.
 
+### Second look at the classes (after the first commit)
+
+300 runs each with the data as committed, so read these to about 6 points.
+
+| Party | Clears all waves |
+| --- | --- |
+| Paladin, Monk, Shaman, Bishop (reference) | 64% |
+| Barbarian, Monk, Shaman, Bishop | 2% |
+| Paladin, Barbarian, Shaman, Bishop | 43% |
+| Paladin, Sylvan, Shaman, Bishop | 38% |
+| Paladin, Ninja, Shaman, Bishop | 31% |
+| Paladin, Monk, Sorceress, Bishop | 79% |
+| Paladin, Monk, Shaman, Valkyrie | 87% |
+| Barbarian, Valkyrie, Sorceress, Bishop (reference) | 31% |
+| Barbarian, Valkyrie, Ninja, Bishop | 47% |
+| Barbarian, Valkyrie, Shaman, Bishop | 9% |
+
+- **The Paladin carries a party.** Taking it out of the strongest party drops it from 64% to 2%. A round limit on Challenge against bosses was built and tested and does not change this (P-24), so it is switched off and the spec's rule stands. The whole kit does it, on ordinary waves as much as on bosses (S-02).
+- **The Ninja is not weak.** In the Sorceress's place it does better than she does, 47% against 31%. It only looked weak in the front slot, where its HP is too low. No change made.
+- **The Shaman is weak because its party runs out of damage, not because of when it learns things.** With the Shaman for the Sorceress, bosses last 3.5 to 3.8 rounds in place of about 3 and the party loses the race. Tried: Fire 2 at level 16 and Heal 2 at 18 (both were 25) with the first-tier spells at 8, which gave 10%, and the same with INT growth of 3 on odd levels, which gave 14%. That is too little to justify breaking the rule that class stats match the original, so neither was adopted (S-03).
+- **Specials were not changed beyond Nirvana Fist.** They are what ends boss fights in 3 rounds. Meteor Storm is worth about 17 tier 3 spell hits, Bloodfury about 9 attacks, and Battle Cry gives the whole party Empower 3 and Fury. Cutting them makes every boss fight longer and so deadlier, which means retuning breath and boss attacks with them. That is a decision about how long a boss fight should be, and it is Rett's (S-05).
+
 ### Hit shares as played
 
 In `tables/simulation.md`. Bruiser and boss hits on tanks come in under their bands (heavy hit 16% against 22% to 28%, boss basic 11% against 17% to 24%) because Challenge and Protection are in force most of the time. Hits on casters sit inside their bands, apart from boss basics in the later worlds, which Frost and Fire stat drops pull down to about 40%.
 
 ### What is left for the exit test
 
-1. Decide the final boss (S-01).
-2. Decide whether the Paladin comes down (S-02). Until it does, a Paladin party will sit above any band that fits the others.
-3. Bring up the Shaman, Ninja and Barbarian (S-03), then retune bosses for the parties that result. Worlds 2 to 4 for the standard party should follow.
+With the last world's own floor (P-21), two of the four parties are inside the target: Paladin, Barbarian, Sorceress, Bishop at 49% and Ninja, Sylvan, Valkyrie, Shaman at 36%.
+
+1. **Barbarian, Valkyrie, Sorceress, Bishop** clears 31%, but worlds 2, 3 and 4 stop 17% to 22% of the parties entering them, against 15%. It needs a few points at the bosses of waves 30, 45 and 60.
+2. **Paladin, Monk, Shaman, Bishop** clears 64%, above the 50% ceiling. That is the Paladin (S-02), and anything that eases item 1 for everyone pushes this further out.
+3. So the two cannot both be met with global numbers. Either the Paladin comes down, or the party without one comes up through its own classes (Barbarian, Valkyrie), or the target band widens.
