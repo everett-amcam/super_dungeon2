@@ -1,19 +1,19 @@
 {
   "provisional": [
     {"path": "consumables", "decision": "P-20"},
-    {"path": "tent", "decision": "P-20"},
+    {"path": "consumables.2.offerChance", "decision": "P-29"},
+    {"path": "tent.startWith", "decision": "P-20"},
     {"path": "levelUp", "decision": "P-22"},
-    {"path": "endOfRun", "decision": "P-27"},
-    {"path": "autosave", "decision": "P-28"}
+    {"path": "endOfRun", "decision": "P-27"}
   ],
   "consumables": [
     {"id": "potion", "name": "Potion", "restores": {"hpShare": 0.1}},
     {"id": "serum", "name": "Serum", "restores": {"mpShare": 0.5}},
-    {"id": "scroll", "name": "Scroll", "restores": {"reviveHpShare": 0.33}}
+    {"id": "scroll", "name": "Scroll", "restores": {"reviveHpShare": 0.33}, "offerChance": 0.33}
   ],
   "levelUp": {"hpGainRestored": 1, "mpGainRestored": 1},
-  "tent": {"restores": {"hpShare": 0.5, "mpShare": 0.5, "reviveHpShare": 0.5}, "startWith": 1, "perTavern": 1, "max": 1},
+  "tent": {"restores": {"hpShare": 0.5, "mpShare": 0.5, "reviveHpShare": 0}, "startWith": 1, "perTavern": 1, "max": 1},
   "stash": {"slots": 16},
   "endOfRun": {"victoryCamp": true},
-  "autosave": "wave-start"
+  "autosave": "every-action"
 }

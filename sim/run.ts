@@ -4,6 +4,7 @@ import { spawnsForWave, type Spawn } from '../engine/enemies';
 import { find } from '../engine/content';
 import { createParty, levelUpParty, recoverParty, restoreParty } from '../engine/party';
 import { Rng } from '../engine/rng';
+import { offersFor } from '../engine/run';
 import type { BattleEvent, BattleState, Command, PartyMember } from '../engine/types';
 import { hpShareOf, mpShareOf, steadyCamp, type CampPolicy } from './camp';
 import type { Policy } from './policy';
@@ -15,7 +16,7 @@ export interface RunOptions {
   /**
    * What happens to the party between ordinary waves. The Tavern after each boss always restores.
    * "run-rules" follows data/run.json and the reward table: a consumable after each wave that offers
-   * one, and a Tent when the camp policy pitches it. Gear is left out, so it is a floor.
+   * one, chosen from what that wave offers, and a Tent when the camp policy pitches it. Gear is left out, so it is a floor.
    * "full-restore" and "nothing" are the two extremes, kept for comparison.
    */
   between: 'nothing' | 'full-restore' | 'run-rules';
@@ -52,7 +53,9 @@ export function playRun(content: Content, options: RunOptions): RunResult {
   const events: BattleEvent[] = [], commands: Command[][] = [], waves: WaveLog[] = [];
   let party = createParty(content, options.classIds);
   let rng = Rng.fromSeed(options.seed).state();
-  const { run } = content, { gearWaves } = content.waves.rewards;
+  const { run } = content;
+  // Offers roll apart from the battle, exactly as in engine/run.ts, so the two stay in step.
+  const lootRng = Rng.fromSeed(`${options.seed}:loot`);
   let tents = run.tent.startWith, used: Pick<WaveLog, 'consumable' | 'tent'> = {};
   for (let wave = 1; ; wave++) {
     let state = startBattle(content, party, wave, rng, options.spawns?.(wave) ?? spawnsForWave(content, wave));
@@ -81,6 +84,7 @@ export function playRun(content: Content, options: RunOptions): RunResult {
     }
     if (outcome === 'lost' || wave === last) return { waves, cleared: outcome === 'won' ? wave : wave - 1, party: state.party, events, commands, finalState: state };
     const inWorld = wave % wavesPerWorld;
+    const offered = offersFor(content, wave, lootRng).flatMap((o) => (o.kind === 'consumable' ? o.options : []));
     used = {};
     if (inWorld === 0 || options.between === 'full-restore') {
       // Between ordinary waves the gauge and Auras stay. The Tavern clears them.
@@ -88,7 +92,7 @@ export function playRun(content: Content, options: RunOptions): RunResult {
       party = inWorld === 0 ? rested : rested.map((p, i) => ({ ...p, gauge: party[i]?.gauge ?? 0, aura: party[i]?.aura ?? null }));
       if (inWorld === 0) tents = Math.min(run.tent.max, tents + run.tent.perTavern);
     } else if (options.between === 'run-rules') {
-      const choice = (options.camp ?? steadyCamp)(content, party, { offered: !gearWaves.includes(inWorld), tents, bossNext: inWorld === wavesPerWorld - 1 });
+      const choice = (options.camp ?? steadyCamp)(content, party, { offered, tents, bossNext: inWorld === wavesPerWorld - 1 });
       if (choice.consumable !== undefined) { party = recoverParty(party, find(run.consumables, choice.consumable).restores); used.consumable = choice.consumable; }
       if (choice.tent && tents > 0) { party = recoverParty(party, run.tent.restores); tents--; used.tent = true; }
     }

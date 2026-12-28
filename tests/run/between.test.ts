@@ -16,10 +16,14 @@ describe('rewards', () => {
       const from = inWorld === 0 ? wave + rewards.bossLookaheadWaves : wave;
       expect(offers.map((o) => o.kind), `wave ${wave}`).toEqual(inWorld === 0 ? Array(rewards.bossGearPicks).fill('gear') : [rewards.gearWaves.includes(inWorld) ? 'gear' : 'consumable']);
       for (const offer of offers) {
-        expect(offer.options).toHaveLength(rewards.offers);
-        expect(new Set(offer.options).size).toBe(rewards.offers);
-        if (offer.kind === 'gear') for (const id of offer.options) expect(itemsInBand(content, from), `wave ${wave}`).toContain(id);
-        else for (const id of offer.options) find(content.run.consumables, id);
+        expect(new Set(offer.options).size).toBe(offer.options.length);
+        if (offer.kind === 'gear') {
+          expect(offer.options).toHaveLength(rewards.offers);
+          for (const id of offer.options) expect(itemsInBand(content, from), `wave ${wave}`).toContain(id);
+        } else {
+          for (const c of content.run.consumables) if (c.offerChance === undefined) expect(offer.options).toContain(c.id);
+          for (const id of offer.options) find(content.run.consumables, id);
+        }
       }
     }
   });
@@ -36,8 +40,18 @@ describe('rewards', () => {
     expect([...seen].sort()).toEqual(itemsInBand(content, 3).sort());
   });
 
+  it('offers a revive on some normal waves only, about as often as run.json says', () => {
+    const scroll = content.run.consumables.find((c) => c.restores.reviveHpShare !== undefined)!, rng = Rng.fromSeed('scrolls');
+    let with_ = 0;
+    for (let i = 0; i < 3000; i++) if (offersFor(content, 1, rng)[0]!.options.includes(scroll.id)) with_++;
+    expect(scroll.offerChance).toBeLessThan(1);
+    expect(Math.abs(with_ / 3000 - scroll.offerChance!)).toBeLessThan(0.03);
+  });
+
   it('a consumable works at once', () => {
-    let game = play(easy, begin(), (run) => run.phase === 'reward').game;
+    const always = structuredClone(easy);
+    for (const c of always.run.consumables) delete c.offerChance;
+    let game = play(always, begin(), (run) => run.phase === 'reward').game;
     expect(runOf(game).offers[0]!.kind).toBe('consumable');
     runOf(game).party.forEach((m, i) => { m.hp = i === 0 ? 0 : 1; m.mp = 0; });
     const scroll = content.run.consumables.find((c) => c.restores.reviveHpShare !== undefined)!;
@@ -99,15 +113,15 @@ describe('the Tent', () => {
     expect(runOf(game).tents).toBe(content.run.tent.max);
   });
 
-  it('restores half of HP and MP, revives the KO\'d, and opens the stash but not class changes', () => {
+  it('restores half of HP and MP, leaves the KO\'d down, and opens the stash but not class changes', () => {
     let game = camp(['kitchen-shiv']);
     runOf(game).party.forEach((m, i) => { m.hp = i === 0 ? 0 : 1; m.mp = 0; });
     expect(stashOpen(runOf(game))).toBe(false);
     game = act(content, game, { type: 'pitch-tent' }).game;
-    const { hpShare, mpShare, reviveHpShare } = content.run.tent.restores;
+    const { hpShare, mpShare } = content.run.tent.restores;
     for (const m of runOf(game).party) {
-      expect(m.hp).toBe(m.id === 'red' ? Math.round(m.maxHp * reviveHpShare!) : 1 + Math.round(m.maxHp * hpShare!));
-      expect(m.mp).toBe(Math.round(m.maxMp * mpShare!));
+      expect(m.hp).toBe(m.id === 'red' ? 0 : 1 + Math.round(m.maxHp * hpShare!));
+      expect(m.mp).toBe(m.id === 'red' ? 0 : Math.round(m.maxMp * mpShare!));
     }
     expect(runOf(game).tents).toBe(0);
     expect(stashOpen(runOf(game))).toBe(true);

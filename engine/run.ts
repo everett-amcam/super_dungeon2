@@ -115,13 +115,13 @@ function draw<T>(rng: Rng, pool: readonly T[], count: number): T[] {
 /** The items a gear offer at this wave draws from: those whose band includes it. */
 export const itemsInBand = (content: Content, wave: number): string[] => content.items.filter((i) => i.band[0] <= wave && wave <= i.band[1]).map((i) => i.id);
 
-/** What clearing a wave offers: consumables, gear on a gear wave, and several gear offers from further ahead after a boss. */
+/** What clearing a wave offers: the consumables that come up this time, gear on a gear wave, and several gear offers from further ahead after a boss. */
 export function offersFor(content: Content, wave: number, rng: Rng): Offer[] {
   const { wavesPerWorld, rewards } = content.waves, inWorld = wave % wavesPerWorld;
   const gear = (at: number): Offer => ({ kind: 'gear', options: draw(rng, itemsInBand(content, at), rewards.offers) });
   if (inWorld === 0) return Array.from({ length: rewards.bossGearPicks }, () => gear(wave + rewards.bossLookaheadWaves));
   if (rewards.gearWaves.includes(inWorld)) return [gear(wave)];
-  return [{ kind: 'consumable', options: draw(rng, content.run.consumables.map((c) => c.id), rewards.offers) }];
+  return [{ kind: 'consumable', options: content.run.consumables.filter((c) => c.offerChance === undefined || rng.chance(c.offerChance)).map((c) => c.id) }];
 }
 
 // --- Starting ---

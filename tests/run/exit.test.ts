@@ -121,9 +121,36 @@ describe('an overwrite', () => {
 
 describe('a save reload', () => {
   const reload = (game: Game): Game => decodeSave(content, encodeSave(game));
+  /** The rule the spec first had, kept as a setting. */
+  const waveStart = variant((c) => { c.run.autosave = 'wave-start'; });
 
-  it('saves at the start of every wave and at the end of a run, and nowhere else', () => {
-    const store = memoryStore(), saved: string[] = [];
+  it('leaving in the middle of a fight and coming back resumes at the same moment, and plays on identically', () => {
+    const store = memoryStore(), tough = variant((c) => { for (const a of c.archetypes) a.curves.hp.base *= 20; });
+    let game = act(tough, clearTo(easy, geared(), 5).game, { type: 'next-wave' }).game;
+    for (let i = 0; i < 2; i++) game = act(tough, game, { type: 'round', commands: steadyPolicy(tough, runOf(game).battle!) }).game;
+    expect(autosave(content, store, game)).toBe(true);
+    const back = loadGame(content, store);
+    expect(back).toEqual(game);
+    expect(runOf(back)).toMatchObject({ phase: 'battle', wave: 6, result: null });
+    expect(runOf(back).battle!.round).toBe(2);
+    expect(back.fallen).toBeNull();
+    const stayed = play(tough, game, (run) => run.phase === 'camp'), returned = play(tough, back, (run) => run.phase === 'camp');
+    expect(returned.events).toEqual(stayed.events);
+    expect(returned.game).toEqual(stayed.game);
+  });
+
+  it('saves in every phase, so leaving never costs anything', () => {
+    const store = memoryStore();
+    let game = geared();
+    while (runOf(game).wave < 16) {
+      expect(autosave(content, store, game), runOf(game).phase).toBe(true);
+      expect(loadGame(content, store)).toEqual(game);
+      game = act(easy, game, runOf(game).battle ? { type: 'round', commands: steadyPolicy(easy, runOf(game).battle!) } : between(easy, game)).game;
+    }
+  });
+
+  it('with the wave-start rule, saves at the start of every wave and at the end of a run, and nowhere else', () => {
+    const content = waveStart, store = memoryStore(), saved: string[] = [];
     let game = geared();
     expect(autosave(content, store, game)).toBe(false);
     const step = (g: Game): Game => { if (autosave(content, store, g)) saved.push(`${runOf(g).phase} ${runOf(g).wave} round ${runOf(g).battle?.round ?? '-'}`); return g; };
@@ -135,8 +162,8 @@ describe('a save reload', () => {
     expect(loadGame(content, store)).toEqual(game);
   });
 
-  it('reloading in the middle of a wave resumes that wave from its start, and the same commands give the same result', () => {
-    const store = memoryStore();
+  it('with the wave-start rule, reloading in the middle of a wave resumes that wave from its start, and the same commands give the same result', () => {
+    const content = waveStart, store = memoryStore();
     let game = act(easy, clearTo(easy, geared(), 4).game, { type: 'next-wave' }).game;
     autosave(content, store, game);
     const tough = variant((c) => { for (const a of c.archetypes) a.curves.hp.base *= 20; });
@@ -176,10 +203,10 @@ describe('a save reload', () => {
     expect(runOf(clearTo(easy, again(loaded), 3).game).phase).toBe('camp');
   });
 
-  it('can save after every action instead', () => {
-    const every = variant((c) => { c.run.autosave = 'every-action'; });
-    expect(isCheckpoint(every, clearTo(easy, geared(), 2).game)).toBe(true);
-    expect(isCheckpoint(content, clearTo(easy, geared(), 2).game)).toBe(false);
+  it('saves after every action unless run.json says wave-start', () => {
+    expect(content.run.autosave).toBe('every-action');
+    expect(isCheckpoint(content, clearTo(easy, geared(), 2).game)).toBe(true);
+    expect(isCheckpoint(waveStart, clearTo(easy, geared(), 2).game)).toBe(false);
   });
 
   it('survives a save and reload in every phase', () => {
@@ -249,7 +276,7 @@ describe('a whole run', () => {
     }
   });
 
-  it('plays all 90 waves with gear, through a save and reload at every wave, and replays identically', () => {
+  it('plays all 90 waves with gear, through a save and reload after every action, and replays identically', () => {
     const store = memoryStore();
     const whole = (): { game: Game; events: RunEvent[]; saves: number } => {
       const events: RunEvent[] = [];
@@ -264,7 +291,7 @@ describe('a whole run', () => {
     };
     const first = whole();
     expect(runOf(first.game)).toMatchObject({ phase: 'victory', wave: 90 });
-    expect(first.saves).toBe(90);
+    expect(first.saves).toBeGreaterThan(250);
     expect(ofType(first.events, 'reward').filter((e) => e.kind === 'gear')).toHaveLength(36);
     const worn = Object.values(runOf(first.game).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null);
     expect(worn.length).toBeGreaterThanOrEqual(12);

@@ -20,12 +20,13 @@ describe('recovery between waves', () => {
     for (const p of recoverParty(party, { hpShare: 1, mpShare: 1 })) { expect(p.hp).toBeLessThanOrEqual(p.maxHp); expect(p.mp).toBeLessThanOrEqual(p.maxMp); }
   });
 
-  it('the scripted player revives the fallen, and pitches the Tent before a boss only if it helps', () => {
-    const scroll = content.run.consumables.find((c) => c.restores.reviveHpShare !== undefined)!.id;
-    expect(steadyCamp(content, hurt(), { offered: true, tents: 0, bossNext: false })).toEqual({ consumable: scroll, tent: false });
-    expect(steadyCamp(content, hurt(), { offered: false, tents: 1, bossNext: false })).toEqual({ tent: true });
+  it('the scripted player revives the fallen when a Scroll is offered, and pitches the Tent before a boss only if it helps', () => {
+    const scroll = content.run.consumables.find((c) => c.restores.reviveHpShare !== undefined)!.id, all = content.run.consumables.map((c) => c.id);
+    expect(steadyCamp(content, hurt(), { offered: all, tents: 0, bossNext: false })).toEqual({ consumable: scroll, tent: false });
+    expect(steadyCamp(content, hurt(), { offered: all.filter((id) => id !== scroll), tents: 0, bossNext: false }).consumable).not.toBe(scroll);
+    expect(steadyCamp(content, hurt(), { offered: [], tents: 1, bossNext: false })).toEqual({ tent: true });
     const fresh = createParty(content, ['barbarian', 'valkyrie', 'sorceress', 'bishop'], 10);
-    expect(steadyCamp(content, fresh, { offered: false, tents: 1, bossNext: true }).tent).toBe(false);
+    expect(steadyCamp(content, fresh, { offered: [], tents: 1, bossNext: true }).tent).toBe(false);
   });
 });
 

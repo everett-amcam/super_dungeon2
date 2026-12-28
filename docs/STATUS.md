@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 4, the run layer, is built on the branch `phase-4-run-layer` and waits for Rett's review. Its exit test is met: headless tests cover a wipe, a recovery, an overwrite and a save reload. Phases 2 and 3 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3"). Nothing is playable yet. Phase 5, the 2D interface, is next.
+Last updated 2026-12-28. Phase 4, the run layer, is built on the branch `phase-4-run-layer` and waits for Rett's review. Its exit test is met: headless tests cover a wipe, a recovery, an overwrite and a save reload. Rett's notes on it are in: Tents do not revive, a Scroll is offered after about one normal wave in three, and the game saves after every action so a player can leave and come back. Phases 2 and 3 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3"). Nothing is playable yet. Phase 5, the 2D interface, is next.
 
 ## Start here
 
@@ -65,7 +65,7 @@ npm run dev        # placeholder page only
 - `stashOpen(run)` and `classChangeOpen(run)` say what the screen may offer. `slotsFor` in `engine/gear.ts` says where a class can put an item.
 - A character's stats in `run.party` already include gear. Combat reads them as before and knows nothing about items.
 - Battle rolls and offer rolls are separate, and both are in the save. A run that leaves its gear in the stash plays exactly as the simulator does, and a test holds the two together.
-- After every `act`, call `autosave(content, store, game)`. It writes only when the rule in `data/run.json` says so. In the browser `store` is `localStorage`.
+- After every `act`, call `autosave(content, store, game)`. The rule in `data/run.json` is to save every time, so a player who leaves comes back to the same moment, mid-fight included. In the browser `store` is `localStorage`. Leaving needs no action. `abandon` is the deliberate quit that drops the gear.
 
 ## Rules the tests enforce
 
@@ -78,7 +78,7 @@ npm run dev        # placeholder page only
 
 - Every action leaves the game it was given untouched, and a save and reload in any phase changes nothing.
 - A run through the run layer with its gear left in the stash gives the simulator's battles, event for event.
-- A 90-wave run with gear, saved and reloaded at every wave, replays identically.
+- A 90-wave run with gear, saved and reloaded after every action, replays identically.
 
 `npm run check` also fails if `docs/tables/` does not match the data, or if `simulation.md` was made from other data, engine or scripted-player code than is checked in. Rerun `npm run sim` after any such change.
 
@@ -89,7 +89,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 ## Not done
 
 - The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-04 and S-05 in `DECISIONS.md`.
-- The simulator still has no gear and still uses its own loop in `sim/run.ts`. It was left alone so that its numbers did not move while balance is paused: `simulation.md` changed only in its fingerprint. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
+- The simulator still has no gear and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
 - The scripted player uses a Special as soon as it is ready, never Guards, and never stalls to heal (S-04).
 - Item passives are named with amounts only. Nothing reads them. Stat bonuses do reach combat.
 - Offers are not weighted by rarity or filtered by party (P-26).
@@ -103,4 +103,4 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 Rett reviews phase 4 and merges `phase-4-run-layer`. Then phase 5: the playable 2D build on GitHub Pages, which needs a repository. It is the build people will play, and tuning waits for it.
 
-Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-28 from this phase, of which the autosave rule (P-28) and what a win does with worn gear (P-27) matter most. Also P-20 (the party starts with a Tent, and a Tent revives at 50%), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.
+Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-29 from this phase, of which what a win does with worn gear (P-27) and how often a Scroll comes up (P-29) matter most. Also P-20 (the party starts with a Tent), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.

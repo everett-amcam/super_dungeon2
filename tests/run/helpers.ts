@@ -44,17 +44,17 @@ export interface Player {
 /** What to do outside battle, as the scripted player of the simulator would: its consumable, its Tent, and on to the next wave. */
 export function between(content: Content, game: Game, player: Player = {}): RunAction {
   const run = runOf(game), { wavesPerWorld } = content.waves;
-  const camp = (offered: boolean) => steadyCamp(content, run.party, { offered, tents: run.tents, bossNext: run.wave % wavesPerWorld === wavesPerWorld - 1 });
+  const camp = (offered: readonly string[]) => steadyCamp(content, run.party, { offered, tents: run.tents, bossNext: run.wave % wavesPerWorld === wavesPerWorld - 1 });
   switch (run.phase) {
     case 'recovery': return { type: 'recover', discard: [...game.stash, ...(game.fallen?.items ?? [])].slice(content.run.stash.slots) };
     case 'reward': {
       const offer = run.offers[0]!;
-      if (offer.kind === 'consumable') return { type: 'take-reward', option: camp(true).consumable! };
+      if (offer.kind === 'consumable') return { type: 'take-reward', option: camp(offer.options).consumable! };
       if (player.gear) return player.gear(content, game, offer.options);
       const option = offer.options[0]!;
       return { type: 'take-reward', option, ...(game.stash.length >= content.run.stash.slots && { discard: [option] }) };
     }
-    case 'camp': return !run.tentPitched && camp(false).tent ? { type: 'pitch-tent' } : { type: 'next-wave' };
+    case 'camp': return !run.tentPitched && camp([]).tent ? { type: 'pitch-tent' } : { type: 'next-wave' };
     case 'victory': return { type: 'finish' };
     default: return { type: 'next-wave' };
   }

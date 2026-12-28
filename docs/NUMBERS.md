@@ -170,6 +170,21 @@ Rett restored the two blessings the first pass removed from Nirvana Fist, and se
 
 With Nirvana Fist alone restored, the Monk party was already at 89%. Rage at 1.5 accounts for the two Barbarian parties. These are the scripted player's numbers and balance changes are paused, so nothing was done about them. This table replaces the figures further up wherever they differ: `tables/simulation.md` has the current state.
 
+### Phase 4: Tents do not revive, and a Scroll is not always offered (Rett, 2026-12-28)
+
+Rett set both rules after the phase 4 report (`DECISIONS.md`, Confirmed, and P-29). A Tent now restores the living only. A Scroll joins the offer after one normal wave in three, where the simulator used to find one after every normal wave. 2,000 runs a party, share clearing all waves, with each change alone and then both:
+
+| Party | Before | Tent only | Scroll only | Both |
+| --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 25% | 24% | 20% | 12% |
+| Paladin, Barbarian, Sorceress, Bishop | 44% | 42% | 42% | 34% |
+| Paladin, Monk, Shaman, Bishop | 89% | 89% | 86% | 82% |
+| Ninja, Sylvan, Valkyrie, Shaman | 36% | 33% | 29% | 25% |
+
+Each change alone costs little, because the other still brought the fallen back. Together they cost 7 to 13 points, and the party without a Paladin loses half its clears, mostly in the first two worlds (86% and 81% of parties clearing them before, 75% and 59% now). That is the intended effect: a KO now lasts. The differences between single columns are near the margin of 2 points.
+
+These are the scripted player's numbers, with no gear, and it does not play around a KO: it never holds a Tent back, and it revives in battle only as it did before. Balance changes are paused, so nothing else was changed. The "both" column is what `tables/simulation.md` now shows, and it replaces the figures further up wherever they differ.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.
