@@ -15,7 +15,7 @@ import { testContent } from './helpers';
  * "completes" depends on balance as well as on the engine. If a balance change breaks it, check
  * `npm run survey` first, then pick another seed or party.
  */
-const run: RunOptions = { classIds: ['paladin', 'monk', 'shaman', 'bishop'], seed: 'exit-test', policy: steadyPolicy, between: 'full-restore' };
+const run: RunOptions = { classIds: ['paladin', 'monk', 'shaman', 'bishop'], seed: 'exit-test-3', policy: steadyPolicy, between: 'full-restore' };
 
 describe('exit test for phase 2: a scripted 90-wave run', () => {
   const first = playRun(content, run);
