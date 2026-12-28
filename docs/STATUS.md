@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 3, the simulator and balance pass, is on the branch `phase-3-simulator` and is not merged. The simulator is built. The balance pass took the reference parties from 0-64% to 31-64% of runs clearing all waves, and two of the four are inside the target. The exit test is not met: the Paladin carries any party it is in, and the party without one is a few points short in worlds 2 to 4. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
+Last updated 2026-12-28. Phase 3, the simulator and balance pass, was merged into `main` on 2026-12-28 with Rett's approval. The simulator is built. The balance pass took the reference parties from 0-64% to 31-64% of runs clearing all waves, and two of the four are inside the target. The exit test is not met: the Paladin carries any party it is in, and the party without one is a few points short in worlds 2 to 4. `docs/NUMBERS.md`, "Phase 3", has the results and what is left. Phase 2 is merged into `main`. Nothing is playable yet.
 
 ## Start here
 
