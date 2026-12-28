@@ -35,8 +35,8 @@ export function bestSpell(classId: string, wave: number, target: Combatant): { n
   return { name: best.name, damage: magicDamage(hero(classId, wave), target, power, averageRoll, combat) };
 }
 
-/** The letters each archetype uses in the wave compositions. E is an Elite built from a bruiser. Bosses have the last wave to themselves. */
-const compositionLetter: Record<Exclude<ArchetypeId, 'boss'>, string> = { weakling: 'W', bruiser: 'BE', caster: 'C', support: 'S' };
+/** The letters each archetype uses in the wave compositions. E and K are Elites built from a bruiser and a caster. Bosses have the last wave to themselves. */
+const compositionLetter: Record<Exclude<ArchetypeId, 'boss'>, string> = { weakling: 'W', bruiser: 'BE', caster: 'CK', support: 'S' };
 
 /**
  * The waves of a world (counted from 0) where an archetype appears, as itself or as an Elite.
@@ -49,8 +49,8 @@ export function wavesFor(archetype: ArchetypeId, world: number): number[] {
   return placed.map((w) => w.wave);
 }
 
-/** The waves with an Elite of this base. Elite Casters are not placed, so they use the waves of plain Casters. */
+/** The waves with an Elite of this base. */
 export function eliteWavesFor(base: ArchetypeId, world: number): number[] {
-  if (base !== 'bruiser') return wavesFor(base, world);
-  return waves.compositions.flatMap((composition, i) => (composition.includes('E') ? [world * waves.wavesPerWorld + 1 + i] : []));
+  const letter = base === 'bruiser' ? 'E' : 'K';
+  return waves.compositions.flatMap((composition, i) => (composition.includes(letter) ? [world * waves.wavesPerWorld + 1 + i] : []));
 }

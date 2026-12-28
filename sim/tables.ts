@@ -137,16 +137,16 @@ function proposalDoc(): string {
 
   // A rough budget, not a simulation: everyone alive, plain attacks only, one reference party.
   const party = ['barbarian', 'valkyrie', 'sorceress', 'bishop'];
-  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support', E: 'bruiser' } as const;
+  const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support', E: 'bruiser', K: 'caster' } as const;
   const chanceOf = (world: string, a: string) => content.enemies.find((e) => e.world === world && e.archetype === a)?.ability?.chance ?? 0;
   const pressure = waves.compositions.map((comp, i) => [i + 1, comp, ...waves.worlds.map((world, w) => {
     const v = w * waves.wavesPerWorld + i + 1, heroes = party.map((c) => hero(c, v));
     let rounds = 0, lost = 0;
     for (const ch of comp) {
-      const a = letters[ch as keyof typeof letters], f = ch === 'E' ? eliteFoe(a, v) : foe(a, v), p = chanceOf(world.id, a);
+      const a = letters[ch as keyof typeof letters], f = ch === 'E' || ch === 'K' ? eliteFoe(a, v) : foe(a, v), p = chanceOf(world.id, a);
       rounds += f.maxHp / heroes.reduce((s, h) => s + plainHit(h, f), 0);
       const single = (k: 'basic' | 'heavy-hit') => mean(heroes.map((h) => enemyHit(k, f, h) / h.maxHp)) / heroes.length;
-      lost += a === 'caster' ? p * mean(heroes.map((h) => enemyHit('orison', f, h) / h.maxHp)) + (1 - p) * single('basic')
+      lost += a === 'caster' ? (ch === 'K' ? content.elite.actions : 1) * (p * mean(heroes.map((h) => enemyHit('orison', f, h) / h.maxHp)) + (1 - p) * single('basic'))
         : a === 'support' ? (1 - content.support.castChance) * single('basic')
         // Two tries at the ability, but it lands at most once.
         : ch === 'E' ? (1 - (1 - p) ** 2) * single('heavy-hit') + (1 + (1 - p) ** 2) * single('basic')
@@ -191,7 +191,7 @@ ${incoming('casters')}
 
 ## Elites
 
-A Bruiser or Caster with stats x${content.elite.statMultiplier} and ${content.elite.actions} actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and both actions can hit the same character, though an Elite Bruiser uses its heavy hit at most once a round. Elite Bruisers are measured on their own wave. Elite Casters are not placed in any wave, so they use the waves of plain Casters. Elites have no targets of their own. These numbers follow from the base enemy.
+A Bruiser or Caster with stats x${content.elite.statMultiplier} and ${content.elite.actions} actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and both actions can hit the same character, though an Elite Bruiser uses its heavy hit at most once a round. Each is measured on the wave where it appears. Elites have no targets of their own. These numbers follow from the base enemy.
 
 ${table(['Enemy', 'Measure', ...worldHead], eliteRows)}
 

@@ -45,16 +45,25 @@ Small stat changes matter most early. The table "How sharply small stat changes 
 
 ## First look from real combat
 
-`npm run survey` plays seeded runs with the scripted player in `sim/policy.ts`. No gear, no consumables, no Tent. The table is `npm run survey -- 1000 full-restore` on 2026-12-27: the share of 1,000 runs that cleared all 90 waves with the party fully restored between waves. Each column changes one thing. Differences under about 4 points can be chance.
+`npm run survey` plays seeded runs with the scripted player in `sim/policy.ts`. No gear, no consumables, no Tent. The table is `npm run survey -- 1000 full-restore` on 2026-12-28: the share of 1,000 runs that cleared all 90 waves with the party fully restored between waves. Each column changes one thing. Differences under about 4 points can be chance.
 
 | Party | As built | No Elites or Supports | Elite Bruisers may use two heavy hits | No Restore |
 | --- | --- | --- | --- | --- |
-| Barbarian, Valkyrie, Sorceress, Bishop | 17% | 22% | 19% | 18% |
-| Paladin, Barbarian, Sorceress, Bishop | 78% | 78% | 76% | 78% |
-| Paladin, Monk, Shaman, Bishop | 93% | 90% | 92% | 92% |
-| Ninja, Sylvan, Valkyrie, Shaman | 8% | 15% | 5% | 9% |
+| Barbarian, Valkyrie, Sorceress, Bishop | 22% | 25% | 23% | 22% |
+| Paladin, Barbarian, Sorceress, Bishop | 71% | 80% | 70% | 72% |
+| Paladin, Monk, Shaman, Bishop | 93% | 89% | 92% | 92% |
+| Ninja, Sylvan, Valkyrie, Shaman | 11% | 14% | 11% | 12% |
 
-- **Elites and Supports hurt the two parties without a Paladin** and make no clear difference to the other two.
+The placement of Elites, compared the same way (P-19). The columns are the line-ups of waves 6, 12 and 14:
+
+| Party | C, BBC, CEC (before) | KW, EB, CBC (built) | K, EB, CBC | E, EB, CBC | K, BEC, CBC |
+| --- | --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 17% | 22% | 23% | 23% | 19% |
+| Paladin, Barbarian, Sorceress, Bishop | 78% | 71% | 69% | 58% | 70% |
+| Paladin, Monk, Shaman, Bishop | 93% | 93% | 90% | 93% | 93% |
+| Ninja, Sylvan, Valkyrie, Shaman | 8% | 11% | 14% | 14% | 9% |
+
+- **Moving Elites off wave 14** helps the first party a little and costs the second party about 7 points. That party's extra losses are at wave 60, which it now reaches with less limit gauge. That is probably the cause, but it has not been tested.
 - **The heavy hit limit and Restore make no clear difference** to the result. For Restore, that may be because the scripted player only casts it in long fights.
 - **Bosses end most runs**, with waves 60 and 15 the worst. Wave 60 is the first with three boss actions.
 - **Recovery between waves decides the run.** With wounds carried over (200 runs), every party's median run ends in the first world. The real game will sit between the two, because consumables, Tents and gear arrive with the run layer.

@@ -20,7 +20,7 @@ One hit is a plain Barbarian Attack.
 
 | Enemy | 1. Overworld | 2. Desert | 3. Catacombs | 4. Jungle | 5. Badlands | 6. ??? |
 | --- | --- | --- | --- | --- | --- | --- |
-| Weakling | 1.5 (1.4-1.6) | 1.5 (1.4-1.5) | 1.5 | 1.5 | 1.5 | 1.5 |
+| Weakling | 1.4 (1.4-1.6) | 1.5 (1.4-1.5) | 1.5 | 1.5 | 1.5 | 1.5 |
 | Bruiser | 3.4 (3.3-3.5) | 3.9 (3.8-4.1) | 4.0 (4.0-4.1) | 4.1 (4.1-4.2) | 4.1 (4.1-4.2) | 4.2 (4.1-4.2) |
 | Caster | 1.8 (1.7-1.8) | 1.8 (1.7-1.8) | 1.8 (1.7-1.8) | 1.8 | 1.8 | 1.8 |
 | Support | 2.4 (2.4-2.5) | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
@@ -32,11 +32,11 @@ Average of Barbarian, Monk, Paladin.
 
 | Enemy hit | Target share | 1. Overworld | 2. Desert | 3. Catacombs | 4. Jungle | 5. Badlands | 6. ??? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Weakling basic | 8%-13% | 11% (9.3) | 11% (9.4) | 11% (9.5) | 11% (9.5) | 11% (9.4) | 11% (9.5) |
+| Weakling basic | 8%-13% | 11% (9.3) | 11% (9.4) | 11% (9.5) | 11% (9.5) | 11% (9.5) | 11% (9.5) |
 | Bruiser basic | 13%-19% | 17% (6.0) | 17% (6.0) | 17% (5.9) | 17% (5.9) | 17% (5.9) | 17% (5.9) |
 | Bruiser heavy hit | 22%-28% | 25% (3.9) | 26% (3.8) | 26% (3.8) | 26% (3.8) | 26% (3.8) | 26% (3.8) |
 | Caster basic | 5%-9% | 7% (13.7) | 7% (13.6) | 7% (13.5) | 7% (13.6) | 7% (13.6) | 7% (13.5) |
-| Caster orison | 5%-14% | 11% (9.3) | 11% (8.9) | 11% (8.9) | 11% (8.9) | 11% (8.9) | 11% (8.8) |
+| Caster orison | 5%-14% | 11% (9.3) | 11% (9.0) | 11% (8.9) | 11% (8.9) | 11% (8.9) | 11% (8.8) |
 | Support basic | 5%-9% | 7% (13.8) | 7% (13.6) | 7% (13.6) | 7% (13.5) | 7% (13.5) | 7% (13.6) |
 | Boss basic | 17%-24% | 22% (4.5) | 22% (4.6) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) |
 
@@ -46,26 +46,26 @@ Average of Sorceress, Bishop.
 
 | Enemy hit | Target share | 1. Overworld | 2. Desert | 3. Catacombs | 4. Jungle | 5. Badlands | 6. ??? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Weakling basic | 24%-34% | 29% (3.4) | 28% (3.6) | 27% (3.6) | 27% (3.7) | 27% (3.6) | 27% (3.7) |
+| Weakling basic | 24%-34% | 29% (3.4) | 28% (3.6) | 27% (3.6) | 27% (3.7) | 27% (3.7) | 27% (3.7) |
 | Bruiser basic | 34%-44% | 40% (2.5) | 39% (2.5) | 39% (2.5) | 39% (2.5) | 39% (2.5) | 39% (2.5) |
 | Bruiser heavy hit | 60%-70% | 65% (1.5) | 64% (1.6) | 65% (1.5) | 64% (1.6) | 64% (1.6) | 64% (1.6) |
-| Caster basic | 18%-27% | 22% (4.6) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) |
-| Caster orison | 12%-20% | 16% (6.4) | 17% (6.1) | 17% (6.0) | 17% (6.0) | 17% (6.0) | 17% (5.9) |
+| Caster basic | 18%-27% | 22% (4.6) | 22% (4.6) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) |
+| Caster orison | 12%-20% | 16% (6.4) | 16% (6.1) | 17% (6.0) | 17% (6.0) | 17% (6.0) | 17% (5.9) |
 | Support basic | 18%-27% | 22% (4.6) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) | 21% (4.7) |
 | Boss basic | 45%-56% | 50% (2.0) | 49% (2.1) | 48% (2.1) | 48% (2.1) | 48% (2.1) | 48% (2.1) |
 
 ## Elites
 
-A Bruiser or Caster with stats x1.1 and 2 actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and both actions can hit the same character, though an Elite Bruiser uses its heavy hit at most once a round. Elite Bruisers are measured on their own wave. Elite Casters are not placed in any wave, so they use the waves of plain Casters. Elites have no targets of their own. These numbers follow from the base enemy.
+A Bruiser or Caster with stats x1.1 and 2 actions a round. The ability rows are the share of maximum HP lost to one hit (hits to KO), and both actions can hit the same character, though an Elite Bruiser uses its heavy hit at most once a round. Each is measured on the wave where it appears. Elites have no targets of their own. These numbers follow from the base enemy.
 
 | Enemy | Measure | 1. Overworld | 2. Desert | 3. Catacombs | 4. Jungle | 5. Badlands | 6. ??? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Elite Bruiser | Hits to kill | 3.9 | 4.4 | 4.6 | 4.7 | 4.7 | 4.8 |
-| Elite Bruiser | heavy hit on a tank | 29% (3.4) | 30% (3.3) | 30% (3.3) | 30% (3.3) | 30% (3.3) | 30% (3.3) |
-| Elite Bruiser | heavy hit on a caster | 71% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) |
+| Elite Bruiser | Hits to kill | 4.0 | 4.4 | 4.6 | 4.7 | 4.8 | 4.8 |
+| Elite Bruiser | heavy hit on a tank | 30% (3.3) | 30% (3.3) | 30% (3.3) | 30% (3.3) | 30% (3.3) | 30% (3.3) |
+| Elite Bruiser | heavy hit on a caster | 73% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) | 72% (1.4) |
 | Elite Caster | Hits to kill | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 |
-| Elite Caster | orison on a tank | 12% (8.4) | 13% (8.0) | 13% (8.0) | 13% (8.0) | 13% (8.0) | 13% (8.0) |
-| Elite Caster | orison on a caster | 18% (5.6) | 19% (5.2) | 19% (5.2) | 19% (5.2) | 19% (5.2) | 19% (5.2) |
+| Elite Caster | orison on a tank | 11% (8.8) | 13% (7.9) | 12% (8.0) | 13% (7.9) | 13% (8.0) | 12% (8.0) |
+| Elite Caster | orison on a caster | 17% (6.0) | 19% (5.2) | 19% (5.3) | 19% (5.2) | 19% (5.2) | 19% (5.3) |
 
 ## Bruiser heavy hit against every class
 
@@ -191,13 +191,13 @@ Arithmetic, not a simulation: Barbarian, Valkyrie, Sorceress, Bishop, all alive,
 | 3 | B | 1.3 / 10% | 1.6 / 10% | 1.7 / 10% | 1.7 / 10% | 1.7 / 11% | 1.7 / 12% |
 | 4 | WB | 1.7 / 16% | 2.2 / 15% | 2.2 / 15% | 2.3 / 15% | 2.3 / 16% | 2.3 / 17% |
 | 5 | BB | 2.5 / 19% | 3.1 / 20% | 3.3 / 20% | 3.4 / 20% | 3.4 / 22% | 3.4 / 25% |
-| 6 | C | 0.6 / 8% | 0.7 / 10% | 0.7 / 12% | 0.7 / 12% | 0.7 / 12% | 0.7 / 12% |
+| 6 | KW | 1.2 / 24% | 1.3 / 27% | 1.3 / 31% | 1.4 / 32% | 1.4 / 32% | 1.4 / 33% |
 | 7 | CW | 1.1 / 14% | 1.2 / 15% | 1.2 / 17% | 1.2 / 17% | 1.2 / 17% | 1.3 / 18% |
 | 8 | BWS | 2.7 / 17% | 3.0 / 17% | 3.1 / 17% | 3.2 / 17% | 3.2 / 18% | 3.3 / 19% |
 | 9 | CBW | 2.4 / 23% | 2.7 / 24% | 2.8 / 27% | 2.9 / 27% | 2.9 / 28% | 2.9 / 30% |
 | 10 | CC | 1.2 / 16% | 1.3 / 19% | 1.3 / 23% | 1.3 / 23% | 1.3 / 24% | 1.3 / 25% |
 | 11 | WWWS | 2.4 / 18% | 2.6 / 18% | 2.7 / 17% | 2.7 / 17% | 2.7 / 17% | 2.7 / 17% |
-| 12 | BBC | 3.2 / 28% | 3.7 / 29% | 3.9 / 32% | 4.0 / 31% | 4.0 / 34% | 4.0 / 37% |
+| 12 | EB | 2.9 / 31% | 3.3 / 31% | 3.5 / 31% | 3.6 / 31% | 3.7 / 33% | 3.7 / 34% |
 | 13 | WSBC | 3.3 / 26% | 3.6 / 26% | 3.8 / 29% | 3.8 / 29% | 3.9 / 30% | 3.9 / 32% |
-| 14 | CEC | 2.7 / 37% | 3.1 / 40% | 3.2 / 44% | 3.3 / 44% | 3.3 / 45% | 3.3 / 47% |
+| 14 | CBC | 2.5 / 26% | 2.8 / 29% | 2.9 / 33% | 3.0 / 33% | 3.0 / 35% | 3.0 / 37% |
 | 15 | Boss | 4.9 / 35% | 6.8 / 34% | 7.8 / 34% | 8.3 / 44% | 8.7 / 44% | 8.9 / 44% |

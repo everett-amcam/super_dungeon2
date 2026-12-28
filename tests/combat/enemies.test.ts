@@ -14,7 +14,10 @@ describe('waves', () => {
   it('follow the wave table, with a boss at the end of each world', () => {
     expect(spawnsForWave(real, 1)).toEqual([{ enemy: 'rat' }]);
     expect(spawnsForWave(real, 24).map((s) => s.enemy)).toEqual(['mummy', 'thief', 'sand-worm']);
-    expect(spawnsForWave(real, 14)).toEqual([{ enemy: 'kobold' }, { enemy: 'goblin', elite: true }, { enemy: 'kobold' }]);
+    expect(spawnsForWave(real, 6)).toEqual([{ enemy: 'kobold', elite: true }, { enemy: 'rat' }]);
+    expect(spawnsForWave(real, 12)).toEqual([{ enemy: 'goblin', elite: true }, { enemy: 'goblin' }]);
+    const eliteWaves = Array.from({ length: 90 }, (_, i) => i + 1).filter((w) => spawnsForWave(real, w).some((s) => s.elite));
+    expect(eliteWaves).toEqual([6, 12, 21, 27, 36, 42, 51, 57, 66, 72, 81, 87]);
     expect([8, 26, 43, 53, 71, 88].map((w) => spawnsForWave(real, w).find((s) => real.enemies.find((e) => e.id === s.enemy)!.supportType)?.enemy)).toEqual(['hedge-witch', 'scorpion-priest', 'gravebinder', 'moss-druid', 'ash-viper', 'nightgaunt']);
     expect([15, 30, 45, 60, 75, 90].map((w) => spawnsForWave(real, w).map((s) => s.enemy).join())).toEqual(['white-dragon', 'blue-dragon', 'black-dragon', 'green-dragon', 'red-dragon', 'king-in-yellow']);
     expect(() => spawnsForWave(real, 91)).toThrow();

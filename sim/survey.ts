@@ -17,7 +17,7 @@ const parties = [
 const variant = (change: (c: Content) => void): Content => { const c = structuredClone(content); change(c); return c; };
 const variants: [string, Content][] = [
   ['as built', content],
-  ['no Elites or Supports', variant((c) => { c.waves.compositions = c.waves.compositions.map((w) => w.replaceAll('S', 'W').replaceAll('E', 'B')); })],
+  ['no Elites or Supports', variant((c) => { c.waves.compositions = c.waves.compositions.map((w) => w.replaceAll('S', 'W').replaceAll('E', 'B').replaceAll('K', 'C')); })],
   ['Elite Bruisers may use two heavy hits', variant((c) => { c.elite.maxAbilityUses.bruiser = 2; })],
   ['no Restore', variant((c) => { for (const k of c.classes) k.abilities = k.abilities.filter((a) => a.id !== 'restore'); })],
 ];

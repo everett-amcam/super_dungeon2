@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-27. Phase 2, the combat engine, is built and passes its exit test, on the branch `phase-2-combat-engine`. Phase 1's numbers are drafted and still waiting for Rett's review. Nothing is playable yet.
+Last updated 2026-12-28. Phase 2, the combat engine, is built, passes its exit test and is merged into `main`. Phase 1's numbers are drafted and still waiting for Rett's review. Nothing is playable yet.
 
 ## Start here
 
@@ -65,7 +65,7 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 ## Not done
 
 - The exit test restores the party between waves, because consumables, Tents and gear belong to the run layer. With wounds carried over and nothing to heal them, scripted parties usually die in the first world (`NUMBERS.md`).
-- Elites and Supports are in the waves with draft names, and the type of Support per world is a draft (P-15).
+- Elites and Supports are in the waves with draft names and draft line-ups (P-19), and the type of Support per world is a draft (P-15).
 - Only one rank of Restore exists. A second would do the same thing for more MP, so its purpose is a question for Rett (G-08).
 - Item passives are named with amounts only. Nothing reads them, and gear does not reach combat yet.
 - Class change at the Tavern, rewards, stash, Tent and saves are phase 4.

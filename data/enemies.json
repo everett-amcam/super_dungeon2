@@ -8,6 +8,12 @@
     {"path": "elite.scales.0", "decision": "P-11"},
     {"path": "elite.maxAbilityUses.caster", "decision": "P-11"},
     {"path": "support", "decision": "P-11"},
+    {"path": "enemies.2.eliteName", "decision": "P-15"},
+    {"path": "enemies.6.eliteName", "decision": "P-15"},
+    {"path": "enemies.10.eliteName", "decision": "P-15"},
+    {"path": "enemies.14.eliteName", "decision": "P-15"},
+    {"path": "enemies.18.eliteName", "decision": "P-15"},
+    {"path": "enemies.22.eliteName", "decision": "P-15"},
     {"path": "enemies.1.eliteName", "decision": "P-15"},
     {"path": "enemies.5.eliteName", "decision": "P-15"},
     {"path": "enemies.9.eliteName", "decision": "P-15"},
@@ -114,7 +120,7 @@
     },
     {
       "id": "kobold",
-      "name": "Kobold",
+      "eliteName": "Kobold Pyromancer", "name": "Kobold",
       "world": "overworld",
       "archetype": "caster",
       "ability": {"name": "Pyro", "kind": "orison", "chance": 0.41, "element": "fire"}
@@ -130,7 +136,7 @@
     {"id": "thief", "eliteName": "Bandit King", "name": "Thief", "world": "desert", "archetype": "bruiser", "ability": {"name": "Backstab", "kind": "heavy-hit", "chance": 0.5}},
     {
       "id": "mummy",
-      "name": "Mummy",
+      "eliteName": "Storm Pharaoh", "name": "Mummy",
       "world": "desert",
       "archetype": "caster",
       "ability": {"name": "Lightning", "kind": "orison", "chance": 0.5, "element": "shock"}
@@ -152,7 +158,7 @@
     },
     {
       "id": "banshee",
-      "name": "Banshee",
+      "eliteName": "Banshee Queen", "name": "Banshee",
       "world": "catacombs",
       "archetype": "caster",
       "ability": {"name": "Freeze", "kind": "orison", "chance": 0.7, "element": "frost"}
@@ -174,7 +180,7 @@
     },
     {
       "id": "nessiedon",
-      "name": "Nessiedon",
+      "eliteName": "Nessiedon Matriarch", "name": "Nessiedon",
       "world": "jungle",
       "archetype": "caster",
       "ability": {"name": "Wave", "kind": "orison", "chance": 0.7, "element": "hydro"}
@@ -196,7 +202,7 @@
     },
     {
       "id": "elite-kobold",
-      "name": "Elite Kobold",
+      "eliteName": "Kobold Archmage", "name": "Elite Kobold",
       "world": "badlands",
       "archetype": "caster",
       "ability": {"name": "Pyro+", "kind": "orison", "chance": 0.7, "element": "fire"}
@@ -212,7 +218,7 @@
     {"id": "shoggoth", "eliteName": "Elder Shoggoth", "name": "Shoggoth", "world": "unknown", "archetype": "bruiser", "ability": {"name": "Crush", "kind": "heavy-hit", "chance": 1}},
     {
       "id": "elder-thing",
-      "name": "Elder Thing",
+      "eliteName": "Elder Thing Oracle", "name": "Elder Thing",
       "world": "unknown",
       "archetype": "caster",
       "ability": {"name": "Corruption", "kind": "orison", "chance": 0.75, "element": "darkness"}

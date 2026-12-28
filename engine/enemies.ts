@@ -7,7 +7,7 @@ import type { BattleState, Enemy } from './types';
 export interface Spawn { enemy: string; elite?: boolean }
 
 const LETTERS: Record<string, { archetype: string; elite?: boolean }> = {
-  W: { archetype: 'weakling' }, B: { archetype: 'bruiser' }, C: { archetype: 'caster' }, S: { archetype: 'support' }, E: { archetype: 'bruiser', elite: true },
+  W: { archetype: 'weakling' }, B: { archetype: 'bruiser' }, C: { archetype: 'caster' }, S: { archetype: 'support' }, E: { archetype: 'bruiser', elite: true }, K: { archetype: 'caster', elite: true },
 };
 
 /** The enemies that the wave table puts in a wave. */

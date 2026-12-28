@@ -1,5 +1,5 @@
 {
-  "provisional": [{"path": "worlds.*.bossActions", "decision": "P-14"}],
+  "provisional": [{"path": "worlds.*.bossActions", "decision": "P-14"}, {"path": "compositions.5", "decision": "P-19"}, {"path": "compositions.11", "decision": "P-19"}, {"path": "compositions.13", "decision": "P-19"}],
   "wavesPerWorld": 15,
   "worlds": [
     {"id": "overworld", "name": "Overworld", "bossActions": 2},
@@ -9,6 +9,6 @@
     {"id": "badlands", "name": "Badlands", "bossActions": 3},
     {"id": "unknown", "name": "???", "bossActions": 3}
   ],
-  "compositions": ["W", "WW", "B", "WB", "BB", "C", "CW", "BWS", "CBW", "CC", "WWWS", "BBC", "WSBC", "CEC"],
+  "compositions": ["W", "WW", "B", "WB", "BB", "KW", "CW", "BWS", "CBW", "CC", "WWWS", "EB", "WSBC", "CBC"],
   "rewards": {"offers": 3, "gearWaves": [3, 6, 9, 12], "bossGearPicks": 2, "bossLookaheadWaves": 10}
 }

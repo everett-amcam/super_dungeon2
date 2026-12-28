@@ -216,8 +216,8 @@ export const reward = z.enum(['consumable', 'gear']);
 export const wavesFile = file({
   wavesPerWorld: z.number().int().positive(),
   worlds: z.array(z.strictObject({ id, name: z.string(), bossActions: z.number().int().positive() })).min(1),
-  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support, E elite bruiser. */
-  compositions: z.array(z.string().regex(/^[WBCSE]+$/).max(4)),
+  /** Non-boss waves in order. Letters: W weakling, B bruiser, C caster, S support, E elite bruiser, K elite caster. */
+  compositions: z.array(z.string().regex(/^[WBCSEK]+$/).max(4)),
   rewards: z.strictObject({
     offers: z.number().int().positive(), gearWaves: z.array(wave), bossGearPicks: z.number().int().positive(), bossLookaheadWaves: nonNegative,
   }),

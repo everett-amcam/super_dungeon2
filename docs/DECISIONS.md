@@ -28,7 +28,8 @@ Confirmed by Rett on 2026-12-27, by accepting three recommendations:
 
 - **Elite Bruiser.** At most one heavy hit a round, and a normal attack with the other action.
 - **Restore (was G-08).** It returns at its original levels, cures both poison and Slow, and always works. What Restore 2 should do is still open, below.
-- **Where Elites and Supports appear.** In every world an Elite replaces the Bruiser in wave 14 (`CEC`), and a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`). Their names and the order of Support types are not confirmed (P-15).
+- **Where Supports appear.** In every world a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`). Their names and the order of Support types are not confirmed (P-15).
+- **Where Elites appear (changed 2026-12-28).** Waves 6 and 12 of every world, replacing the earlier wave 14. In Rett's words: "We can adjust wave balance and apportionment as needed to balance this." The line-ups are P-19.
 
 ## Provisional
 
@@ -93,14 +94,16 @@ Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 ### P-15 Elite and Support names and types
 The waves are confirmed above. The names, and which type of Support each world gets, are drafts.
 
-| World | Elite (from) | Support | Type |
-| --- | --- | --- | --- |
-| Overworld | Goblin Chief (Goblin) | Hedge Witch | Healer |
-| Desert | Bandit King (Thief) | Scorpion Priest | Poisoner |
-| Catacombs | Abyssal Ooze (Ooze) | Gravebinder | Slower |
-| Jungle | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
-| Badlands | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
-| ??? | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
+| World | Elite Caster (from), wave 6 | Elite Bruiser (from), wave 12 | Support | Type |
+| --- | --- | --- | --- | --- |
+| Overworld | Kobold Pyromancer (Kobold) | Goblin Chief (Goblin) | Hedge Witch | Healer |
+| Desert | Storm Pharaoh (Mummy) | Bandit King (Thief) | Scorpion Priest | Poisoner |
+| Catacombs | Banshee Queen (Banshee) | Abyssal Ooze (Ooze) | Gravebinder | Slower |
+| Jungle | Nessiedon Matriarch (Nessiedon) | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
+| Badlands | Kobold Archmage (Elite Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
+| ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
+
+The Badlands' ordinary Caster is called Elite Kobold, a name from the current game. It is not an Elite, so it may need a new name.
 
 ### P-16 Empower starting values
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
@@ -119,6 +122,9 @@ Neither the spec nor the current game answers these. Each is built as described 
 - **Poison and stances.** Protection, Guard, Rage and a form's damage modifier apply to poison, as Rage and forms do today.
 - **Life and form drains.** Life heals from every hit a character lands, Specials and form attacks included, and not from poison.
 - **Double KO.** If poison finishes both sides in the same round, it is a loss, as today.
+
+### P-19 Line-ups for waves 6, 12 and 14
+Wave 6 is an Elite Caster and a Weakling (`KW`, was `C`). Wave 12 is an Elite Bruiser and a Bruiser (`EB`, was `BBC`). Wave 14 goes back to its original `CBC`. `docs/NUMBERS.md` has the comparison. An Elite Caster alone lasted one round on average, no longer than a plain Caster. Three enemies in wave 12 with an Elite among them (`BEC`) raised damage taken by about half over `EB`.
 
 ## Open
 
