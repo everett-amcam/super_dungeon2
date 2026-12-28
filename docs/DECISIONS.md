@@ -203,6 +203,18 @@ Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-0
 ### P-29 How often a Scroll is offered
 `offerChance` on the Scroll in `data/run.json`: 0.33. After each normal wave a Scroll joins the offer with that chance, rolled with the offer rolls, so a reload cannot change it. Rett asked for "the chance to revive every 3ish waves". This reads it as one normal wave in three. A world has 10 normal waves, so that is 3 or 4 Scrolls a world on average. Being a chance, it can leave long gaps: any 8 normal waves in a row have a 4% chance of holding no Scroll. The other way is a fixed rhythm, such as every third normal wave, which never has a long gap but can be planned around. The simulator's before and after is in `docs/NUMBERS.md`, "Phase 4".
 
+### P-30 What the 2D interface had to settle
+In `client/`. None of it changes a rule or a number, and each is a small change to undo.
+
+- **Leaving in the middle of giving orders.** The fight comes back at the same round, but orders already picked for that round are asked for again. The engine sees a round only once everyone has orders, so the save cannot hold half of one.
+- **Enemy HP is a bar.** The current game shows it only as a number when the mouse rests on an enemy. Here a bar is always visible, and the number is in the tooltip and the Details window.
+- **A run with an empty stash starts at once.** The preparation screen appears only when there is gear to put on.
+- **Rare items say their passive does not work yet.** They give up a quarter of their stats for it (P-10), so until phase 8 they are worse than they look.
+- **Playing in two tabs.** The older tab stops and asks for a reload, so neither overwrites the other.
+- **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
+- **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
+- **The Arena** is not in this build (still open below).
+
 ## Open
 
 ### Raised by the simulator (phase 3)
