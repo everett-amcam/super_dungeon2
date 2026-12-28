@@ -176,6 +176,17 @@ Enemies come in five archetypes plus bosses, and the main late-game threat is a 
 - **Bruiser ability.** A heavy physical hit through the normal formula in which DEF counts double: (level + STR) x 3 - 2 x (level + DEF). The tuning target is about 25% of a Barbarian’s, Monk’s or Paladin’s HP and 60 to 70% of a caster’s. Challenge, Guard and Protection all reduce it. This replaces the current “20% of the bruiser’s own max HP” rule.
 - **Elite.** Usually a Caster or Bruiser with 10% increased stats. It has access to a bruiser ability or an orison, and two actions instead of one. An Elite Bruiser uses its heavy hit at most once a round. Elites appear in waves 6 and 12 of each world.
 - **Support.** It either attacks or casts, depending on its type: a healing spell on an allied enemy, a poison spell against the party, or a slow spell against the party. In each world a Support replaces one Weakling in waves 8, 11 and 13.
+- **Names.** The Elites and Supports of each world:
+
+| World | Elite Caster | Elite Bruiser | Support | Type |
+| --- | --- | --- | --- | --- |
+| Overworld | Kobold Pyromancer | Goblin Chief | Hedge Witch | Healer |
+| Desert | Storm Pharaoh | Bandit King | Scorpion Priest | Poisoner |
+| Catacombs | Banshee Queen | Abyssal Ooze | Gravebinder | Slower |
+| Jungle | Nessiedon Matriarch | Tyrant Megasaurus | Moss Druid | Healer |
+| Badlands | Kobold Archmage | Dracoguard Captain | Ash Viper | Poisoner |
+| ??? | Elder Thing Oracle | Elder Shoggoth | Nightgaunt | Slower |
+
 - **Targeting.** Each enemy picks a random living character before the round resolves. Challenge is the only way to redirect attacks.
 - **Bosses.** Bosses get harder through more actions per round, not larger health pools. Starting proposal: two actions in worlds 1 to 3, three in worlds 4 to 6.
 - **Final world.** The “???” world keeps its own enemies: Mi-go, Shoggoth and Elder.
@@ -302,7 +313,6 @@ These points were proposed during design but not explicitly confirmed, or not ye
 - [ ] Which categories can each class equip, and what are the Head categories?
 - [ ] Which classes can dual wield, and how does an off-hand weapon add damage?
 - [ ] What are the named items and their passives?
-- [ ] What are the Support and Elite enemies called, and which type of Support does each world get?
 - [ ] What actions does each boss have, and do Dragon Breath and Annihilate stay at 25% of max HP?
 - [ ] Does a Tent revive KO’d characters?
 - [ ] Do KO’d characters still miss the level-up after a wave?

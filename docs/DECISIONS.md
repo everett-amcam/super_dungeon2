@@ -29,8 +29,21 @@ Confirmed by Rett on 2026-12-27, by accepting three recommendations:
 - **Elite Bruiser.** At most one heavy hit a round, and a normal attack with the other action.
 - **Restore (was G-08, settled 2026-12-28).** In Rett's words: "Restore should dispel the oldest condition, Restore 2 dispels ALL of them." Both always work and target one ally, at the original costs and levels. Poison, Slow and stat drops all count as conditions, the same set that Shift clears. That last part is a reading of "condition", which Rett did not spell out.
 - **Ember Kobold (2026-12-28).** The new name of the Badlands' ordinary Caster, "Elite Kobold" in the current game, because it is not an Elite.
-- **Where Supports appear.** In every world a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`). Their names and the order of Support types are not confirmed (P-15).
+- **Where Supports appear.** In every world a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`).
 - **Where Elites appear (changed 2026-12-28).** Waves 6 and 12 of every world, replacing the earlier wave 14. In Rett's words: "We can adjust wave balance and apportionment as needed to balance this." The line-ups are P-19.
+
+Confirmed by Rett on 2026-12-28 ("Lock them in"):
+
+- **Elite and Support names (was P-15).** The names below. The type of Support in each world was shown beside the names and is taken as confirmed with them.
+
+| World | Elite Caster (from), wave 6 | Elite Bruiser (from), wave 12 | Support | Type |
+| --- | --- | --- | --- | --- |
+| Overworld | Kobold Pyromancer (Kobold) | Goblin Chief (Goblin) | Hedge Witch | Healer |
+| Desert | Storm Pharaoh (Mummy) | Bandit King (Thief) | Scorpion Priest | Poisoner |
+| Catacombs | Banshee Queen (Banshee) | Abyssal Ooze (Ooze) | Gravebinder | Slower |
+| Jungle | Nessiedon Matriarch (Nessiedon) | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
+| Badlands | Kobold Archmage (Ember Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
+| ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
 
 ## Provisional
 
@@ -92,18 +105,6 @@ Player MP is carried over exactly, compounding included, because the spec only c
 ### P-14 Boss actions
 Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 
-### P-15 Elite and Support names and types
-The waves are confirmed above. The names, and which type of Support each world gets, are drafts.
-
-| World | Elite Caster (from), wave 6 | Elite Bruiser (from), wave 12 | Support | Type |
-| --- | --- | --- | --- | --- |
-| Overworld | Kobold Pyromancer (Kobold) | Goblin Chief (Goblin) | Hedge Witch | Healer |
-| Desert | Storm Pharaoh (Mummy) | Bandit King (Thief) | Scorpion Priest | Poisoner |
-| Catacombs | Banshee Queen (Banshee) | Abyssal Ooze (Ooze) | Gravebinder | Slower |
-| Jungle | Nessiedon Matriarch (Nessiedon) | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
-| Badlands | Kobold Archmage (Ember Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
-| ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
-
 ### P-16 Empower starting values
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
 
@@ -146,4 +147,4 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
 
 ### Still open from the spec
-Whether the run stays at 15 waves per world. The names of Support and Elite enemies (P-15). Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.
+Whether the run stays at 15 waves per world. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.
