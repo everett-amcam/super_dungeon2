@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 4, the run layer, was merged into `main` on 2026-12-28 with Rett's approval. Its exit test is met: headless tests cover a wipe, a recovery, an overwrite and a save reload. Rett's notes on it are in: Tents do not revive, a Scroll is offered after about one normal wave in three, and the game saves after every action so a player can leave and come back. Phases 2 and 3 are merged too. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3"). Nothing is playable yet. Phase 5, the 2D interface, is next.
+Last updated 2026-12-28. Phase 5, the playable 2D build, was merged into `main` and published on 2026-12-28 with Rett's approval, for friends to playtest at https://everett-amcam.github.io/super_dungeon2/. A full run is playable, the game-over screen works, and a save exports and imports. Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
 
 ## Start here
 
@@ -22,7 +22,8 @@ npx tsx sim/usage.ts 50   # which actions the scripted player uses, by class and
 npm run survey     # the older phase 2 survey
 npm run tables     # rewrite docs/tables after a data change
 npm run fit        # print enemy HP curves that meet the targets
-npm run dev        # placeholder page only
+npm run dev        # play it at http://localhost:5173
+npm run build      # the site, in dist/
 ```
 
 ## What exists
@@ -48,7 +49,14 @@ npm run dev        # placeholder page only
 | `tests/run/` | Gear, rewards, Tent, Tavern, and the phase 4 exit test. `helpers.ts` has a scripted player for the run layer |
 | `tests/combat/` | Combat rules, every class, every enemy type, the exit test, random play |
 | `tools/legacy/` | Runs the original `game.js` headless. Needs a path to it. It is not in this repository |
-| `client/`, `assets/`, `tools/blender/` | Placeholders |
+| `client/app.ts` | The page: which screen is up, `perform` (act, save, show), title, menu, leaving, import and export |
+| `client/battle.ts`, `playback.ts` | Choosing commands, and playing the engine's events back one at a time |
+| `client/between.ts`, `select.ts`, `help.ts` | Rewards, camp, Tavern, gear, recovery, victory and game over. Choosing classes. The guide |
+| `client/text.ts` | Every sentence with a number in it, built from the data |
+| `client/art.ts`, `art.json` | Placeholder drawings, and which one each class, form, enemy and world uses |
+| `tests/client/` | The phase 5 exit test: a 90-wave run played by pressing the page's buttons. Also text, art and playback |
+| `.github/workflows/pages.yml` | Checks every push, and publishes `main` on GitHub Pages |
+| `assets/`, `tools/blender/` | Placeholders |
 
 ## How combat works
 
@@ -66,6 +74,20 @@ npm run dev        # placeholder page only
 - A character's stats in `run.party` already include gear. Combat reads them as before and knows nothing about items.
 - Battle rolls and offer rolls are separate, and both are in the save. A run that leaves its gear in the stash plays exactly as the simulator does, and a test holds the two together.
 - After every `act`, call `autosave(content, store, game)`. The rule in `data/run.json` is to save every time, so a player who leaves comes back to the same moment, mid-fight included. In the browser `store` is `localStorage`. Leaving needs no action. `abandon` is the deliberate quit that drops the gear.
+
+## How the interface works
+
+- `App.perform(action)` is the only way the game changes: it calls `act`, saves, and draws the phase it finds. During a round the battle screen first plays the events, starting from the state before the round, then takes over the engine's state.
+- The interface computes no outcome. Previews of gear and consumables come from `App.preview`, which runs the same `act` on a copy with a bottomless stash. That is also how it learns that a stash would overflow.
+- Because the save is written before the playback starts, leaving in the middle of an animation loses nothing.
+- Buttons carry `data-` attributes (`data-ability`, `data-target`, `data-equip` and so on) that `tests/client/player.ts` presses.
+- A new class, enemy or world needs an entry in `client/art.json`. A new kind of effect or passive needs a sentence in `client/text.ts`.
+
+## Publishing
+
+The repository is `everett-amcam/super_dungeon2`: public, set as the remote `origin`, with Pages already set to deploy from GitHub Actions. Its first commit, the GPL-3.0 license, is merged in here. The workflow publishes every push to `main` at https://everett-amcam.github.io/super_dungeon2/. Never use `ephaugh/superdungeon`.
+
+Saves belong to the address the game is played at, so one made at localhost moves to the published site by export and import.
 
 ## Rules the tests enforce
 
@@ -94,13 +116,12 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 - Item passives are named with amounts only. Nothing reads them. Stat bonuses do reach combat.
 - Offers are not weighted by rarity or filtered by party (P-26).
 - A save does not survive a change to the data files in the middle of a run (P-28).
-- Help text and tooltips generated from data, which the spec asks for, belong with the interface in phase 5.
 - There is no lint setup: `typescript-eslint` does not support TypeScript 7 yet. The engine guard is a test instead.
 - `three` is not installed. Add it in phase 6.
-- The working copy is on Rett's computer, in `/home/rett_h/Projects/SuperDungeon2/superdungeon-main/superdungeon-reborn`, as a git repository with no remote. No GitHub repository or Pages deployment yet.
+- The working copy is on Rett's computer, in the `superdungeon-reborn` folder beside the current game.
 
 ## Next
 
-Phase 5: the playable 2D build on GitHub Pages, which needs a repository. It is the build people will play, and tuning waits for it.
+Playtesting of the 2D build. Tuning waits for it. Phase 6 is the 3D battle scene.
 
-Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-29 from this phase, of which what a win does with worn gear (P-27) and how often a Scroll comes up (P-29) matter most. Also P-20 (the party starts with a Tent), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.
+Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-30, of which what a win does with worn gear (P-27) and how often a Scroll comes up (P-29) matter most. Also P-20 (the party starts with a Tent), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.
