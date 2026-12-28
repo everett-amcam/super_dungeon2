@@ -163,6 +163,8 @@ export const combatRules = file({
   /** Speed rolls are whole numbers from 0 to this minus 1. */
   speedRoll: z.number().int().positive(),
   bossBreathMaxHpShare: share,
+  /** Whether a boss aims all the attacks of a round at one character, or picks afresh for each. */
+  bossAttacksShareTarget: z.boolean(),
   /** The stats each element lowers. */
   elementStats: z.record(element, z.array(statKey).min(1)),
 });
@@ -224,6 +226,21 @@ export const wavesFile = file({
   }),
 }).refine((w) => w.compositions.length === w.wavesPerWorld - 1, 'need one composition for each non-boss wave');
 
+// --- Run rules: what happens between waves ---
+/**
+ * Shares of each character's own maximum. `hpShare` goes to the living, `reviveHpShare` brings back
+ * the KO'd at that much HP, and `mpShare` goes to everyone standing afterwards.
+ */
+export const recovery = z.strictObject({ hpShare: share, mpShare: share, reviveHpShare: share }).partial();
+export type Recovery = z.infer<typeof recovery>;
+export const runFile = file({
+  /** A normal wave offers these, and the one picked takes effect at once. */
+  consumables: z.array(z.strictObject({ id, name: z.string(), restores: recovery })).min(1),
+  /** The share of the maximum HP and MP gained on a level-up that is also added to current HP and MP. */
+  levelUp: z.strictObject({ hpGainRestored: share, mpGainRestored: share }),
+  tent: z.strictObject({ restores: recovery, startWith: z.number().int().nonnegative(), perTavern: z.number().int().nonnegative(), max: z.number().int().positive() }),
+});
+
 // --- Hits-to-kill targets ---
 const perWorld = z.array(positive);
 const band = z.strictObject({ min: share, max: share }).refine((b) => b.min < b.max, 'min must be below max');
@@ -236,6 +253,13 @@ export const targetsFile = file({
   partyHitsTolerance: share,
   /** Share of maximum HP that one hit removes. Hits to KO is 1 / share. */
   enemyHitShare: z.array(z.strictObject({ archetype: archetypeId, attack: attackKind, tank: band, caster: band })),
+  /** The parties the simulator plays, one class each for Red, Blue, Green and Yellow. */
+  referenceParties: z.array(z.array(id).length(4)).min(1),
+  /**
+   * With no gear and the scripted player. `fullRun` is the share of runs that clear every wave.
+   * `worldMin` is the least share of the parties entering a world that should clear it.
+   */
+  clearRate: z.strictObject({ fullRun: band, worldMin: share }),
 });
 
 // --- Proficiency ---

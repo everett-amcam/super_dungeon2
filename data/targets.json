@@ -1,5 +1,5 @@
 {
-  "provisional": [{"path": "partyHitsToKill", "decision": "P-01"}, {"path": "enemyHitShare", "decision": "P-01"}],
+  "provisional": [{"path": "partyHitsToKill", "decision": "P-01"}, {"path": "enemyHitShare", "decision": "P-01"}, {"path": "referenceParties", "decision": "P-21"}, {"path": "clearRate", "decision": "P-21"}],
   "referenceAttacker": "barbarian",
   "tanks": ["barbarian", "monk", "paladin"],
   "casters": ["sorceress", "bishop"],
@@ -19,5 +19,12 @@
     {"archetype": "caster", "attack": "orison", "tank": {"min": 0.05, "max": 0.14}, "caster": {"min": 0.12, "max": 0.2}},
     {"archetype": "support", "attack": "basic", "tank": {"min": 0.05, "max": 0.09}, "caster": {"min": 0.18, "max": 0.27}},
     {"archetype": "boss", "attack": "basic", "tank": {"min": 0.17, "max": 0.24}, "caster": {"min": 0.45, "max": 0.56}}
-  ]
+  ],
+  "referenceParties": [
+    ["barbarian", "valkyrie", "sorceress", "bishop"],
+    ["paladin", "barbarian", "sorceress", "bishop"],
+    ["paladin", "monk", "shaman", "bishop"],
+    ["ninja", "sylvan", "valkyrie", "shaman"]
+  ],
+  "clearRate": {"fullRun": {"min": 0.25, "max": 0.5}, "worldMin": 0.85}
 }

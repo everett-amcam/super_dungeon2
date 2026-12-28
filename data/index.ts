@@ -5,6 +5,7 @@ import combatJson from './combat.json' with { type: 'json' };
 import enemiesJson from './enemies.json' with { type: 'json' };
 import itemsJson from './items.json' with { type: 'json' };
 import proficienciesJson from './proficiencies.json' with { type: 'json' };
+import runJson from './run.json' with { type: 'json' };
 import targetsJson from './targets.json' with { type: 'json' };
 import wavesJson from './waves.json' with { type: 'json' };
 import * as schema from './schema';
@@ -36,6 +37,7 @@ export const content = {
   support: enemies.support,
   enemies: enemies.enemies,
   waves: check('waves', schema.wavesFile, wavesJson),
+  run: check('run', schema.runFile, runJson),
   targets: check('targets', schema.targetsFile, targetsJson),
   proficiency: check('proficiencies', schema.proficiencyFile, proficienciesJson),
   items: items.items,
@@ -44,7 +46,7 @@ export const content = {
 export type Content = typeof content;
 
 /** The raw files, for checks that need the provisional markers. */
-export const rawFiles = { abilitiesJson, classesJson, combatJson, enemiesJson, itemsJson, proficienciesJson, targetsJson, wavesJson };
+export const rawFiles = { abilitiesJson, classesJson, combatJson, enemiesJson, itemsJson, proficienciesJson, runJson, targetsJson, wavesJson };
 
 export function byId<T extends { id: string }>(list: readonly T[], wanted: string): T {
   const found = list.find((entry) => entry.id === wanted);

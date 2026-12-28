@@ -118,7 +118,7 @@ Neither the spec nor the current game answers these. Each is built as described 
 - **Rounding.** All multipliers on a hit are multiplied together and rounded once, and a hit always does at least 1. The current game rounds after each multiplier, and can reach 0.
 - **Stat drops with Auras.** A drop takes its share of the stat after Justice or Wisdom raises it.
 - **Two Paladins on one enemy.** The newer Challenge replaces the older one.
-- **Boss targeting.** A boss breathes once a round and aims all its other attacks at one character, as today.
+- **Boss targeting (changed 2026-12-28, phase 3).** A boss breathes once a round and picks a target for each of its other attacks. The current game aims them all at one character, which KO'd a Sorceress or Bishop from full HP almost every round. The switch is `bossAttacksShareTarget` in `data/combat.json`. Effect: `docs/NUMBERS.md`, "Phase 3".
 - **Poison and stances.** Protection, Guard, Rage and a form's damage modifier apply to poison, as Rage and forms do today.
 - **Life and form drains.** Life heals from every hit a character lands, Specials and form attacks included, and not from poison.
 - **Double KO.** If poison finishes both sides in the same round, it is a loss, as today.
@@ -126,7 +126,30 @@ Neither the spec nor the current game answers these. Each is built as described 
 ### P-19 Line-ups for waves 6, 12 and 14
 Wave 6 is an Elite Caster and a Weakling (`KW`, was `C`). Wave 12 is an Elite Bruiser and a Bruiser (`EB`, was `BBC`). Wave 14 goes back to its original `CBC`. `docs/NUMBERS.md` has the comparison. An Elite Caster alone lasted one round on average, no longer than a plain Caster. Three enemies in wave 12 with an Elite among them (`BEC`) raised damage taken by about half over `EB`.
 
+### P-20 Recovery between waves
+In `data/run.json`. The simulator follows the spec's reward table: after every wave that is neither a gear wave nor a boss, the party takes one consumable and it works at once. Potion 10% of maximum HP to the living, Serum 50% of maximum MP, Scroll revives at 33%, all from the current game. A Tent restores 50% HP and MP as the spec says. Three things are assumed: the party **starts with a Tent**, a Tent **revives the KO'd at 50%**, and the party holds one at most. Gear is left out of the simulator altogether, so its results are a floor.
+
+### P-21 Clear-rate targets and reference parties
+In `data/targets.json`. Phase 1 set no target for how often a run should succeed. Proposed, with no gear and the scripted player: 25% to 50% of runs clear all 90 waves, and no world stops more than 15% of the parties that enter it. The four reference parties are the ones the phase 2 survey used.
+
+### P-22 A level-up adds the HP and MP it grants
+`levelUp` in `data/run.json`. The current game raises maximum HP and MP on a level-up and leaves current HP and MP alone. With linear HP that costs a new party about a third of its health after wave 1 and a fifth after wave 4, before any enemy has hit it. Now a level-up adds the gain to current HP and MP as well, so the missing amount stays the same. It took the standard party's world 1 from 31% to 85%. Set both shares to 0 for the old rule.
+
+### P-23 Class changes from the simulator
+- **Rage: damage taken x1.25, was x2** (`data/combat.json`). At x2 the Barbarian was the weakest front-line class by a wide margin, and a scripted Barbarian did better never using Rage at all.
+- **Nirvana Fist no longer grants Fury and Lifelink** (`data/abilities.json`, also under P-17). It keeps the full heal, Empower 3 and the x3 hit. With all three blessings a Monk landed about 7 Barbarian hits a round for four rounds and healed half of it back.
+
 ## Open
+
+### Raised by the simulator (phase 3)
+Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
+
+| ID | Question | Recommendation |
+| --- | --- | --- |
+| S-01 | The last boss stops 24% to 34% of the parties that reach it, against a target of 15% | Either accept a harder final boss and set its own target, or give the King in Yellow two actions (84% to 93% clear) |
+| S-02 | The Paladin is the strongest class: 85% of runs with one in the standard party's front slot, against 32% for a Barbarian. Challenge on a boss is most of it, and Challenge is confirmed design | Limit Challenge on a boss to a few rounds, or lower Chivalrous Code from 60% |
+| S-03 | The Shaman in the Sorceress's place takes the standard party from 36% to 4%, and the Ninja is no better than a character who only attacks | A pass on the Shaman and Ninja kits and on Specials (P-17) |
+| S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |
 
 ### Found in the current code
 Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is what phase 2 built, because nobody has answered yet.

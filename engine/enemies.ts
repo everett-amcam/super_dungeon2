@@ -55,10 +55,10 @@ export function planEnemy(content: Content, state: BattleState, enemy: Enemy, rn
   const world = content.waves.worlds[worldOfWave(state.wave, content.waves.wavesPerWorld)];
   const isBoss = def.archetype === 'boss';
   const actions = isBoss ? world?.bossActions ?? 1 : enemy.elite ? content.elite.actions : 1;
-  // A boss uses its breath at most once a round and aims every attack at one character. Each action of an Elite is chosen afresh.
+  // A boss uses its breath at most once a round, and combat.json says whether it aims every attack at one character. Each action of an Elite is chosen afresh.
   let usesLeft = enemy.elite ? content.elite.maxAbilityUses[def.archetype] ?? 0 : 1;
   let mp = enemy.mp;
-  const shared = isBoss ? pickTarget() : undefined;
+  const shared = isBoss && content.combat.bossAttacksShareTarget ? pickTarget() : undefined;
   return Array.from({ length: actions }, () => {
     const target = shared ?? pickTarget();
     const cost = def.ability?.kind === 'orison' ? content.combat.orison.mpCost : 0;

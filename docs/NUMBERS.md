@@ -69,3 +69,70 @@ The placement of Elites, compared the same way (P-19). The columns are the line-
 - **Recovery between waves decides the run.** With wounds carried over (200 runs), every party's median run ends in the first world. The real game will sit between the two, because consumables, Tents and gear arrive with the run layer.
 
 The scripted player is simple, so read these as rough. Phase 3 is the real balance pass.
+
+## Phase 3: what the simulator shows
+
+`npm run sim` plays 2,000 seeded runs for each reference party and writes [`tables/simulation.md`](tables/simulation.md): clear rates by world, where runs end, hits to kill and hit shares as played, and every wave. `npm run sim -- --runs 400 --set path=value` tries a value without editing a file, and every table below was made that way. Differences under about 5 points at 400 runs can be chance.
+
+**Assumptions (P-20, P-21).** Between waves the party follows the spec's reward table: one consumable after each wave that offers one, a Tent when the scripted player pitches it, the Tavern after each boss. No gear at all, so the results are a floor. The target is 25% to 50% of runs clearing every wave, with no world stopping more than 15% of the parties entering it.
+
+**Result: the exit test is not met yet.** Share of runs clearing all 90 waves:
+
+| Party | Phase 2 numbers, real recovery | After this pass (2,000 runs) | What still fails |
+| --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 1% | 31% | Worlds 2, 3, 4 (78% to 83%) and 6 (73%) |
+| Paladin, Barbarian, Sorceress, Bishop | 8% | 49% | World 6 (70%) |
+| Paladin, Monk, Shaman, Bishop | 64% | 64% | Too easy overall; world 6 (76%) |
+| Ninja, Sylvan, Valkyrie, Shaman | 0% | 36% | World 6 (66%) |
+
+Ordinary waves are sound: parties walk into them at about 80% HP and almost never lose there. Nearly every loss is at a boss.
+
+### What changed, and the run for each
+
+Each row adds to the ones above it. 400 runs a party.
+
+| Change | Barb, Valk, Sorc, Bish | Pal, Barb, Sorc, Bish | Pal, Monk, Sham, Bish | Ninja, Sylv, Valk, Sham |
+| --- | --- | --- | --- | --- |
+| Phase 2 data with real recovery | 1% | 8% | 64% | 0% |
+| The scripted player uses Sylvan forms (it never shifted) | 1% | 8% | 64% | 4% |
+| A level-up adds the HP and MP it grants (P-22) | 9% | 40% | 86% | 30% |
+| Bosses pick a target for each attack (P-18) | 14% | 36% | 87% | 36% |
+| The scripted player only uses Rage when it is safe or finishes a target | 15% | about the same | about the same | 36% |
+| Nirvana Fist loses Fury and Lifelink, Rage costs x1.5 damage taken | 24% | 43% | 67% | 35% |
+| Rage costs x1.25 damage taken (P-23) | 32% | 47% | 68% | 36% |
+
+Tried and not adopted:
+
+| Change | Barb, Valk, Sorc, Bish | Pal, Barb, Sorc, Bish | Pal, Monk, Sham, Bish | Ninja, Sylv, Valk, Sham | Why not |
+| --- | --- | --- | --- | --- | --- |
+| Breath at 20%, was 25% (before the class changes) | 21% | 65% | 92% | 46% | It lifts the strong parties as much as the weak ones. The gap between classes was the real problem |
+| Breath at 15% | 43% | 83% | 98% | 63% | The same |
+| King in Yellow with two actions | 31% | 50% | 80% | 47% | It fixes world 6 (84%, 79%, 93%, 84%), but it is Rett's call (S-01) |
+| Shoggoth heavy hit at 75%, Elder Thing orison at 60% | 28% | 47% | 70% | 42% | Too small to matter |
+
+### Classes
+
+The standard party with one class changed, at breath 25% and with the boss targeting change. 300 runs each, so read these to about 6 points.
+
+| Front slot (with Valkyrie, Sorceress, Bishop) | Clears all waves |
+| --- | --- |
+| Paladin | 85% |
+| Monk, after the Nirvana Fist change (96% before, at breath 20%) | 51% |
+| Sylvan | 51% |
+| Barbarian, Rage at x1.25 (15% at x2) | 32% |
+| Ninja | 24% |
+
+- **A character who only attacks scores about the same as the Barbarian did.** A Paladin stripped of Challenge and Auras cleared 44% at breath 20%, where the Barbarian cleared 36%. Rage at x2 damage taken was worth less than nothing.
+- **Paladin.** Without Challenge it fell from 98% to 76%, without Auras to 93%, without both to 44%. Challenge on a boss turns all its attacks into half-damage hits on the best-armoured character for the whole fight (S-02).
+- **Other slots,** at breath 20%: the Shaman in the Sorceress's place 4%, a second Barbarian in the Valkyrie's place 2%, a Valkyrie in the Bishop's place 69% against 36%. Battle Cry gives the whole party Empower 3 and Fury.
+- **Specials decide boss fights.** Gauges carry from wave to wave, so a party arrives with them nearly full and most bosses fall in about 3 rounds, against the 5 to 9 the targets imply. Bosses took 8 to 9 hits as played against a target of 12 to 19.
+
+### Hit shares as played
+
+In `tables/simulation.md`. Bruiser and boss hits on tanks come in under their bands (heavy hit 16% against 22% to 28%, boss basic 11% against 17% to 24%) because Challenge and Protection are in force most of the time. Hits on casters sit inside their bands, apart from boss basics in the later worlds, which Frost and Fire stat drops pull down to about 40%.
+
+### What is left for the exit test
+
+1. Decide the final boss (S-01).
+2. Decide whether the Paladin comes down (S-02). Until it does, a Paladin party will sit above any band that fits the others.
+3. Bring up the Shaman, Ninja and Barbarian (S-03), then retune bosses for the parties that result. Worlds 2 to 4 for the standard party should follow.

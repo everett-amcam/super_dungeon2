@@ -1,0 +1,14 @@
+{
+  "provisional": [
+    {"path": "consumables", "decision": "P-20"},
+    {"path": "tent", "decision": "P-20"},
+    {"path": "levelUp", "decision": "P-22"}
+  ],
+  "consumables": [
+    {"id": "potion", "name": "Potion", "restores": {"hpShare": 0.1}},
+    {"id": "serum", "name": "Serum", "restores": {"mpShare": 0.5}},
+    {"id": "scroll", "name": "Scroll", "restores": {"reviveHpShare": 0.33}}
+  ],
+  "levelUp": {"hpGainRestored": 1, "mpGainRestored": 1},
+  "tent": {"restores": {"hpShare": 0.5, "mpShare": 0.5, "reviveHpShare": 0.5}, "startWith": 1, "perTavern": 1, "max": 1}
+}
