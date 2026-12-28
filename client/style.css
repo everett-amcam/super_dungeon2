@@ -84,7 +84,7 @@ main.battle { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 
 @keyframes lunge-right { 40% { transform: translateX(26px); } } @keyframes lunge-left { 40% { transform: translateX(-26px); } }
 @keyframes shake { 25% { transform: translateX(-7px); filter: brightness(2.2); } 60% { transform: translateX(6px); } }
 
-.panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: .5rem; padding: .5rem; background: #0a0d22; height: clamp(230px, 38vh, 340px); }
+.panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: .5rem; padding: .5rem; background: #0a0d22; height: clamp(302px, 38vh, 340px); }
 .panels .window { overflow: auto; min-height: 0; padding: .6rem; }
 .commands header { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; margin-bottom: .4rem; }
 .commands header h2 { border-left: 6px solid var(--color); padding-left: .5rem; }
