@@ -139,6 +139,18 @@ In `data/targets.json`. Phase 1 set no target for how often a run should succeed
 - **Rage: damage taken x1.25, was x2** (`data/combat.json`). At x2 the Barbarian was the weakest front-line class by a wide margin, and a scripted Barbarian did better never using Rage at all.
 - **Nirvana Fist no longer grants Fury and Lifelink** (`data/abilities.json`, also under P-17). It keeps the full heal, Empower 3 and the x3 hit. With all three blessings a Monk landed about 7 Barbarian hits a round for four rounds and healed half of it back.
 
+### P-24 A round limit for Challenge on a boss: built, and left off
+`challenge.bossRounds` and `challenge.bossRepeat` in `data/combat.json`. The spec says Challenge works on a boss for the whole fight, and that is still what happens: `bossRounds` is null. The limit was built to test S-02 and **did not do what was hoped**, so it is not switched on. 400 runs a party, share clearing all waves:
+
+| Setting | Barb, Valk, Sorc, Bish | Pal, Barb, Sorc, Bish | Pal, Monk, Sham, Bish | Ninja, Sylv, Valk, Sham |
+| --- | --- | --- | --- | --- |
+| Whole fight (as the spec says) | 32% | 49% | 64% | 36% |
+| 2 rounds, may be repeated | 32% | 38% | 63% | 36% |
+| 2 rounds, once a boss | 32% | 30% | 60% | 36% |
+| 3 rounds, once a boss | 32% | 43% | 67% | 36% |
+
+It pulls down the Paladin party that was already inside the target and leaves the one that is too easy where it was. Bosses fall in about 3 rounds, so the Paladin's strength is not mainly Challenge on bosses. See S-02.
+
 ## Open
 
 ### Raised by the simulator (phase 3)
@@ -146,7 +158,7 @@ Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
 
 | ID | Question | Recommendation |
 | --- | --- | --- |
-| S-02 | The Paladin is the strongest class: 85% of runs with one in the standard party's front slot, against 32% for a Barbarian. Challenge on a boss is most of it, and Challenge is confirmed design | Limit Challenge on a boss to a few rounds, or lower Chivalrous Code from 60% |
+| S-02 | The Paladin carries any party it is in. Barbarian, Monk, Shaman, Bishop clears 2% of runs, and with a Paladin for the Barbarian 64%. A limit on Challenge against bosses does not change this (P-24). It is the whole kit together: Challenge on ordinary enemies, the Auras and Chivalrous Code each add to it | Rett's call, because every part is confirmed design. The strongest single lever found is Chivalrous Code's 60% |
 | S-03 | The Shaman in the Sorceress's place takes the standard party from 36% to 4%, and the Ninja is no better than a character who only attacks | A pass on the Shaman and Ninja kits and on Specials (P-17) |
 | S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |
 

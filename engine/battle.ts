@@ -2,7 +2,7 @@ import type { Ability } from '../data/schema';
 import { find, type Content } from './content';
 import {
   actorById, alive, applyEffect, changeMp, enemyAttack, enemyBreath, enemyHex, enemyOrison, formOf, heal, isSlowed,
-  livingEnemies, livingParty, setAura, setForm, setStance, tickStatuses, type Round,
+  livingEnemies, livingParty, setAura, setForm, setStance, tickChallenge, tickStatuses, type Round,
 } from './effects';
 import { createEnemies, planEnemy, spawnsForWave, type EnemyPlan, type Spawn } from './enemies';
 import { Rng, type RngState } from './rng';
@@ -55,6 +55,8 @@ export function choicesFor(content: Content, state: BattleState, actorId: string
   return abilities
     .filter((a) => a.mpCost <= member.mp && !(a.kind === 'aura' && member.aura === a.id))
     .map((ability) => ({ ability, targets: selectable(state, ability) }))
+    // A boss that has already shaken off a Challenge cannot be Challenged again.
+    .map((c) => (c.targets && c.ability.effects.some((e) => e.do === 'challenge') ? { ...c, targets: c.targets.filter((id) => !state.enemies.find((e) => e.id === id)?.challengeSpent) } : c))
     .filter((c) => c.targets === null || c.targets.length > 0);
 }
 
@@ -190,7 +192,7 @@ function useEnemyAction(r: Round, enemy: Enemy, plan: EnemyPlan): void {
 
 /** The party first, then enemies: count statuses down and take poison. Then the round-end effects of forms and Auras. */
 function endOfRound(r: Round): void {
-  for (const member of r.state.party) if (alive(member)) { tickStatuses(r, member); setStance(r, member, null); }
+  for (const member of r.state.party) if (alive(member)) { tickStatuses(r, member); setStance(r, member, null); tickChallenge(r, member); }
   for (const enemy of r.state.enemies) if (alive(enemy)) tickStatuses(r, enemy);
   const reviveHp = Math.max(0, ...livingParty(r).map((p) => formOf(r.content, p)?.revivesAtRoundEndHp ?? 0));
   if (reviveHp > 0) for (const member of r.state.party) if (!alive(member)) heal(r, null, member, reviveHp, true);

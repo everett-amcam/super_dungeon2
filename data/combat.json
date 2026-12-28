@@ -3,7 +3,8 @@
     {"path": "spellTierPower", "decision": "P-05"},
     {"path": "empowerMultiplier", "decision": "P-16"},
     {"path": "rage.damageTakenMultiplier", "decision": "P-23"},
-    {"path": "bossAttacksShareTarget", "decision": "P-18"}
+    {"path": "bossAttacksShareTarget", "decision": "P-18"},
+    {"path": "challenge.bossRepeat", "decision": "P-24"}
   ],
   "roll": {"min": 1.5, "max": 1.95},
   "minDamage": 1,
@@ -14,7 +15,7 @@
   "empowerMultiplier": [1.25, 1.5, 2],
   "rage": {"damageMultiplier": 2, "damageTakenMultiplier": 1.25},
   "guardDamageTaken": 0.5,
-  "challenge": {"damageTaken": 0.5, "attackDamage": 2},
+  "challenge": {"damageTaken": 0.5, "attackDamage": 2, "bossRounds": null, "bossRepeat": true},
   "statDownReapplied": {"party": "keep", "enemy": "replace"},
   "furyAttacks": 2,
   "damageMultiplierCap": 4,

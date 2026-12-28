@@ -152,7 +152,11 @@ export const combatRules = file({
   empowerMultiplier: z.tuple([positive, positive, positive]),
   rage: z.strictObject({ damageMultiplier: positive, damageTakenMultiplier: positive }),
   guardDamageTaken: share,
-  challenge: z.strictObject({ damageTaken: share, attackDamage: positive }),
+  /**
+   * `bossRounds` is how many rounds a Challenge holds a boss, counting the round it is made in. Null is the whole fight.
+   * `bossRepeat` says whether a boss whose Challenge has run out can be Challenged again.
+   */
+  challenge: z.strictObject({ damageTaken: share, attackDamage: positive, bossRounds: z.number().int().positive().nullable(), bossRepeat: z.boolean() }),
   /** What happens when a stat that is already lowered is lowered again. */
   statDownReapplied: z.strictObject({ party: z.enum(['keep', 'replace']), enemy: z.enum(['keep', 'replace']) }),
   furyAttacks: z.number().int().positive(),

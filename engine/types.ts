@@ -44,6 +44,8 @@ export interface PartyMember extends ActorBase {
   aura: string | null;
   /** The enemy this character has Challenged. */
   challenge: string | null;
+  /** Rounds the Challenge still holds, when it is on a boss and the rules limit it. */
+  challengeRounds?: number;
   /** While in a form the player gives no commands. */
   form: { id: string; actionsLeft: number } | null;
 }
@@ -52,6 +54,8 @@ export interface Enemy extends ActorBase {
   side: 'enemy';
   enemyId: string;
   elite: boolean;
+  /** A Challenge on it has run out, and the rules allow no second one. */
+  challengeSpent?: true;
 }
 
 export type Actor = PartyMember | Enemy;
