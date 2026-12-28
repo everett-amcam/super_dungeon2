@@ -32,7 +32,7 @@ describe('carried over from the current game', () => {
       const was = [...(old.legacyUnlocks.initial[name] ?? []).map((p) => `1 ${key(p)}`),
         ...Object.entries(old.legacyUnlocks.schedule).flatMap(([level, by]) => (by[name] ?? []).map((p) => `${level} ${key(p)}`))];
       // Restore was commented out of the original. Rett brought it back.
-      const now = byId(content.classes, name.toLowerCase()).abilities.filter((a) => a.id !== 'restore').map((a) => `${a.level} ${key(a.id)}`);
+      const now = byId(content.classes, name.toLowerCase()).abilities.filter((a) => !a.id.startsWith('restore')).map((a) => `${a.level} ${key(a.id)}`);
       expect(now.sort(), name).toEqual(was.sort());
     }
   });

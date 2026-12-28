@@ -249,11 +249,18 @@ describe('other class abilities', () => {
     expect(only(events, 'heal').find((e) => e.target === 'yellow')?.amount).toBe(Math.round(member(state, 'yellow').maxHp * 0.1));
   });
 
-  it('Restore always cures poison and Slow, and leaves stat drops', () => {
+  it('Restore always ends the oldest condition, Restore 2 ends all of them, and neither touches buffs', () => {
+    const poison = { type: 'poison', turns: 4, maxHpShare: 0.05 } as const, slow = { type: 'slow', turns: 4 } as const;
+    const weak = { type: 'stat-down', stat: 'str', share: 0.2, turns: 3 } as const, fury = { type: 'fury', turns: 4 } as const;
+    const left = (spell: string, conditions: Parameters<typeof give>[1][], seed: number) => {
+      const state = calm(['bishop', 'monk', 'monk', 'monk'], { seed });
+      give(member(state, 'blue'), ...structuredClone(conditions));
+      return member(play(content, state, { red: [spell, 'blue'] }).state, 'blue').statuses.map((s) => s.type);
+    };
     for (let seed = 0; seed < 20; seed++) {
-      const state = calm(['bishop', 'monk', 'monk', 'monk'], { level: 1, seed });
-      give(member(state, 'blue'), { type: 'poison', turns: 4, maxHpShare: 0.05 }, { type: 'slow', turns: 4 }, { type: 'stat-down', stat: 'str', share: 0.2, turns: 3 });
-      expect(member(play(content, state, { red: ['restore', 'blue'] }).state, 'blue').statuses.map((s) => s.type)).toEqual(['stat-down']);
+      expect(left('restore', [fury, poison, slow, weak], seed)).toEqual(['fury', 'slow', 'stat-down']);
+      expect(left('restore', [weak, slow, poison, fury], seed)).toEqual(['slow', 'poison', 'fury']);
+      expect(left('restore2', [fury, poison, slow, weak], seed)).toEqual(['fury']);
     }
   });
 

@@ -64,9 +64,14 @@ export const steadyPolicy: Policy = (content, state) => {
     if (challenge && member.challenge === null && longFight) return command(challenge, toughest.id);
 
     if (longFight) {
-      const cure = choices.find((c) => c.ability.effects.length === 1 && c.ability.effects.some((e) => e.do === 'cleanse'));
-      const ill = state.party.find((p) => p.hp > 0 && !curing.has(p.id) && p.statuses.some((s) => (s.type === 'poison' || s.type === 'slow') && s.turns > 1));
-      if (cure && ill) { curing.add(ill.id); return command(cure, ill.id); }
+      // Worth a turn only for poison or Slow. The cheapest cure that reaches it will do.
+      const cures = having('cleanse').filter((c) => c.ability.effects.length === 1).sort((a, b) => a.ability.mpCost - b.ability.mpCost);
+      for (const p of state.party) {
+        if (p.hp <= 0 || curing.has(p.id)) continue;
+        const conditions = p.statuses.filter((s) => s.type === 'poison' || s.type === 'slow' || s.type === 'stat-down');
+        const cure = cures.find((c) => c.ability.effects.some((e) => e.do === 'cleanse' && conditions.slice(0, e.count).some((s) => s.type !== 'stat-down' && s.turns > 1)));
+        if (cure) { curing.add(p.id); return command(cure, p.id); }
+      }
       const striker = state.party.filter((p) => p.hp > 0 && !buffing.has(p.id)).sort((a, b) => b.str - a.str)[0];
       for (const kind of ['empower', 'fury']) {
         const buff = having(kind).filter((c) => c.ability.effects.length === 1).sort((a, b) => b.ability.mpCost - a.ability.mpCost)[0];

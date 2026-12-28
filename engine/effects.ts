@@ -151,6 +151,7 @@ function addStatus(r: Round, target: Actor, status: Status): void {
     if (refused) { r.events.push({ type: 'resisted', target: target.id, status: status.type }); return; }
     target.statuses = target.statuses.filter((s) => s !== same);
   }
+  // The list stays in order of age, which Restore relies on.
   target.statuses.push(status);
   r.events.push({ type: 'status', target: target.id, status: { ...status } });
 }
@@ -262,7 +263,7 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
       case 'lifelink': addStatus(r, target, { type: 'lifelink', turns: effect.turns, share: effect.physicalDamageHealed }); break;
       case 'poison': tryStatus(r, target, effect.chance, { type: 'poison', turns: effect.turns, maxHpShare: effect.maxHpShare }); break;
       case 'slow': tryStatus(r, target, effect.chance, { type: 'slow', turns: effect.turns }); break;
-      case 'cleanse': for (const s of [...target.statuses]) if ((effect.removes as string[]).includes(s.type)) endStatus(r, target, s); break;
+      case 'cleanse': for (const s of target.statuses.filter((x) => (effect.removes as string[]).includes(x.type)).slice(0, effect.count)) endStatus(r, target, s); break;
       case 'gauge': if (target.side === 'party') addGauge(r, target, effect.amount); break;
       case 'challenge': {
         // An enemy answers one Challenge at a time, so a newer one replaces an older one.

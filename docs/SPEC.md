@@ -79,7 +79,7 @@ The party is always Red, Blue, Green and Yellow, and each wears one of nine clas
 
 - **Limit gauges and Specials.** The gauge fills from damage taken as a share of max HP, plus a small kill credit. At 100% the Attack command becomes the class Special. It resets on use, on KO and at the Tavern.
 - **Rally.** A free party restore of HP and MP.
-- **Restore.** A prayer that cures one ally of poison and Slow, and always works. Bishop, Valkyrie and Shaman learn it.
+- **Restore.** A prayer that always works. Restore ends the oldest condition on one ally, and Restore 2 ends all of them. Conditions are poison, Slow and stat drops. Bishop, Valkyrie and Shaman learn both.
 - **Lifelink.** Heals 50% of physical damage dealt. It does not apply to spell damage.
 - **Priority tiers.** Tier 0 specials, 1 always-first, 2 boss breath, 3 normal, 4 always-last, 5 slowed, with a random speed roll inside a tier. Slow moves all of its target’s actions to tier 5, except Specials, which stay in tier 0.
 

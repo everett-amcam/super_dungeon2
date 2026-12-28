@@ -27,7 +27,8 @@ Confirmed by Rett on 2026-12-27, after session 1:
 Confirmed by Rett on 2026-12-27, by accepting three recommendations:
 
 - **Elite Bruiser.** At most one heavy hit a round, and a normal attack with the other action.
-- **Restore (was G-08).** It returns at its original levels, cures both poison and Slow, and always works. What Restore 2 should do is still open, below.
+- **Restore (was G-08, settled 2026-12-28).** In Rett's words: "Restore should dispel the oldest condition, Restore 2 dispels ALL of them." Both always work and target one ally, at the original costs and levels. Poison, Slow and stat drops all count as conditions, the same set that Shift clears. That last part is a reading of "condition", which Rett did not spell out.
+- **Ember Kobold (2026-12-28).** The new name of the Badlands' ordinary Caster, "Elite Kobold" in the current game, because it is not an Elite.
 - **Where Supports appear.** In every world a Support replaces one Weakling in waves 8, 11 and 13 (`BWS`, `WWWS`, `WSBC`). Their names and the order of Support types are not confirmed (P-15).
 - **Where Elites appear (changed 2026-12-28).** Waves 6 and 12 of every world, replacing the earlier wave 14. In Rett's words: "We can adjust wave balance and apportionment as needed to balance this." The line-ups are P-19.
 
@@ -100,10 +101,8 @@ The waves are confirmed above. The names, and which type of Support each world g
 | Desert | Storm Pharaoh (Mummy) | Bandit King (Thief) | Scorpion Priest | Poisoner |
 | Catacombs | Banshee Queen (Banshee) | Abyssal Ooze (Ooze) | Gravebinder | Slower |
 | Jungle | Nessiedon Matriarch (Nessiedon) | Tyrant Megasaurus (Megasaurus) | Moss Druid | Healer |
-| Badlands | Kobold Archmage (Elite Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
+| Badlands | Kobold Archmage (Ember Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
 | ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
-
-The Badlands' ordinary Caster is called Elite Kobold, a name from the current game. It is not an Elite, so it may need a new name.
 
 ### P-16 Empower starting values
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
@@ -139,7 +138,7 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-05 | A wipe freezes the game | Settled by the spec: game-over screen |
 | G-06 | Monk MND growth | Settled by the spec: applied |
 | G-07 | Monk Taunt and Dodge exist but cannot be obtained. Drop them? | Drop. Challenge replaces Taunt |
-| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | Settled: see Confirmed. **Still open:** now that Restore always works, Restore 2 (15 MP) would do exactly what Restore (5 MP) does. Only the first is in the data, learned by Bishop at 1 and Valkyrie and Shaman at 16. Recommended: Restore 2 cures the whole party, at the original levels (Bishop 24, Valkyrie 38, Shaman 39) |
+| G-08 | Restore is disabled, so nothing cures poison. Bring it back? | Settled: see Confirmed |
 | G-09 | Orisons have unused strength values, 1.0 to 2.75. Should orisons differ? | No. All use 1.25 |
 | G-11 | Should recasting the same Empower rank refresh it? | Yes |
 | G-12 | Should buffs keep skipping a countdown on the round that wins a wave? | Yes, as today |

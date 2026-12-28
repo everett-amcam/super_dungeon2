@@ -201,8 +201,8 @@
       "ability": {"name": "Slash", "kind": "heavy-hit", "chance": 0.75}
     },
     {
-      "id": "elite-kobold",
-      "eliteName": "Kobold Archmage", "name": "Elite Kobold",
+      "id": "ember-kobold",
+      "eliteName": "Kobold Archmage", "name": "Ember Kobold",
       "world": "badlands",
       "archetype": "caster",
       "ability": {"name": "Pyro+", "kind": "orison", "chance": 0.7, "element": "fire"}

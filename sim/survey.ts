@@ -19,7 +19,7 @@ const variants: [string, Content][] = [
   ['as built', content],
   ['no Elites or Supports', variant((c) => { c.waves.compositions = c.waves.compositions.map((w) => w.replaceAll('S', 'W').replaceAll('E', 'B').replaceAll('K', 'C')); })],
   ['Elite Bruisers may use two heavy hits', variant((c) => { c.elite.maxAbilityUses.bruiser = 2; })],
-  ['no Restore', variant((c) => { for (const k of c.classes) k.abilities = k.abilities.filter((a) => a.id !== 'restore'); })],
+  ['no Restore', variant((c) => { for (const k of c.classes) k.abilities = k.abilities.filter((a) => !a.id.startsWith('restore')); })],
 ];
 for (const between of ['full-restore', 'nothing'] as const) {
   if (process.argv[3] && process.argv[3] !== between) continue;

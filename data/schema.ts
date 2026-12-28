@@ -80,7 +80,8 @@ export const effect = z.union([
   z.strictObject({ do: z.literal('lifelink'), to, turns, physicalDamageHealed: share }),
   z.strictObject({ do: z.literal('poison'), to, ...poison }),
   z.strictObject({ do: z.literal('slow'), to, chance: share, turns }),
-  z.strictObject({ do: z.literal('cleanse'), to, removes: z.array(z.enum(['poison', 'slow', 'stat-down'])).min(1) }),
+  /** Ends conditions, oldest first. Without a count it ends all of them. */
+  z.strictObject({ do: z.literal('cleanse'), to, removes: z.array(z.enum(['poison', 'slow', 'stat-down'])).min(1), count: z.number().int().positive().optional() }),
   z.strictObject({ do: z.literal('gauge'), to, amount: positive }),
   z.strictObject({ do: z.literal('challenge'), to: z.literal('chosen') }),
   /** Takes the form and acts in it at once. */

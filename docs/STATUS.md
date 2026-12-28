@@ -66,7 +66,6 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 
 - The exit test restores the party between waves, because consumables, Tents and gear belong to the run layer. With wounds carried over and nothing to heal them, scripted parties usually die in the first world (`NUMBERS.md`).
 - Elites and Supports are in the waves with draft names and draft line-ups (P-19), and the type of Support per world is a draft (P-15).
-- Only one rank of Restore exists. A second would do the same thing for more MP, so its purpose is a question for Rett (G-08).
 - Item passives are named with amounts only. Nothing reads them, and gear does not reach combat yet.
 - Class change at the Tavern, rewards, stash, Tent and saves are phase 4.
 - Specials, forms and healing keep the original numbers and have not been tuned (P-17).
@@ -78,4 +77,4 @@ Edit the data file, run `npm run fit` if it touches class stats, enemy DEF or ta
 
 Phase 3, the simulator and balance pass. Decide first what recovery between waves to assume, because it decides the result more than any other number. Phase 4 can also start: it does not need phase 3.
 
-Still needed from Rett: what Restore 2 does (G-08), the Elite and Support names and types (P-15), the other provisional entries, and the open spec questions in `DECISIONS.md`.
+Still needed from Rett: the Elite and Support names and types (P-15), the other provisional entries, and the open spec questions in `DECISIONS.md`.
