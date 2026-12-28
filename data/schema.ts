@@ -257,9 +257,10 @@ export const targetsFile = file({
   referenceParties: z.array(z.array(id).length(4)).min(1),
   /**
    * With no gear and the scripted player. `fullRun` is the share of runs that clear every wave.
-   * `worldMin` is the least share of the parties entering a world that should clear it.
+   * `worldMin` is the least share of the parties entering a world that should clear it, and
+   * `lastWorldMin` is the same for the final world, whose boss is meant to be the hardest.
    */
-  clearRate: z.strictObject({ fullRun: band, worldMin: share }),
+  clearRate: z.strictObject({ fullRun: band, worldMin: share, lastWorldMin: share }),
 });
 
 // --- Proficiency ---

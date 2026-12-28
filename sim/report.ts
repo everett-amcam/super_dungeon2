@@ -76,16 +76,17 @@ function writeUp(content: Content, parties: string[][], tallies: Tally[], betwee
   const name = (ids: string[]): string => ids.map((id) => byId(content.classes, id).name).join(', ');
   const worldHead = worlds.map((w, i) => `${i + 1}. ${w.name}`);
   const reached = (t: Tally, wave: number): number => t.cleared.slice(wave).reduce((a, b) => a + b, 0);
-  const { fullRun, worldMin } = targets.clearRate;
+  const { fullRun, worldMin, lastWorldMin } = targets.clearRate;
+  const floor = (w: number): number => (w === worlds.length - 1 ? lastWorldMin : worldMin);
   let pass = true;
 
   const clearRows = tallies.map((t, p) => {
     const full = reached(t, last) / t.runs, margin = 1.96 * Math.sqrt((full * (1 - full)) / t.runs);
     const perWorld = worlds.map((_, w) => { const into = reached(t, w * per); return into ? reached(t, (w + 1) * per) / into : NaN; });
-    const worst = Math.min(...perWorld.filter((n) => !Number.isNaN(n)));
-    const ok = full >= fullRun.min && full <= fullRun.max && worst >= worldMin;
+    const wall = perWorld.some((n, w) => n < floor(w));
+    const ok = full >= fullRun.min && full <= fullRun.max && !wall;
     pass &&= ok;
-    return [name(parties[p]!), ...perWorld.map((n) => (Number.isNaN(n) ? '-' : n < worldMin ? `**${pct(n)}**` : pct(n))), `${pct(full)} ±${Math.max(1, Math.round(margin * 100))}`, full < fullRun.min ? 'Too hard' : full > fullRun.max ? 'Too easy' : worst < worldMin ? 'A world is a wall' : 'Inside'];
+    return [name(parties[p]!), ...perWorld.map((n, w) => (Number.isNaN(n) ? '-' : n < floor(w) ? `**${pct(n)}**` : pct(n))), `${pct(full)} ±${Math.max(1, Math.round(margin * 100))}`, full < fullRun.min ? 'Too hard' : full > fullRun.max ? 'Too easy' : wall ? 'A world is a wall' : 'Inside'];
   });
 
   const ends = tallies.map((t, p) => {
@@ -136,7 +137,7 @@ ${tallies[0]?.runs ?? 0} seeded runs for each party, played by the scripted play
 
 ## Clear rates
 
-The share of parties entering each world that clear it, then the share of all runs that clear every wave, with its 95% margin. Target: ${pct(fullRun.min)} to ${pct(fullRun.max)} of runs clear every wave, and no world stops more than ${pct(1 - worldMin)} of the parties that enter it. Worlds below that are in bold.
+The share of parties entering each world that clear it, then the share of all runs that clear every wave, with its 95% margin. Target: ${pct(fullRun.min)} to ${pct(fullRun.max)} of runs clear every wave, and no world stops more than ${pct(1 - worldMin)} of the parties that enter it, or ${pct(1 - lastWorldMin)} for the last world. Worlds below that are in bold.
 
 ${table(['Party', ...worldHead, 'All waves', 'Against target'], clearRows)}
 

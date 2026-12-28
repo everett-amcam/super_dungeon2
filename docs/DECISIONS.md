@@ -130,7 +130,7 @@ Wave 6 is an Elite Caster and a Weakling (`KW`, was `C`). Wave 12 is an Elite Br
 In `data/run.json`. The simulator follows the spec's reward table: after every wave that is neither a gear wave nor a boss, the party takes one consumable and it works at once. Potion 10% of maximum HP to the living, Serum 50% of maximum MP, Scroll revives at 33%, all from the current game. A Tent restores 50% HP and MP as the spec says. Three things are assumed: the party **starts with a Tent**, a Tent **revives the KO'd at 50%**, and the party holds one at most. Gear is left out of the simulator altogether, so its results are a floor.
 
 ### P-21 Clear-rate targets and reference parties
-In `data/targets.json`. Phase 1 set no target for how often a run should succeed. Proposed, with no gear and the scripted player: 25% to 50% of runs clear all 90 waves, and no world stops more than 15% of the parties that enter it. The four reference parties are the ones the phase 2 survey used.
+In `data/targets.json`. Phase 1 set no target for how often a run should succeed. Proposed, with no gear and the scripted player: 25% to 50% of runs clear all 90 waves, and no world stops more than 15% of the parties that enter it. The four reference parties are the ones the phase 2 survey used. **The last world has its own floor (added 2026-12-28, answering S-01):** it may stop up to 35% of the parties that reach it, because the final boss is meant to be the hardest fight. The King in Yellow keeps three actions.
 
 ### P-22 A level-up adds the HP and MP it grants
 `levelUp` in `data/run.json`. The current game raises maximum HP and MP on a level-up and leaves current HP and MP alone. With linear HP that costs a new party about a third of its health after wave 1 and a fifth after wave 4, before any enemy has hit it. Now a level-up adds the gain to current HP and MP as well, so the missing amount stays the same. It took the standard party's world 1 from 31% to 85%. Set both shares to 0 for the old rule.
@@ -146,7 +146,6 @@ Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
 
 | ID | Question | Recommendation |
 | --- | --- | --- |
-| S-01 | The last boss stops 24% to 34% of the parties that reach it, against a target of 15% | Either accept a harder final boss and set its own target, or give the King in Yellow two actions (84% to 93% clear) |
 | S-02 | The Paladin is the strongest class: 85% of runs with one in the standard party's front slot, against 32% for a Barbarian. Challenge on a boss is most of it, and Challenge is confirmed design | Limit Challenge on a boss to a few rounds, or lower Chivalrous Code from 60% |
 | S-03 | The Shaman in the Sorceress's place takes the standard party from 36% to 4%, and the Ninja is no better than a character who only attacks | A pass on the Shaman and Ninja kits and on Specials (P-17) |
 | S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |

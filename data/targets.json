@@ -26,5 +26,5 @@
     ["paladin", "monk", "shaman", "bishop"],
     ["ninja", "sylvan", "valkyrie", "shaman"]
   ],
-  "clearRate": {"fullRun": {"min": 0.25, "max": 0.5}, "worldMin": 0.85}
+  "clearRate": {"fullRun": {"min": 0.25, "max": 0.5}, "worldMin": 0.85, "lastWorldMin": 0.65}
 }
