@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 4, the run layer, is built on the branch `phase-4-run-layer` and waits for Rett's review. Its exit test is met: headless tests cover a wipe, a recovery, an overwrite and a save reload. Rett's notes on it are in: Tents do not revive, a Scroll is offered after about one normal wave in three, and the game saves after every action so a player can leave and come back. Phases 2 and 3 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3"). Nothing is playable yet. Phase 5, the 2D interface, is next.
+Last updated 2026-12-28. Phase 4, the run layer, was merged into `main` on 2026-12-28 with Rett's approval. Its exit test is met: headless tests cover a wipe, a recovery, an overwrite and a save reload. Rett's notes on it are in: Tents do not revive, a Scroll is offered after about one normal wave in three, and the game saves after every action so a player can leave and come back. Phases 2 and 3 are merged too. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3"). Nothing is playable yet. Phase 5, the 2D interface, is next.
 
 ## Start here
 
@@ -101,6 +101,6 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Next
 
-Rett reviews phase 4 and merges `phase-4-run-layer`. Then phase 5: the playable 2D build on GitHub Pages, which needs a repository. It is the build people will play, and tuning waits for it.
+Phase 5: the playable 2D build on GitHub Pages, which needs a repository. It is the build people will play, and tuning waits for it.
 
 Waiting for Rett's answers in `DECISIONS.md`: P-25 to P-29 from this phase, of which what a win does with worn gear (P-27) and how often a Scroll comes up (P-29) matter most. Also P-20 (the party starts with a Tent), P-07 and P-08 (who can wear what, dual wielding), P-21, P-22, P-24, S-04 and S-05.
