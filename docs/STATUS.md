@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-28. Phase 5, the playable 2D build, is built on the branch `phase-5-playable-2d` and waits for Rett's review. A full run is playable, the game-over screen works, and a save exports and imports. **It is not published**: that needs a GitHub repository (see "Publishing"). Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
+Last updated 2026-12-28. Phase 5, the playable 2D build, is built on the branch `phase-5-playable-2d` and waits for Rett's review. A full run is playable, the game-over screen works, and a save exports and imports. **It is not published yet** (see "Publishing"). Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
 
 ## Start here
 
@@ -85,7 +85,7 @@ npm run build      # the site, in dist/
 
 ## Publishing
 
-Nothing has been pushed. When Rett has made the repository: add it as the remote, push `main`, and in the repository choose Settings > Pages > Source > GitHub Actions. The workflow then publishes every push to `main`, and paths are relative, so any repository name works. Never use `ephaugh/superdungeon`. On a free GitHub plan, Pages needs a public repository.
+The repository is `everett-amcam/super_dungeon2`: public, set as the remote `origin`, with Pages already set to deploy from GitHub Actions. Its first commit, the GPL-3.0 license, is merged in here. Nothing has been pushed: that waits for Rett's go-ahead. Then merge the phase branch into `main` and push `main`. The workflow publishes every push to `main` at https://everett-amcam.github.io/super_dungeon2/. Never use `ephaugh/superdungeon`.
 
 Saves belong to the address the game is played at, so one made at localhost moves to the published site by export and import.
 
@@ -118,7 +118,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 - A save does not survive a change to the data files in the middle of a run (P-28).
 - There is no lint setup: `typescript-eslint` does not support TypeScript 7 yet. The engine guard is a test instead.
 - `three` is not installed. Add it in phase 6.
-- The working copy is on Rett's computer, in `/home/rett_h/Projects/SuperDungeon2/superdungeon-main/superdungeon-reborn`, as a git repository with no remote. No GitHub repository or Pages deployment yet.
+- The working copy is on Rett's computer, in the `superdungeon-reborn` folder beside the current game.
 
 ## Next
 
