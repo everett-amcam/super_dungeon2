@@ -11,7 +11,7 @@ import { playRun, type RunOptions } from '../../sim/run';
 import { testContent } from './helpers';
 
 /**
- * The run layer does not exist yet, so the party is restored between waves. See sim/run.ts.
+ * This run restores the party between waves, as it did before the run layer existed. tests/run/ covers the real rules.
  * "completes" depends on balance as well as on the engine. If a balance change breaks it, check
  * `npm run survey` first, then pick another seed or party.
  */

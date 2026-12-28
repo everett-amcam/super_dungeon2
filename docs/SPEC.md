@@ -54,9 +54,9 @@ A run is six worlds of 15 waves, 90 in total, and a full party wipe ends it. The
 - **Leveling:** every living character gains one level after each wave, on a retuned curve.
 - **Reward:** after each wave the party picks one of three offers (see Equipment and loot).
 - **Tavern:** after each boss. Full restore, limit gauges and Auras reset, any character may change class and keep their level, the stash is open, and the party receives a Tent.
-- **Tent:** the party carries at most one. It can be deployed between any two waves. It restores 50% of each character’s maximum HP and MP and opens the stash for gear changes. It does not allow class changes.
+- **Tent:** the party carries at most one. It can be deployed between any two waves. It restores 50% of each living character’s maximum HP and MP and opens the stash for gear changes. It does not revive KO’d characters and does not allow class changes.
 - **Gear changes:** at run start, at a Tavern, or at a Tent. A newly picked item can also be equipped on the spot.
-- **Saves:** the game autosaves at the start of every wave, including the random seed. Reloading resumes the same wave with the same seed, so an outcome cannot be rerolled.
+- **Saves:** the game autosaves after every action, including the random seed. A player can leave at any moment, in the middle of a fight included, and come back to exactly where they left off, so an outcome cannot be rerolled. Leaving is not giving up the run.
 - **Game over:** a wipe shows a game-over screen with a restart button. The current game freezes here.
 
 ## Characters and classes
@@ -216,13 +216,14 @@ After every wave the party picks one of three offers.
 
 | Wave | Offer |
 | --- | --- |
-| Normal waves | Three consumables |
+| Normal waves | Potion and Serum, and on some waves a Scroll |
 | Waves 3, 6, 9 and 12 of each world | Three gear items |
 | Boss (wave 15) | Two gear picks |
 
 - That is 6 gear picks per world and 36 per run, against 16 equipment slots.
 - A picked item is equipped on the spot or sent to the stash. If the stash is full, something is discarded.
 - Current consumables carry over as the starting set: Potion (HP to living allies), Serum (MP) and Scroll (revive all).
+- A Scroll is not offered after every normal wave. A KO’d character should hurt, and the chance to revive comes up about once every three waves.
 
 **Sliding loot table**
 
@@ -314,7 +315,6 @@ These points were proposed during design but not explicitly confirmed, or not ye
 - [ ] Which classes can dual wield, and how does an off-hand weapon add damage?
 - [ ] What are the named items and their passives?
 - [ ] What actions does each boss have, and do Dragon Breath and Annihilate stay at 25% of max HP?
-- [ ] Does a Tent revive KO’d characters?
 - [ ] Do KO’d characters still miss the level-up after a wave?
 - [ ] Does the endless Arena return in the rebuild?
 

@@ -59,6 +59,12 @@ Confirmed by Rett on 2026-12-28, in the project chat:
 - **Rage never costs HP.** "It merely makes the Barbarian TAKE more damage that round." That is what the engine does: Rage is a stance set when the command is chosen, it multiplies damage dealt and damage taken, and it ends with the round.
 - **A raging Barbarian takes 1.5 times damage that round (was P-23).** "Let's settle at 1.5 times more damage." The current game has double, and the first phase 3 pass tried 1.25.
 
+Confirmed by Rett on 2026-12-28, after the phase 4 report. In Rett's words: "Tents should NOT revive fallen party memebrs. Players should have a mechanism to exit the game and come back to where they left off. Normal waves should not always offer something like the scroll. A dead character should HURT, but having the chance to revive every 3ish waves via a scroll is good."
+
+- **A Tent does not revive (was part of P-20).** It restores the living only. The simulator follows the same rule, and its scripted player no longer pitches a Tent just because someone is down.
+- **Leave and come back (was part of P-28).** The game saves after every action, so a player returns to the same moment, in the middle of a fight included. Leaving is not the quit that forfeits a run: that stays a separate, deliberate action. Saving after every action is how the request was built. The older wave-start rule is still a setting, `autosave` in `data/run.json`.
+- **A Scroll is not always offered.** Potion and Serum are offered after every normal wave, and a Scroll only sometimes. How often is P-29.
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -141,7 +147,7 @@ Neither the spec nor the current game answers these. Each is built as described 
 Wave 6 is an Elite Caster and a Weakling (`KW`, was `C`). Wave 12 is an Elite Bruiser and a Bruiser (`EB`, was `BBC`). Wave 14 goes back to its original `CBC`. `docs/NUMBERS.md` has the comparison. An Elite Caster alone lasted one round on average, no longer than a plain Caster. Three enemies in wave 12 with an Elite among them (`BEC`) raised damage taken by about half over `EB`.
 
 ### P-20 Recovery between waves
-In `data/run.json`. The simulator follows the spec's reward table: after every wave that is neither a gear wave nor a boss, the party takes one consumable and it works at once. Potion 10% of maximum HP to the living, Serum 50% of maximum MP, Scroll revives at 33%, all from the current game. A Tent restores 50% HP and MP as the spec says. Three things are assumed: the party **starts with a Tent**, a Tent **revives the KO'd at 50%**, and the party holds one at most. Gear is left out of the simulator altogether, so its results are a floor.
+In `data/run.json`. The simulator follows the spec's reward table: after every wave that is neither a gear wave nor a boss, the party takes one consumable and it works at once. Potion 10% of maximum HP to the living, Serum 50% of maximum MP, Scroll revives at 33%, all from the current game. A Tent restores 50% HP and MP to the living as the spec says, and does not revive (confirmed 2026-12-28). One thing is still assumed: the party **starts with a Tent**. Gear is left out of the simulator altogether, so its results are a floor.
 
 ### P-21 Clear-rate targets and reference parties
 In `data/targets.json`. Phase 1 set no target for how often a run should succeed. Proposed, with no gear and the scripted player: 25% to 50% of runs clear all 90 waves, and no world stops more than 15% of the parties that enter it. The four reference parties are the ones the phase 2 survey used. **The last world has its own floor (added 2026-12-28, answering S-01):** it may stop up to 35% of the parties that reach it, because the final boss is meant to be the hardest fight. The King in Yellow keeps three actions.
@@ -160,6 +166,42 @@ In `data/targets.json`. Phase 1 set no target for how often a run should succeed
 | 3 rounds, once a boss | 32% | 43% | 67% | 36% |
 
 It pulls down the Paladin party that was already inside the target and leaves the one that is too easy where it was. Bosses fall in about 3 rounds, so the Paladin's strength is not mainly Challenge on bosses. See S-02.
+
+### P-25 Equipment rules the run layer had to settle
+Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-07 and P-08 give who can use what.
+
+- **Stat bonuses reach combat. Passives do not.** A character's STR, DEF, INT, MND, maximum HP and maximum MP include what they wear. The 18 passives are still names with amounts, and the roadmap puts them in phase 8.
+- **Changing gear never heals.** Current HP and MP stay as they are and are only capped by the new maximum. Otherwise taking armor off and on at a Tent would heal. At the start of a run and in the Tavern the party is fully rested, so it stays full.
+- **Hands.** A two-handed weapon empties the off hand, and putting something in the off hand puts a two-handed weapon away. A dual wielder may carry a weapon in the off hand with the main hand empty.
+- **Whatever comes off goes to the stash.** If the stash is full the action is refused until the player names something to discard.
+- **Class change.** Gear the new class cannot use goes to the stash, and the character is fully restored, as in the current game.
+- **The same item can be held more than once**, in the stash or on two characters.
+
+### P-26 Reward rules the run layer had to settle
+- **A boss gives two offers of three, one after the other.** The spec says "two gear picks". The other reading is two picks from one offer of three.
+- **A gear offer draws evenly from every item in band.** It does not favour common items, and it does not leave out items the current party cannot wear, since a class change or a later party might use them.
+- **A normal wave offers Potion and Serum every time**, and a Scroll on some waves (P-29). The current game offers Potion and one of the other two.
+- **The final boss still gives its two picks**, drawn from waves 74 to 100, for the stash.
+- **A picked item may be thrown away at once**, which is how an offer is declined.
+- **Offers have their own random rolls**, apart from the battle's, so what is offered never depends on how a fight went. Both are in the save.
+
+### P-27 How a run ends
+`endOfRun` in `data/run.json`. The spec covers a wipe and nothing else.
+
+- **Winning.** The spec says the stash is the only thing that persists, so worn gear would vanish on a win. Built: after wave 90 the stash opens one last time (`victoryCamp`), and whatever is still worn when the run is finished is gone. It is not left as a drop.
+- **Giving up a run counts as a wipe** at the wave the party is fighting or would fight next. Otherwise quitting before a hard boss would dodge the risk.
+- **A wipe always replaces the old drop**, even when the new party wore nothing. That is the spec read literally: "the old drop is lost for good". The other reading is that a party with nothing on leaves the old drop where it was.
+- **Recovery comes before the wave's reward**, after the level-up.
+
+### P-28 Saves
+`autosave` in `data/run.json`, and `save/`.
+
+- **One save.** The stash, the fallen party's drop and the run are one JSON document, so they cannot disagree. The export file is the same text.
+- **When.** After every action: confirmed, see above. This also closes a gap in the first rule, under which a player could close the page in a losing fight and retry the wave with other commands.
+- **Reading a save checks it** against the game data, and a file that does not fit is refused with a reason. Nothing yet carries a save across a change to the data files: a run saved before a balance change continues with its old stats.
+
+### P-29 How often a Scroll is offered
+`offerChance` on the Scroll in `data/run.json`: 0.33. After each normal wave a Scroll joins the offer with that chance, rolled with the offer rolls, so a reload cannot change it. Rett asked for "the chance to revive every 3ish waves". This reads it as one normal wave in three. A world has 10 normal waves, so that is 3 or 4 Scrolls a world on average. Being a chance, it can leave long gaps: any 8 normal waves in a row have a 4% chance of holding no Scroll. The other way is a fixed rhythm, such as every third normal wave, which never has a long gap but can be planned around. The simulator's before and after is in `docs/NUMBERS.md`, "Phase 4".
 
 ## Open
 
@@ -190,4 +232,4 @@ Details and evidence are in `docs/CURRENT_GAME.md`, section 12. "Default" is wha
 | G-14 | Ninja and Shaman never learn Hydro 2. Oversight? | Keep as it is until confirmed |
 
 ### Still open from the spec
-Whether the run stays at 15 waves per world. Boss action sets, and whether breath and Annihilate stay at 25%. Whether a Tent revives KO'd characters. Whether KO'd characters miss the level-up. Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.
+Whether the run stays at 15 waves per world. Boss action sets, and whether breath and Annihilate stay at 25%. Whether the party starts with a Tent (P-20 assumes yes). Whether KO'd characters miss the level-up (they do, as in the current game). Whether the Arena returns. The spec's "Assumptions to confirm" also stand, apart from those covered by P-02, P-14 and P-16.

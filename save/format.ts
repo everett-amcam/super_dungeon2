@@ -1,0 +1,114 @@
+/**
+ * The save file: one JSON document holding the stash, the fallen party's drop and the run.
+ * Browser storage and the export file hold the same text. Reading checks everything, because
+ * an export file can come from anywhere.
+ */
+import { z } from 'zod';
+import type { Content } from '../engine/content';
+import { fitsSlot, proficiencyOf, SLOTS, wornItems } from '../engine/gear';
+import type { Game } from '../engine/run';
+
+export const SAVE_FORMAT = 'superdungeon-save';
+export const SAVE_VERSION = 1;
+
+const count = z.number().int().nonnegative();
+const turns = z.number().int();
+const share = z.number().min(0).max(1);
+const stat = z.enum(['str', 'def', 'int', 'mnd']);
+const rng = z.tuple([count, count, count, count]).refine((s) => s.every((n) => n <= 0xffffffff), 'not a generator state');
+
+const status = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('empower'), turns, rank: z.number().int() }),
+  z.strictObject({ type: z.literal('fury'), turns }),
+  z.strictObject({ type: z.literal('lifelink'), turns, share }),
+  z.strictObject({ type: z.literal('poison'), turns, maxHpShare: share }),
+  z.strictObject({ type: z.literal('slow'), turns }),
+  z.strictObject({ type: z.literal('stat-down'), turns, stat, share }),
+]);
+const actor = {
+  id: z.string(), level: z.number().int().positive(), maxHp: z.number().int().positive(), maxMp: count, hp: count, mp: count,
+  str: z.number().int(), def: z.number().int(), int: z.number().int(), mnd: z.number().int(), statuses: z.array(status),
+};
+const member = z.strictObject({
+  ...actor, side: z.literal('party'), classId: z.string(), gauge: z.number().nonnegative(), stance: z.enum(['rage', 'guard']).nullable(),
+  aura: z.string().nullable(), challenge: z.string().nullable(), challengeRounds: z.number().int().optional(),
+  form: z.strictObject({ id: z.string(), actionsLeft: z.number().int() }).nullable(),
+}).refine((m) => m.hp <= m.maxHp && m.mp <= m.maxMp, 'HP or MP above the maximum');
+const enemy = z.strictObject({ ...actor, side: z.literal('enemy'), enemyId: z.string(), elite: z.boolean(), challengeSpent: z.literal(true).optional() });
+const battle = z.strictObject({
+  wave: z.number().int().positive(), round: count, outcome: z.enum(['ongoing', 'won', 'lost']),
+  party: z.array(member), enemies: z.array(enemy), rng,
+});
+const items = z.array(z.string());
+const equipment = z.strictObject({ mainHand: z.string().nullable(), offHand: z.string().nullable(), armor: z.string().nullable(), head: z.string().nullable() });
+const run = z.strictObject({
+  seed: z.string(),
+  phase: z.enum(['start', 'battle', 'recovery', 'reward', 'camp', 'tavern', 'victory', 'over']),
+  wave: count, party: z.array(member), equipment: z.record(z.string(), equipment),
+  tents: count, tentPitched: z.boolean(), battle: battle.nullable(), battleRng: rng, lootRng: rng,
+  offers: z.array(z.strictObject({ kind: z.enum(['consumable', 'gear']), options: items })),
+  result: z.enum(['won', 'lost', 'abandoned']).nullable(),
+});
+const saveFile = z.strictObject({
+  format: z.literal(SAVE_FORMAT), version: z.literal(SAVE_VERSION),
+  game: z.strictObject({ stash: items, fallen: z.strictObject({ wave: z.number().int().positive(), items }).nullable(), run: run.nullable() }),
+});
+
+export function encodeSave(game: Game): string {
+  return JSON.stringify({ format: SAVE_FORMAT, version: SAVE_VERSION, game });
+}
+
+/** Reads a save. Throws with a plain reason if the text is not a save this game can continue. */
+export function decodeSave(content: Content, text: string): Game {
+  let json: unknown;
+  try { json = JSON.parse(text); } catch { throw new Error('This is not a Superdungeon save: it is not JSON'); }
+  const parsed = saveFile.safeParse(json);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    throw new Error(`This is not a Superdungeon save this version can read: ${first?.path.join('.') || '(root)'}: ${first?.message}`);
+  }
+  const game = parsed.data.game as Game;
+  const problem = problemWith(content, game);
+  if (problem) throw new Error(`This save does not match the game's data: ${problem}`);
+  return game;
+}
+
+/** Checks a well-formed save against the game data: that everything it names exists, and that the run hangs together. */
+function problemWith(content: Content, game: Game): string | undefined {
+  const { run } = game, last = content.waves.wavesPerWorld * content.waves.worlds.length;
+  const known = (list: readonly { id: string }[], id: string): boolean => list.some((e) => e.id === id);
+  const strange = [...game.stash, ...(game.fallen?.items ?? []), ...(run ? Object.values(run.equipment).flatMap(wornItems) : [])].find((id) => !known(content.items, id));
+  if (strange !== undefined) return `unknown item "${strange}"`;
+  if (game.stash.length > content.run.stash.slots) return `the stash holds ${game.stash.length} items, and the limit is ${content.run.stash.slots}`;
+  if (game.fallen && game.fallen.wave > last) return `gear lies at wave ${game.fallen.wave}, which does not exist`;
+  if (!run) return undefined;
+
+  if (run.wave > last || (run.wave === 0) !== (run.phase === 'start')) return `wave ${run.wave} does not fit "${run.phase}"`;
+  if ((run.phase === 'battle') !== (run.battle !== null)) return 'the battle and the phase disagree';
+  if ((run.phase === 'over') !== (run.result !== null)) return 'the result and the phase disagree';
+  if (run.battle && (run.battle.wave !== run.wave || run.battle.outcome !== 'ongoing')) return 'the battle is not the one for this wave';
+  if (run.tents > content.run.tent.max) return `${run.tents} Tents, and the limit is ${content.run.tent.max}`;
+  for (const party of [run.party, ...(run.battle ? [run.battle.party] : [])]) {
+    if (party.length !== Object.keys(run.equipment).length || party.some((m) => !run.equipment[m.id])) return 'the party and its equipment do not match';
+    for (const m of party) {
+      if (!known(content.classes, m.classId)) return `unknown class "${m.classId}"`;
+      if (m.aura !== null && !known(content.actions, m.aura)) return `unknown aura "${m.aura}"`;
+      if (m.form && !known(content.forms, m.form.id)) return `unknown form "${m.form.id}"`;
+    }
+  }
+  for (const e of run.battle?.enemies ?? []) if (!known(content.enemies, e.enemyId)) return `unknown enemy "${e.enemyId}"`;
+  for (const m of run.party) {
+    const worn = run.equipment[m.id]!, p = proficiencyOf(content, m.classId);
+    const main = worn.mainHand === null ? undefined : content.items.find((i) => i.id === worn.mainHand);
+    for (const slot of SLOTS) {
+      const item = content.items.find((i) => i.id === worn[slot]);
+      if (item && !fitsSlot(item, slot, p)) return `${m.id} cannot wear ${item.name} in ${slot}`;
+    }
+    if (main?.slot === 'mainHand' && main.twoHanded && worn.offHand !== null) return `${m.id} holds a two-handed weapon and an off-hand item`;
+  }
+  if (run.offers.length > 0 && run.phase !== 'reward' && run.phase !== 'recovery') return 'offers are waiting outside the reward screen';
+  for (const offer of run.offers) for (const id of offer.options) {
+    if (!known(offer.kind === 'gear' ? content.items : content.run.consumables, id)) return `unknown ${offer.kind} "${id}" on offer`;
+  }
+  return undefined;
+}

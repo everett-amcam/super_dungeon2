@@ -238,11 +238,21 @@ export const wavesFile = file({
 export const recovery = z.strictObject({ hpShare: share, mpShare: share, reviveHpShare: share }).partial();
 export type Recovery = z.infer<typeof recovery>;
 export const runFile = file({
-  /** A normal wave offers these, and the one picked takes effect at once. */
-  consumables: z.array(z.strictObject({ id, name: z.string(), restores: recovery })).min(1),
+  /**
+   * A normal wave offers these, and the one picked takes effect at once. One with an `offerChance`
+   * is only in that share of the offers. At least one must always be offered.
+   */
+  consumables: z.array(z.strictObject({ id, name: z.string(), restores: recovery, offerChance: share.optional() })).min(1)
+    .refine((list) => list.some((c) => c.offerChance === undefined), 'one consumable must always be offered'),
   /** The share of the maximum HP and MP gained on a level-up that is also added to current HP and MP. */
   levelUp: z.strictObject({ hpGainRestored: share, mpGainRestored: share }),
   tent: z.strictObject({ restores: recovery, startWith: z.number().int().nonnegative(), perTavern: z.number().int().nonnegative(), max: z.number().int().positive() }),
+  /** The stash persists between runs and is the party's bag during one. */
+  stash: z.strictObject({ slots: z.number().int().positive() }),
+  /** `victoryCamp`: after the last wave the stash opens once more, so worn gear can be put away before the run ends. */
+  endOfRun: z.strictObject({ victoryCamp: z.boolean() }),
+  /** When the game is written to storage: after every action, so a player who leaves comes back to the same moment, or only at the start of each wave and the end of a run. */
+  autosave: z.enum(['wave-start', 'every-action']),
 });
 
 // --- Hits-to-kill targets ---
