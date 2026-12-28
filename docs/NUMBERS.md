@@ -153,6 +153,10 @@ The standard party with one class changed, at breath 25% and with the boss targe
 
 In `tables/simulation.md`. Bruiser and boss hits on tanks come in under their bands (heavy hit 16% against 22% to 28%, boss basic 11% against 17% to 24%) because Challenge and Protection are in force most of the time. Hits on casters sit inside their bands, apart from boss basics in the later worlds, which Frost and Fire stat drops pull down to about 40%.
 
+### Chivalrous Code at 50% (confirmed by Rett, 2026-12-28)
+
+2,000 runs a party, share clearing all waves, at 60% and then at 50%: Barbarian, Valkyrie, Sorceress, Bishop 31% and 31% (it has no Paladin). Paladin, Barbarian, Sorceress, Bishop 49% and 52%. Paladin, Monk, Shaman, Bishop 64% and 66%. Ninja, Sylvan, Valkyrie, Shaman 36% and 36%. The change makes no difference the simulator can see: the margin is 2 points. The earlier test that pointed at Chivalrous Code removed it altogether, which is a much bigger change. Rett has paused further balance changes until people have played, so nothing else follows from this for now.
+
 ### What is left for the exit test
 
 With the last world's own floor (P-21), two of the four parties are inside the target: Paladin, Barbarian, Sorceress, Bishop at 49% and Ninja, Sylvan, Valkyrie, Shaman at 36%.

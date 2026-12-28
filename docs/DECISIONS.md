@@ -45,6 +45,12 @@ Confirmed by Rett on 2026-12-28 ("Lock them in"):
 | Badlands | Kobold Archmage (Ember Kobold) | Dracoguard Captain (Dracoguard) | Ash Viper | Poisoner |
 | ??? | Elder Thing Oracle (Elder Thing) | Elder Shoggoth (Shoggoth) | Nightgaunt | Slower |
 
+Confirmed by Rett on 2026-12-28, after the phase 3 report:
+
+- **Chivalrous Code adds 50%, was 60%.** In Rett's words: "Reduce Chivalrous Code to 50% boost."
+- **Specials may be retuned.** "Since the damage/HP calculations are being redone we can totally retune specials and tone them down." No Special has been changed on the strength of this yet, apart from Nirvana Fist (P-23).
+- **No further balance changes for now.** "Hold off on further balancing changes, since I have found that human players identify and use very different strategies than AI and usually with greater success." The simulator's numbers are a floor set by a simple scripted player. The next tuning waits for people playing the 2D build (phase 5).
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -109,7 +115,7 @@ Two in worlds 1 to 3, three in worlds 4 to 6, as the spec proposes.
 x1.25, x1.5 and x2, from the spec, which lists them as proposals for the simulator. How Empower combines with Rage is confirmed above.
 
 ### P-17 Specials and Sylvan forms
-In `data/abilities.json`. Hits, multipliers, chances and durations are carried over from the current game unchanged, except that Empower uses its new values. The spec says they will be retuned, which is phase 3 work. Chivalrous Code's 60% is from the spec and is not in question.
+In `data/abilities.json`. Hits, multipliers, chances and durations are carried over from the current game unchanged, except that Empower uses its new values. The spec says they will be retuned, which is phase 3 work. Chivalrous Code is confirmed at 50% (see Confirmed). Rett has said Specials may be retuned and toned down freely, since damage and HP are being redone.
 
 ### P-18 Rules the combat engine had to settle
 Neither the spec nor the current game answers these. Each is built as described and is a small change to undo.
@@ -158,7 +164,7 @@ Details in `docs/NUMBERS.md`, "Phase 3". Nothing has been changed for these.
 
 | ID | Question | Recommendation |
 | --- | --- | --- |
-| S-02 | The Paladin carries any party it is in. Barbarian, Monk, Shaman, Bishop clears 2% of runs, and with a Paladin for the Barbarian 64%. A limit on Challenge against bosses does not change this (P-24). It is the whole kit together: Challenge on ordinary enemies, the Auras and Chivalrous Code each add to it | Rett's call, because every part is confirmed design. The strongest single lever found is Chivalrous Code's 60% |
+| S-02 | The Paladin carries any party it is in. Barbarian, Monk, Shaman, Bishop clears 2% of runs, and with a Paladin for the Barbarian 64% | Rett lowered Chivalrous Code to 50% on 2026-12-28 and paused further changes until people have played |
 | S-03 | The Shaman in the Sorceress's place takes the standard party from 31% to 9%. Earlier spells and more INT only reach 14%. The Ninja turned out fine: 47% in the same slot | The Shaman needs a damage tool of its own, which is a design choice. Nothing changed |
 | S-04 | A party with a free heal (Rally, Zen) can stall on the last weak enemy and heal to full | Decide whether that is allowed. The scripted player does not do it |
 | S-05 | Boss fights last about 3 rounds, against the 5 to 9 the hits-to-kill targets imply, because Specials arrive charged from earlier waves | Decide how long a boss fight should be. If longer: cut Specials or empty the gauges at a boss, and lower breath to match |

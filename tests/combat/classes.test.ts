@@ -190,10 +190,10 @@ describe('Specials', () => {
     expect(member(state, 'red')).toMatchObject({ form: { id: 'phoenix', actionsLeft: 2 }, statuses: [] });
   });
 
-  it('Chivalrous Code: 60% of the gauge to each living ally, up to 100', () => {
+  it('Chivalrous Code: its share of the gauge to each living ally, up to 100', () => {
     const { events } = special('paladin', (s) => { member(s, 'blue').gauge = 70; member(s, 'yellow').hp = 0; });
     const first = (id: string) => only(events, 'gauge').find((e) => e.target === id)?.gauge;
-    expect([first('red'), first('blue'), first('green'), first('yellow')]).toEqual([0, 100, 60, undefined]);
+    expect([first('red'), first('blue'), first('green'), first('yellow')]).toEqual([0, 100, 50, undefined]);
   });
 });
 

@@ -81,4 +81,4 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 
 ## Next
 
-Get Rett's answers to S-02 to S-05 and P-20 to P-24, then finish the class pass and rerun. Phase 4 can start alongside: it does not need phase 3.
+Rett paused balance changes on 2026-12-28: people find different and better strategies than the scripted player, so the next tuning waits for the playable 2D build. Phase 3's exit test stays unmet until then. Rett has also said Specials may be retuned freely when tuning resumes. Go on to phase 4, the run layer. P-20 to P-24 and S-03 to S-05 in `DECISIONS.md` still need Rett's answers.
