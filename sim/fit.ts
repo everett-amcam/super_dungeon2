@@ -1,5 +1,6 @@
 /**
  * Derives enemy HP curves from the hits-to-kill targets: HP = target hits x the reference hit.
+ * An archetype's hpByWorld is divided out first, since the engine multiplies the curve by it.
  * Prints the curves that data/enemies.json should hold. Run it after changing a target,
  * a class's stats or an enemy's DEF, then copy the result and run `npm run check`.
  */
@@ -32,11 +33,11 @@ function leastSquares(rows: Row[], terms: Term[]): LinearCurve {
 }
 
 const { targets, waves } = content;
-for (const { id } of content.archetypes) {
+for (const { id, hpByWorld } of content.archetypes) {
   const goals = targets.partyHitsToKill[id];
   const rows = waves.worlds.flatMap((_, world) => wavesFor(id, world).map((wave) => ({
     base: 1, perWave: wave - 1, perWorld: world,
-    hp: (goals[world] ?? 0) * plainHit(hero(targets.referenceAttacker, wave), foe(id, wave)),
+    hp: ((goals[world] ?? 0) / (hpByWorld[world] ?? 1)) * plainHit(hero(targets.referenceAttacker, wave), foe(id, wave)),
   })));
   // Bosses appear once per world, so wave and world say the same thing: keep only the world term.
   let curve = leastSquares(rows, wavesFor(id, 0).length === 1 ? ['base', 'perWorld'] : ['base', 'perWave', 'perWorld']);

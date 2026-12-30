@@ -185,6 +185,44 @@ Each change alone costs little, because the other still brought the fallen back.
 
 These are the scripted player's numbers, with no gear, and it does not play around a KO: it never holds a Tent back, and it revives in battle only as it did before. Balance changes are paused, so nothing else was changed. The "both" column is what `tables/simulation.md` now shows, and it replaces the figures further up wherever they differ.
 
+### Late common enemies (proposed 2026-12-30, P-31)
+
+Rett's playtest ended at wave 90 with Paladin, Barbarian, Sorceress, Valkyrie, and Rett asked whether common enemies have enough HP near the end, since the old game assumed Empower on the physical attackers. The log and the numbers agree.
+
+- **The old game.** Common enemies outgrew plain attacks and Empower made up for it. At wave 75 a Bruiser took 23.5 plain Barbarian Attacks, or 4.7 with Empower 3 (x5). At wave 90 it took 64.4, or 12.9.
+- **The rebuild before this change.** The targets counted plain attacks and stayed flat, so Empower 3 (x2) halved them: a Bruiser fell to about 2.1 Empowered Attacks and a Weakling to 0.75. Gear comes on top. In the log an Empowered Rage did about 1,600 to Shoggoths with 933 to 997 HP.
+- **The change.** Common enemy HP is multiplied by 1.25, 1.5 and 1.75 in worlds 4, 5 and 6. In world 6 a Bruiser now takes about 3.7 Empowered Attacks and a Weakling 1.3, still without gear. Of the 20 enemies that died in their first round in waves 78 to 89 of the log, 9 would have lived through the same damage.
+
+The simulator's own runs wear no gear and seldom Empower for ordinary waves, so they understate the problem. `sim/geared.ts` plays the run layer with offered gear worn and Empower kept on the two strongest attackers. 1,000 runs a party, before and after:
+
+| Party | World 6 enemies that fell to one hit | Rounds a wave, world 6 | HP walking in to the King | Beat the King | Clear all waves |
+| --- | --- | --- | --- | --- | --- |
+| Paladin, Barbarian, Sorceress, Valkyrie (Rett's) | 45%, 16% | 1.4, 1.8 | 90%, 83% | 94%, 86% | 88%, 80% |
+| Barbarian, Valkyrie, Sorceress, Bishop | 38%, 12% | 1.6, 2.0 | 85%, 85% | 79%, 80% | 29%, 26% |
+| Paladin, Barbarian, Sorceress, Bishop | 44%, 14% | 1.5, 1.9 | 85%, 77% | 85%, 75% | 64%, 52% |
+| Paladin, Monk, Shaman, Bishop | 38%, 19% | 1.4, 1.9 | 92%, 80% | 97%, 84% | 93%, 79% |
+| Ninja, Sylvan, Valkyrie, Shaman | 26%, 15% | 1.7, 2.0 | 86%, 85% | 85%, 82% | 46%, 41% |
+
+For comparison, 3% to 17% of enemies fall to one hit in world 1 and 26% to 45% did in world 6. World 5 went from 25% to 51% down to 16% to 24%.
+
+The official runs without gear (`tables/simulation.md`), 2,000 a party, share clearing all waves, before and after: Barbarian, Valkyrie, Sorceress, Bishop 12% and 11%. Paladin, Barbarian, Sorceress, Bishop 34% and 29%. Paladin, Monk, Shaman, Bishop 82% and 62%. Ninja, Sylvan, Valkyrie, Shaman 25% and 18%. Rett's party, run separately: 73% and 64%.
+
+Tried at 400 runs and not chosen, for Rett's party with gear:
+
+| HP in worlds 4, 5, 6 | One-hit kills, worlds 4, 5, 6 | Beat the King | Clear all waves |
+| --- | --- | --- | --- |
+| x1, x1, x1 (as published) | 34%, 52%, 45% | 93% | 87% |
+| x1, x1, x1.5 | 34%, 52%, 23% | 88% | 81% |
+| x1, x1, x2 | 34%, 52%, 13% | 86% | 78% |
+| **x1.25, x1.5, x1.75** | 23%, 24%, 15% | 87% | 80% |
+| x1.3, x1.6, x2 | 21%, 21%, 13% | 86% | 78% |
+| x1.5, x1.75, x2 | 18%, 16%, 13% | 87% | 80% |
+| x1.5, x2, x2.5 | 18%, 14%, 10% | 84% | 77% |
+
+World 5 had the most one-hit kills, so a change to world 6 alone leaves a gap. Above x1.75 there is little left to gain. The King's own numbers are unchanged. He gets harder only because parties arrive more worn.
+
+**Annihilate and stat drops.** It takes 25% of each target's maximum HP and uses none of the King's stats, so Omni cannot weaken it. That is the rule in the current game and the spec's open question, not a bug. Protection, Guard and Rage do change it.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

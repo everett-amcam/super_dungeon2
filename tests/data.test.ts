@@ -33,6 +33,7 @@ describe('data files', () => {
     for (const id of [targets.referenceAttacker, ...targets.tanks, ...targets.casters]) byId(content.classes, id);
     expect(proficiency.classes.map((p) => p.class).sort()).toEqual(content.classes.map((c) => c.id).sort());
     for (const list of Object.values(targets.partyHitsToKill)) expect(list).toHaveLength(waves.worlds.length);
+    for (const a of content.archetypes) expect(a.hpByWorld, a.id).toHaveLength(waves.worlds.length);
     for (const a of content.abilities) if (a.kind === 'spell' && a.element) expect(content.combat.spellTierPower).toHaveProperty(String(a.tier));
   });
 

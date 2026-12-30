@@ -182,6 +182,8 @@ export const archetypeId = z.enum(['weakling', 'bruiser', 'caster', 'support', '
 export type ArchetypeId = z.infer<typeof archetypeId>;
 export const enemyArchetype = z.strictObject({
   id: archetypeId, name: z.string(), role: z.string(),
+  /** Multiplies the HP curve, one number per world. Room for the buffs a party is expected to keep up by then. */
+  hpByWorld: z.array(positive).min(1),
   curves: z.strictObject({ hp: linearCurve, mp: linearCurve, str: linearCurve, def: linearCurve, int: linearCurve, mnd: linearCurve }),
 });
 export type EnemyArchetype = z.infer<typeof enemyArchetype>;

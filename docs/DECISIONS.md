@@ -70,7 +70,7 @@ Confirmed by Rett on 2026-12-28, after the phase 4 report. In Rett's words: "Ten
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
 
 ### P-01 Hits-to-kill targets
-In `data/targets.json`. Party hits to kill: Weakling 1.5, Caster 1.75, Support 2.5, Bruiser 3.5 to 4.5, Elite 7 to 9, Boss 12 to 19. Enemy hits: see the table in `docs/tables/proposal.md`. Why: `docs/NUMBERS.md`.
+In `data/targets.json`. Party hits to kill: Weakling 1.5, Caster 1.75, Support 2.5, Bruiser 3.5 to 3.9 in worlds 1 to 3, rising in worlds 4 to 6 (P-31), Boss 12 to 19. Enemy hits: see the table in `docs/tables/proposal.md`. Why: `docs/NUMBERS.md`.
 
 ### P-02 Player HP
 Linear, `base + perLevel x level`. Per level: Barbarian 28, Monk and Paladin 26, Sylvan 21, Valkyrie and Ninja 19, Shaman 15, Sorceress and Bishop 14. The spec lists linear HP as an assumption to confirm.
@@ -214,6 +214,9 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
 - **The Arena** is not in this build (still open below).
+
+### P-31 More HP for common enemies in worlds 4 to 6
+`hpByWorld` in `data/enemies.json`: every archetype but the boss has its HP multiplied by 1.25 in world 4, 1.5 in world 5 and 1.75 in world 6. Elites follow their base. Proposed after Rett lost to the King in Yellow on 2026-12-30: "Not sure common enemies had enough health near the end. Old game assumed that the player had Empower X up on physical attacking characters." The multipliers are a proposal and Rett has not confirmed them. The hits-to-kill targets for those worlds rise to match. Boss HP is unchanged. Set the lists back to 1 to undo it. Why and what it does: `docs/NUMBERS.md`, "Late common enemies".
 
 ## Open
 

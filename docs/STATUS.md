@@ -1,5 +1,7 @@
 # Status
 
+**On branch `late-enemy-hp`, not merged (2026-12-30):** more HP for common enemies in worlds 4 to 6, waiting for Rett's yes (P-31). `npx tsx sim/geared.ts 200` measures ordinary waves for a geared party that keeps Empower up.
+
 Last updated 2026-12-28. Phase 5, the playable 2D build, was merged into `main` and published on 2026-12-28 with Rett's approval, for friends to playtest at https://everett-amcam.github.io/super_dungeon2/. A full run is playable, the game-over screen works, and a save exports and imports. Phases 1 to 4 are merged into `main`. Phase 3's exit test is not met, and Rett has paused balance changes until people have played (`docs/NUMBERS.md`, "Phase 3").
 
 ## Start here

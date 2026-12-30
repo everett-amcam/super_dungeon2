@@ -13,30 +13,17 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { byId, content as real } from '../data/index';
+import { byId } from '../data/index';
 import type { Content } from '../engine/content';
 import { emptyTally, mergeTally, tallyRun, tallyWave, type Tally } from './collect';
 import { steadyPolicy } from './policy';
 import { playRun, type RunOptions } from './run';
+import { withChanges } from './variant';
 
 const FULL_RUNS = 2000;
 const args = process.argv.slice(2);
 const option = (name: string): string | undefined => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args[i + 1]; };
 const options = (name: string): string[] => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] !== undefined ? [args[i + 1] as string] : []));
-
-/** `combat.bossBreathMaxHpShare=0.2`, or a JSON value after the equals sign. */
-function withChanges(sets: string[]): Content {
-  const c = structuredClone(real);
-  for (const set of sets) {
-    const [path, raw] = [set.slice(0, set.indexOf('=')), set.slice(set.indexOf('=') + 1)];
-    const steps = path.split('.'), last = steps.pop() as string;
-    let at: Record<string, unknown> = c as unknown as Record<string, unknown>;
-    for (const step of steps) at = (Array.isArray(at) && !/^\d+$/.test(step) ? (at as { id: string }[]).find((e) => e.id === step) : at[step]) as Record<string, unknown>;
-    if (at === undefined || !(last in at)) throw new Error(`Nothing at ${path}`);
-    at[last] = JSON.parse(raw);
-  }
-  return c;
-}
 
 interface Job { classIds: string[]; from: number; to: number; between: RunOptions['between']; sets: string[] }
 

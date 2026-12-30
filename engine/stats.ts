@@ -41,8 +41,8 @@ export function worldOfWave(wave: number, wavesPerWorld: number): number {
   return Math.floor((wave - 1) / wavesPerWorld);
 }
 
-function curveAt(curve: LinearCurve, wave: number, world: number): number {
-  const exact = curve.base + curve.perWave * (wave - 1) + curve.perWorld * world;
+function curveAt(curve: LinearCurve, wave: number, world: number, scale = 1): number {
+  const exact = (curve.base + curve.perWave * (wave - 1) + curve.perWorld * world) * scale;
   // Drop floating-point noise first, so a value such as 31.5 always rounds the same way.
   return Math.round(Number(exact.toFixed(6)));
 }
@@ -53,7 +53,7 @@ export function enemyAtWave(archetype: EnemyArchetype, wave: number, wavesPerWor
   const { curves } = archetype;
   return {
     level: wave,
-    maxHp: at(curves.hp), maxMp: at(curves.mp),
+    maxHp: curveAt(curves.hp, wave, world, archetype.hpByWorld[world]), maxMp: at(curves.mp),
     str: at(curves.str), def: at(curves.def), int: at(curves.int), mnd: at(curves.mnd),
   };
 }
