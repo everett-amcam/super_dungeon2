@@ -1,7 +1,6 @@
 {
   "provisional": [
     {"path": "archetypes.*.curves.hp", "decision": "P-03"},
-    {"path": "archetypes.*.hpByWorld", "decision": "P-31"},
     {"path": "archetypes.*.curves.str", "decision": "P-03"},
     {"path": "archetypes.2.curves.int", "decision": "P-03"},
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},

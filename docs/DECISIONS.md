@@ -65,12 +65,17 @@ Confirmed by Rett on 2026-12-28, after the phase 4 report. In Rett's words: "Ten
 - **Leave and come back (was part of P-28).** The game saves after every action, so a player returns to the same moment, in the middle of a fight included. Leaving is not the quit that forfeits a run: that stays a separate, deliberate action. Saving after every action is how the request was built. The older wave-start rule is still a setting, `autosave` in `data/run.json`.
 - **A Scroll is not always offered.** Potion and Serum are offered after every normal wave, and a Scroll only sometimes. How often is P-29.
 
+Confirmed by Rett on 2026-12-31, after playing the published build:
+
+- **More HP for common enemies in worlds 4 to 6 (was P-31).** Every archetype but the boss has its HP multiplied by 1.25 in world 4, 1.5 in world 5 and 1.75 in world 6. Elites follow their base. It started from Rett's loss to the King in Yellow: "Not sure common enemies had enough health near the end. Old game assumed that the player had Empower X up on physical attacking characters." The numbers are `hpByWorld` in `data/enemies.json`, and the hits-to-kill targets for those worlds rose to match. Boss HP is unchanged. Effect: `docs/NUMBERS.md`, "Late common enemies".
+- **Zen heals 17% of maximum HP, was 27%.** In Rett's words: "nerfing Zen to only a 17% self heal is a good idea. This should be included in the common enemy HP buff we have planned." Effect: `docs/NUMBERS.md`, "Zen at 17%".
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
 
 ### P-01 Hits-to-kill targets
-In `data/targets.json`. Party hits to kill: Weakling 1.5, Caster 1.75, Support 2.5, Bruiser 3.5 to 3.9 in worlds 1 to 3, rising in worlds 4 to 6 (P-31), Boss 12 to 19. Enemy hits: see the table in `docs/tables/proposal.md`. Why: `docs/NUMBERS.md`.
+In `data/targets.json`. Party hits to kill: Weakling 1.5, Caster 1.75, Support 2.5, Bruiser 3.5 to 3.9 in worlds 1 to 3, rising in worlds 4 to 6 (see Confirmed), Boss 12 to 19. Enemy hits: see the table in `docs/tables/proposal.md`. Why: `docs/NUMBERS.md`.
 
 ### P-02 Player HP
 Linear, `base + perLevel x level`. Per level: Barbarian 28, Monk and Paladin 26, Sylvan 21, Valkyrie and Ninja 19, Shaman 15, Sorceress and Bishop 14. The spec lists linear HP as an assumption to confirm.
@@ -214,9 +219,6 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
 - **The Arena** is not in this build (still open below).
-
-### P-31 More HP for common enemies in worlds 4 to 6
-`hpByWorld` in `data/enemies.json`: every archetype but the boss has its HP multiplied by 1.25 in world 4, 1.5 in world 5 and 1.75 in world 6. Elites follow their base. Proposed after Rett lost to the King in Yellow on 2026-12-30: "Not sure common enemies had enough health near the end. Old game assumed that the player had Empower X up on physical attacking characters." The multipliers are a proposal and Rett has not confirmed them. The hits-to-kill targets for those worlds rise to match. Boss HP is unchanged. Set the lists back to 1 to undo it. Why and what it does: `docs/NUMBERS.md`, "Late common enemies".
 
 ## Open
 

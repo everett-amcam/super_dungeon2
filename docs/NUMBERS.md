@@ -185,7 +185,7 @@ Each change alone costs little, because the other still brought the fallen back.
 
 These are the scripted player's numbers, with no gear, and it does not play around a KO: it never holds a Tent back, and it revives in battle only as it did before. Balance changes are paused, so nothing else was changed. The "both" column is what `tables/simulation.md` now shows, and it replaces the figures further up wherever they differ.
 
-### Late common enemies (proposed 2026-12-30, P-31)
+### Late common enemies (confirmed by Rett, 2026-12-31)
 
 Rett's playtest ended at wave 90 with Paladin, Barbarian, Sorceress, Valkyrie, and Rett asked whether common enemies have enough HP near the end, since the old game assumed Empower on the physical attackers. The log and the numbers agree.
 
@@ -222,6 +222,18 @@ Tried at 400 runs and not chosen, for Rett's party with gear:
 World 5 had the most one-hit kills, so a change to world 6 alone leaves a gap. Above x1.75 there is little left to gain. The King's own numbers are unchanged. He gets harder only because parties arrive more worn.
 
 **Annihilate and stat drops.** It takes 25% of each target's maximum HP and uses none of the King's stats, so Omni cannot weaken it. That is the rule in the current game and the spec's open question, not a bug. Protection, Guard and Rage do change it.
+
+### Zen at 17% (Rett, 2026-12-31)
+
+Rett lowered the Monk's Zen from 27% to 17% of maximum HP, together with the enemy HP above. Share of runs clearing all waves with `sim/geared.ts` (1,000 runs a party):
+
+| Party | Before both | Enemy HP only | Zen only | Both |
+| --- | --- | --- | --- | --- |
+| Paladin, Monk, Shaman, Bishop | 93% | 79% | 93% | 78% |
+| Monk, Valkyrie, Sorceress, Bishop | 73% | 65% | 71% | 63% |
+| Barbarian, Monk, Shaman, Bishop | 36% | 21% | 35% | 19% |
+
+Without gear, at 2,000 runs with the new enemy HP, Zen at 27% and then 17%: 62% and 61%, 40% and 40%, 2% and 2%. The simulator barely sees the change: every difference is within about 2 points. Its Monk uses Zen only below 45% HP and never stalls to heal (S-04), so a player who leans on Zen will feel it more than these numbers show.
 
 ### What is left for the exit test
 

@@ -292,11 +292,11 @@ describe('other class abilities', () => {
     expect(after.statuses.map((s) => s.type)).toEqual(['empower', 'fury', 'lifelink']);
   });
 
-  it('Zen heals 27%, Kick hits everyone and Omni lowers every stat', () => {
+  it('Zen heals 17%, Kick hits everyone and Omni lowers every stat', () => {
     const state = calm(['monk', 'monk', 'sorceress', 'bishop'], { level: 70, spawns: [{ enemy: 'rat' }, { enemy: 'rat' }] });
     member(state, 'red').hp = 100;
     const { state: after, events } = play(content, state, { red: ['zen'], blue: ['kick'], green: ['omni'] });
-    expect(only(events, 'heal').find((e) => e.source === 'red')?.amount).toBe(Math.round(member(state, 'red').maxHp * 0.27));
+    expect(only(events, 'heal').find((e) => e.source === 'red')?.amount).toBe(Math.round(member(state, 'red').maxHp * 0.17));
     expect(damageBy(events, 'blue')).toHaveLength(2);
     expect(enemy(after, 2).statuses).toHaveLength(4);
   });
