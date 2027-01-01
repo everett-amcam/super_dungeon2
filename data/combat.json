@@ -3,8 +3,7 @@
     {"path": "spellTierPower", "decision": "P-05"},
     {"path": "empowerMultiplier", "decision": "P-16"},
     {"path": "bossAttacksShareTarget", "decision": "P-18"},
-    {"path": "challenge.bossRepeat", "decision": "P-24"},
-    {"path": "numberScale", "decision": "P-32"}
+    {"path": "challenge.bossRepeat", "decision": "P-24"}
   ],
   "roll": {"min": 1.5, "max": 1.95},
   "minDamage": 1,

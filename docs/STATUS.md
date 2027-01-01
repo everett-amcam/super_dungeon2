@@ -1,6 +1,6 @@
 # Status
 
-**2027-01-01:** Branch `bigger-numbers`, on top of `spell-damage-25`. HP, damage and healing grow to x3 by wave 90 (P-32), and common enemies in worlds 4 to 6 last longer (P-33). Both are proposals. Neither is in `main` until Rett says so. Formulas and curves in `engine/damage.ts` and `engine/stats.ts` stay unscaled. `numberScale` is applied where a combatant is made (`statsWith`, `createEnemies`) and where a formula's result becomes HP (`effects.ts`). A save records its scale and is converted on loading.
+**2027-01-01:** Published to `main` with Rett's yes, together with Spells at +25%: HP, damage and healing grow to x3 by wave 90, and common enemies in worlds 4 to 6 last longer (`docs/DECISIONS.md`, Confirmed). Formulas and curves in `engine/damage.ts` and `engine/stats.ts` stay unscaled. `numberScale` is applied where a combatant is made (`statsWith`, `createEnemies`) and where a formula's result becomes HP (`effects.ts`). A save records its scale and is converted on loading.
 
 **2026-12-31 (later):** Rett raised all player Spell damage by 25%, Spellblade excluded (`docs/DECISIONS.md`, Confirmed).
 

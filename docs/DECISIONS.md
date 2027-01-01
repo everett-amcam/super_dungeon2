@@ -71,6 +71,11 @@ Confirmed by Rett on 2026-12-31, after playing the published build:
 - **Zen heals 17% of maximum HP, was 27%.** In Rett's words: "nerfing Zen to only a 17% self heal is a good idea. This should be included in the common enemy HP buff we have planned." Effect: `docs/NUMBERS.md`, "Zen at 17%".
 - **Player Spells do 25% more damage.** In Rett's words: "I want all player Spell damage buffed by 25%. This should not touch Spellblade." It is `multiplier` 1.25 on the 13 damaging Spells in `data/abilities.json` (Fire, Frost, Shock and Hydro 1 to 3, and Omni), which scales finished damage, after MND is subtracted. The spell tier powers (P-05) are unchanged, because raising those would add more than 25% and would also move Meteor Storm, Elemental Fury and the Sylvan form moves. Our reading, not Rett's words: Specials and form moves that use the spell formula are not Spells and stay as they were. Enemy orisons are unchanged. Effect: `docs/NUMBERS.md`, "Spells at +25%".
 
+Confirmed by Rett on 2027-01-01, by choosing "Publish both" after seeing the results:
+
+- **One scale for the size of the numbers (was P-32).** In Rett's words: "let's scale the numbers up a bit across the board". All HP, damage and healing at a wave, on both sides, is multiplied by 1 + 0.0225 x (wave - 1): x1 at wave 1, x2 near wave 45, x3 at wave 90. It is `numberScale` in `data/combat.json`. STR, DEF, INT, MND and MP keep their numbers, and hits to kill and shares of maximum HP stay as they were. HP from gear grows too. Wounds keep their share as the scale grows between waves. A save from before the scale is converted when it loads, in the middle of a fight included. Effect: `docs/NUMBERS.md`, "Bigger numbers".
+- **Longer late waves (was P-33).** In Rett's words: "have later waves last a bit longer". Common enemy HP in worlds 4, 5 and 6 is multiplied by 1.75, 2.75 and 4, replacing the 1.25, 1.5 and 1.75 above. Bruisers get 1.75, 2.5 and 3, so that none has more HP than the King in Yellow. Common enemies do 5%, 5% and 10% less damage in those worlds, because an extra round is also an extra round of hits. Bosses are unchanged. The numbers are `hpByWorld` and `damageByWorld` in `data/enemies.json`. Effect: `docs/NUMBERS.md`, "Longer late waves".
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -220,12 +225,6 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
 - **The Arena** is not in this build (still open below).
-
-### P-32 One scale for the size of the numbers
-`numberScale` in `data/combat.json`. Rett, 2027-01-01: "let's scale the numbers up a bit across the board". All HP, damage and healing at a wave, on both sides, is multiplied by 1 + 0.0225 x (wave - 1): x1 at wave 1, x2 near wave 45, x3 at wave 90. STR, DEF, INT, MND and MP keep their numbers. Hits to kill, and every share of maximum HP, stay as they were. HP from gear grows too. Wounds keep their share as the scale grows between waves. A save from before the scale is converted when it loads, in the middle of a fight included. Effect: `docs/NUMBERS.md`, "Bigger numbers".
-
-### P-33 Longer late waves
-`hpByWorld` and `damageByWorld` in `data/enemies.json`. Rett, 2027-01-01: "have later waves last a bit longer". The HP multipliers Rett confirmed on 2026-12-31 (x1.25, x1.5, x1.75 in worlds 4, 5 and 6, see Confirmed) would become x1.75, x2.75, x4, with Bruisers at x1.75, x2.5, x3 so that none has more HP than the King in Yellow. Common enemies do 5%, 5% and 10% less damage in those worlds, because an extra round is also an extra round of hits. Bosses are unchanged. The figures are ours, not Rett's. Effect: `docs/NUMBERS.md`, "Longer late waves".
 
 ## Open
 

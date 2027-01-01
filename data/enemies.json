@@ -5,8 +5,6 @@
     {"path": "archetypes.2.curves.int", "decision": "P-03"},
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},
     {"path": "archetypes.3", "decision": "P-11"},
-    {"path": "archetypes.*.hpByWorld", "decision": "P-33"},
-    {"path": "archetypes.*.damageByWorld", "decision": "P-33"},
     {"path": "elite.scales.0", "decision": "P-11"},
     {"path": "elite.maxAbilityUses.caster", "decision": "P-11"},
     {"path": "support", "decision": "P-11"}

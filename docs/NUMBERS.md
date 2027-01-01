@@ -259,7 +259,7 @@ Share of runs clearing all waves with gear and Empower kept up (`sim/geared.ts`,
 
 Without gear, at 2,000 runs (`tables/simulation.md`): Barbarian, Valkyrie, Sorceress, Bishop 11% to 15%. Paladin, Barbarian, Sorceress, Bishop 29% to 36%. Paladin, Monk, Shaman, Bishop 61% to 62%. Ninja, Sylvan, Valkyrie, Shaman 18% both times. Differences of 2 to 3 points are noise. The Sorceress gains. Shaman and Ninja parties barely move, because Spells are a small part of what those classes do for the scripted player.
 
-### Bigger numbers (proposed, P-32)
+### Bigger numbers (confirmed by Rett, 2027-01-01)
 
 Everything a wave does to HP is multiplied by one scale, x1 at wave 1 to x3 at wave 90, on both sides. `tables/proposal.md`, "The numbers a player sees", has the new sizes. At wave 90 the original game gave a Barbarian 9,999 HP and a Weakling 9,700. This gives 7,656 and 5,038, the Weakling's with the longer waves below.
 
@@ -274,7 +274,7 @@ The fights should not change, so this was run on its own, with today's enemy HP,
 
 What is left is rounding, which sends a seed down another path now and then.
 
-### Longer late waves (proposed, P-33)
+### Longer late waves (confirmed by Rett, 2027-01-01)
 
 Common enemy HP in worlds 4, 5 and 6 goes from x1.25, x1.5, x1.75 to x1.75, x2.75, x4 (Bruisers x1.75, x2.5, x3), and common enemies do 5%, 5% and 10% less damage there. `sim/geared.ts`, 1,000 runs a party, before (Spells at +25%) and after (with the number scale too):
 
