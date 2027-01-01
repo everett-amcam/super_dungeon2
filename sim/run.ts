@@ -78,7 +78,7 @@ export function playRun(content: Content, options: RunOptions): RunResult {
     options.observe?.(start, events.slice(from), state);
     rng = state.rng;
     if (outcome === 'won') {
-      const levelled = levelUpParty(content, state.party);
+      const levelled = levelUpParty(content, state.party, wave + 1);
       events.push(...levelled.events);
       party = levelled.party;
     }

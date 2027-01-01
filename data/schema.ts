@@ -143,6 +143,11 @@ export const abilitiesFile = file({
 export const combatRules = file({
   roll: z.strictObject({ min: positive, max: positive }).refine((r) => r.min <= r.max, 'min must not exceed max'),
   minDamage: z.number().int().nonnegative(),
+  /**
+   * Multiplies all HP, damage and healing at a wave: base + perWave x (wave - 1). Both sides get the same, so it changes the
+   * size of the numbers and not the fights. Shares of maximum HP follow on their own.
+   */
+  numberScale: z.strictObject({ base: positive, perWave: nonNegative }),
   /** Multiplies (level + INT) before the roll, by spell tier. */
   spellTierPower: z.record(z.string().regex(/^\d$/), positive),
   orisonPower: positive,
@@ -184,6 +189,8 @@ export const enemyArchetype = z.strictObject({
   id: archetypeId, name: z.string(), role: z.string(),
   /** Multiplies the HP curve, one number per world. Room for the buffs a party is expected to keep up by then. */
   hpByWorld: z.array(positive).min(1),
+  /** Multiplies the finished damage of its attacks, heavy hits and orisons, one number per world. Shares of maximum HP, such as breath and poison, are left alone. */
+  damageByWorld: z.array(positive).min(1),
   curves: z.strictObject({ hp: linearCurve, mp: linearCurve, str: linearCurve, def: linearCurve, int: linearCurve, mnd: linearCurve }),
 });
 export type EnemyArchetype = z.infer<typeof enemyArchetype>;

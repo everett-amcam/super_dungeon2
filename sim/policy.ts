@@ -1,6 +1,7 @@
 import type { Content } from '../engine/content';
 import { magicDamage, physicalDamage, spellbladeDamage } from '../engine/damage';
 import { awaitingCommand, choicesFor, type Choice } from '../engine/battle';
+import { numberScale } from '../engine/stats';
 import type { Rng } from '../engine/rng';
 import type { BattleState, Command, Enemy, PartyMember } from '../engine/types';
 
@@ -9,8 +10,15 @@ export type Policy = (content: Content, state: BattleState) => Command[];
 
 const share = (a: { hp: number; maxHp: number }): number => a.hp / a.maxHp;
 
+/** The state with HP back at the size the formulas in damage.ts use, so the two can be compared. */
+function unsized(content: Content, state: BattleState): BattleState {
+  const scale = numberScale(content.combat, state.wave), shrink = <T extends { hp: number; maxHp: number }>(a: T): T => ({ ...a, hp: a.hp / scale, maxHp: a.maxHp / scale });
+  return { ...state, party: state.party.map(shrink), enemies: state.enemies.map(shrink) };
+}
+
 /** A plain, competent player: heal the hurt, buff for long fights, focus one target, use Specials when ready. */
-export const steadyPolicy: Policy = (content, state) => {
+export const steadyPolicy: Policy = (content, actual) => {
+  const state = unsized(content, actual);
   const { combat } = content;
   const roll = (combat.roll.min + combat.roll.max) / 2;
   const enemies = state.enemies.filter((e) => e.hp > 0);
@@ -42,10 +50,11 @@ export const steadyPolicy: Policy = (content, state) => {
   const threat = (member: PartyMember): number => enemies.reduce((sum, e) => {
     const def = content.enemies.find((d) => d.id === e.enemyId);
     const actions = def?.archetype === 'boss' ? content.waves.worlds[Math.floor((state.wave - 1) / content.waves.wavesPerWorld)]?.bossActions ?? 1 : e.elite ? content.elite.actions : 1;
-    const hit = physicalDamage(e, member, roll, combat) / member.maxHp;
+    const soft = content.archetypes.find((a) => a.id === def?.archetype)?.damageByWorld[Math.floor((state.wave - 1) / content.waves.wavesPerWorld)] ?? 1;
+    const hit = (soft * physicalDamage(e, member, roll, combat)) / member.maxHp;
     const kind = def?.ability?.kind, chance = def?.ability?.chance ?? 0;
     if (kind === 'breath') return sum + combat.bossBreathMaxHpShare + ((actions - 1) * hit) / living;
-    if (kind === 'orison') return sum + actions * (chance * (magicDamage(e, member, combat.orisonPower, roll, combat) / member.maxHp) + ((1 - chance) * hit) / living);
+    if (kind === 'orison') return sum + actions * (chance * ((soft * magicDamage(e, member, combat.orisonPower, roll, combat)) / member.maxHp) + ((1 - chance) * hit) / living);
     return sum + (actions * hit * (kind === 'heavy-hit' ? 1 + chance / 2 : 1)) / living;
   }, 0);
 

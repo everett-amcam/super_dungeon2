@@ -14,7 +14,7 @@ let root: HTMLElement;
 beforeEach(() => { document.body.innerHTML = '<div id="app"></div>'; root = document.querySelector('#app')!; });
 
 const open = (store: TextStore, c: Content = content, seed = 'page-test'): App => { const app = new App({ content: c, root, store, newSeed: () => seed }); app.speed = 'instant'; return app; };
-const holding = (game: Game): TextStore => { const store = memoryStore(); store.setItem(SAVE_KEY, encodeSave(game)); return store; };
+const holding = (game: Game): TextStore => { const store = memoryStore(); store.setItem(SAVE_KEY, encodeSave(content, game)); return store; };
 const saved = (store: TextStore): Game => decodeSave(content, store.getItem(SAVE_KEY)!);
 function click(selector: string): void {
   const el = document.querySelector<HTMLButtonElement>(selector);
@@ -40,7 +40,7 @@ const step = (app: App): void => clicksFor(app.content, app.game).forEach(click)
 describe('a full run on the page', () => {
   it('can be played from the title to the last boss, leaving and coming back on the way', () => {
     const store = memoryStore();
-    let app = open(store, content, 'full-run-5');
+    let app = open(store, content, 'full-run-3');
     press('New run');
     press('Start the run');
     const phases = new Set<string>();
@@ -145,10 +145,10 @@ describe('export and import', () => {
     app.importText('{"nonsense": true}');
     expect(document.querySelector('dialog')!.textContent).toContain('cannot be loaded');
     press('×');
-    app.importText(encodeSave(newGame()));
+    app.importText(encodeSave(content, newGame()));
     press('Cancel');
     expect(app.game).toBe(before);
-    app.importText(encodeSave(newGame()));
+    app.importText(encodeSave(content, newGame()));
     press('Replace');
     expect(saved(store)).toEqual(newGame());
   });

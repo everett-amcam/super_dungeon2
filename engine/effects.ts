@@ -1,5 +1,6 @@
 import type { DamageEffect, Effect, EffectTarget, Form, StatKey } from '../data/schema';
 import { find, roundClean, type Content } from './content';
+import { numberScale, worldOfWave } from './stats';
 import { heavyHitDamage, magicDamage, physicalDamage, spellbladeDamage } from './damage';
 import type { Rng } from './rng';
 import type { Actor, BattleEvent, BattleState, DamageKind, Enemy, PartyMember, Status } from './types';
@@ -41,6 +42,9 @@ export function currentStat(r: Round, actor: Actor, stat: StatKey): number {
 
 const fighting = (r: Round, a: Actor) => ({ level: a.level, str: currentStat(r, a, 'str'), def: currentStat(r, a, 'def'), int: currentStat(r, a, 'int'), mnd: currentStat(r, a, 'mnd') });
 const damageRoll = (r: Round): number => r.rng.range(r.content.combat.roll.min, r.content.combat.roll.max);
+
+/** Turns a formula's result into HP at this wave. Shares of maximum HP never need it. */
+const sizeNow = (r: Round): number => numberScale(r.content.combat, r.state.wave);
 
 // --- Gauge, MP, HP ---
 
@@ -181,7 +185,7 @@ function offense(r: Round, attacker: PartyMember, target: Actor, effect: DamageE
   const empower = rank === undefined ? 1 : combat.empowerMultiplier[rank - 1] ?? 1;
   const rage = attacker.stance === 'rage' && !furyHit ? combat.rage.damageMultiplier : 1;
   const challenge = basicAttack && attacker.challenge === target.id ? combat.challenge.attackDamage : 1;
-  return effect.multiplier * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
+  return sizeNow(r) * effect.multiplier * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
 }
 
 function formulaDamage(r: Round, attacker: Actor, target: Actor, effect: DamageEffect): number {
@@ -253,7 +257,7 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
         const roll = r.rng.range(effect.rollMin, effect.rollMax);
         const plain = effect.base + (actor.level + currentStat(r, actor, 'int')) * effect.intPower * roll + actor.level * effect.perLevel;
         const boost = use.isPrayer ? livingParty(r).reduce((best, p) => (p === target ? best : Math.max(best, formOf(r.content, p)?.otherAlliesHealPrayers ?? 1)), 1) : 1;
-        heal(r, actor, target, roundClean(plain * boost));
+        heal(r, actor, target, roundClean(plain * boost * sizeNow(r)));
         break;
       }
       case 'heal-share': heal(r, actor, target, roundClean((effect.of === 'caster' ? actor : target).maxHp * effect.hpShare), effect.revives); break;
@@ -285,11 +289,17 @@ function challengeScale(r: Round, enemy: Enemy, target: PartyMember): number {
   return target.challenge === enemy.id ? r.content.combat.challenge.damageTaken : 1;
 }
 
+/** What an enemy's finished damage is multiplied by: the size of this wave's numbers, and its archetype's `damageByWorld`. */
+function enemyScale(r: Round, enemy: Enemy): number {
+  const { archetypes, enemies, waves } = r.content;
+  return sizeNow(r) * (find(archetypes, find(enemies, enemy.enemyId).archetype).damageByWorld[worldOfWave(r.state.wave, waves.wavesPerWorld)] ?? 1);
+}
+
 export function enemyAttack(r: Round, enemy: Enemy, target: PartyMember, heavy: boolean): void {
   const { combat } = r.content;
   const a = fighting(r, enemy), t = fighting(r, target);
   const base = heavy ? heavyHitDamage(a, t, combat) : physicalDamage(a, t, damageRoll(r), combat);
-  hurt(r, enemy, target, base, challengeScale(r, enemy, target), 'physical');
+  hurt(r, enemy, target, base, enemyScale(r, enemy) * challengeScale(r, enemy, target), 'physical');
 }
 
 /** An orison lowers stats before its damage is worked out, so the drop already counts. */
@@ -300,7 +310,7 @@ export function enemyOrison(r: Round, enemy: Enemy): void {
   const share = orison.baseStatDownShare + orison.statDownSharePerRank * (rank - 1);
   for (const target of livingParty(r)) {
     if (element) for (const stat of combat.elementStats[element]) addStatus(r, target, { type: 'stat-down', stat, share, turns: rank });
-    hurt(r, enemy, target, magicDamage(fighting(r, enemy), fighting(r, target), combat.orisonPower, damageRoll(r), combat), 1, 'magic');
+    hurt(r, enemy, target, magicDamage(fighting(r, enemy), fighting(r, target), combat.orisonPower, damageRoll(r), combat), enemyScale(r, enemy), 'magic');
   }
 }
 

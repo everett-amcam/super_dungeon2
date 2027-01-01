@@ -125,7 +125,7 @@ describe('levelling', () => {
     member(state, 'red').hp = 0;
     const won = play(content, state).state;
     expect(won.outcome).toBe('won');
-    const { party, events } = levelUpParty(content, won.party);
+    const { party, events } = levelUpParty(content, won.party, 51);
     expect(party.map((p) => p.level)).toEqual([50, 51, 51, 51]);
     expect(events).toHaveLength(3);
     const monk = party[1]!;
@@ -137,8 +137,8 @@ describe('levelling', () => {
     const plain = structuredClone(content);
     plain.run.levelUp = { hpGainRestored: 0, mpGainRestored: 0 };
     const before = createParty(plain, ['monk', 'bishop', 'monk', 'monk'], 10).map((p) => ({ ...p, hp: 5, mp: 0 }));
-    expect(levelUpParty(plain, before).party.map((p) => [p.hp, p.mp])).toEqual(before.map(() => [5, 0]));
+    expect(levelUpParty(plain, before, 11).party.map((p) => [p.hp, p.mp])).toEqual(before.map(() => [5, 0]));
     const full = createParty(content, ['monk', 'bishop', 'monk', 'monk'], 10);
-    for (const p of levelUpParty(content, full).party) { expect(p.hp).toBeLessThanOrEqual(p.maxHp); expect(p.mp).toBeLessThanOrEqual(p.maxMp); }
+    for (const p of levelUpParty(content, full, 11).party) { expect(p.hp).toBeLessThanOrEqual(p.maxHp); expect(p.mp).toBeLessThanOrEqual(p.maxMp); }
   });
 });

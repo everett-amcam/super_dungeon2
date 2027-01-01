@@ -55,8 +55,8 @@ function pickGear(c: Content, game: Game, options: string[]): Game {
   return { ...act(c, game, { type: 'take-reward', option: options[0]! } as RunAction).game, stash: [] };
 }
 
-interface Tally { entered: number; won: number; rounds: number; waves: number; damage: number; foes: number; oneHit: number; hits: number; bossIn: number; bossWon: number; bossHp: number; bossMp: number; bossRounds: number }
-const blank = (): Tally => ({ entered: 0, won: 0, rounds: 0, waves: 0, damage: 0, foes: 0, oneHit: 0, hits: 0, bossIn: 0, bossWon: 0, bossHp: 0, bossMp: 0, bossRounds: 0 });
+interface Tally { entered: number; won: number; rounds: number; waves: number; damage: number; foes: number; oneHit: number; hits: number; mpIn: number; bossIn: number; bossWon: number; bossHp: number; bossMp: number; bossRounds: number }
+const blank = (): Tally => ({ entered: 0, won: 0, rounds: 0, waves: 0, damage: 0, foes: 0, oneHit: 0, hits: 0, mpIn: 0, bossIn: 0, bossWon: 0, bossHp: 0, bossMp: 0, bossRounds: 0 });
 
 const pct = (n: number, of: number): string => (of ? `${Math.round((100 * n) / of)}%` : '-');
 const avg = (n: number, of: number): string => (of ? (n / of).toFixed(1) : '-');
@@ -86,7 +86,7 @@ for (const classIds of parties) {
         t.bossIn++; t.bossRounds += rounds; t.bossHp += hpShareOf(start.party); t.bossMp += mpShareOf(start.party);
         if (won) { t.bossWon++; t.won++; }
       } else {
-        t.waves++; t.rounds += rounds; t.damage += damage / start.party.reduce((s, p) => s + p.maxHp, 0);
+        t.waves++; t.mpIn += mpShareOf(start.party); t.rounds += rounds; t.damage += damage / start.party.reduce((s, p) => s + p.maxHp, 0);
         if (won) for (const n of foes.values()) { t.foes++; t.hits += n; if (n === 1) t.oneHit++; }
       }
     }
@@ -94,6 +94,6 @@ for (const classIds of parties) {
   console.log(`\n${classIds.join(', ')}: ${runs} runs, ${pct(tally.at(-1)!.won, runs)} clear every wave`);
   console.table(worlds.map((w, i) => {
     const t = tally[i]!;
-    return { world: w.name, cleared: pct(t.won, t.entered), 'fell to one hit': pct(t.oneHit, t.foes), 'hits each': avg(t.hits, t.foes), 'rounds a wave': avg(t.rounds, t.waves), 'HP lost a wave': pct(t.damage, t.waves), 'HP at boss': pct(t.bossHp, t.bossIn), 'MP at boss': pct(t.bossMp, t.bossIn), 'boss rounds': avg(t.bossRounds, t.bossIn), 'boss won': pct(t.bossWon, t.bossIn) };
+    return { world: w.name, cleared: pct(t.won, t.entered), 'fell to one hit': pct(t.oneHit, t.foes), 'hits each': avg(t.hits, t.foes), 'rounds a wave': avg(t.rounds, t.waves), 'HP lost a wave': pct(t.damage, t.waves), 'MP going in': pct(t.mpIn, t.waves), 'HP at boss': pct(t.bossHp, t.bossIn), 'MP at boss': pct(t.bossMp, t.bossIn), 'boss rounds': avg(t.bossRounds, t.bossIn), 'boss won': pct(t.bossWon, t.bossIn) };
   }));
 }

@@ -1,6 +1,6 @@
 import { find, type Content } from './content';
 import type { Rng } from './rng';
-import { asElite, enemyAtWave, worldOfWave } from './stats';
+import { asElite, enemyAtWave, numberScale, sized, worldOfWave } from './stats';
 import type { BattleState, Enemy } from './types';
 
 /** `enemy` is an id in enemies.json. */
@@ -30,7 +30,7 @@ export function createEnemies(content: Content, wave: number, spawns: readonly S
     const { archetype } = find(content.enemies, enemy);
     if (elite && !content.elite.baseArchetypes.includes(archetype)) throw new Error(`A ${archetype} cannot be an Elite`);
     const base = enemyAtWave(find(content.archetypes, archetype), wave, content.waves.wavesPerWorld);
-    const stats = elite ? asElite(base, content.elite) : base;
+    const stats = sized(elite ? asElite(base, content.elite) : base, numberScale(content.combat, wave));
     return { id: `enemy-${i + 1}`, side: 'enemy', enemyId: enemy, elite, ...stats, hp: stats.maxHp, mp: stats.maxMp, statuses: [] };
   });
 }

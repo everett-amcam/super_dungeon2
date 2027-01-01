@@ -2,7 +2,8 @@
 import type { Item } from '../data/schema';
 import { find } from '../engine/content';
 import { proficiencyOf, SLOTS, slotsFor, wornItems, type Slot } from '../engine/gear';
-import { classChangeOpen, lastWave, stashOpen, type Offer } from '../engine/run';
+import { classChangeOpen, lastWave, sizeWave, stashOpen, type Offer } from '../engine/run';
+import { numberScale } from '../engine/stats';
 import type { PartyMember } from '../engine/types';
 import type { App } from './app';
 import { colorOf, heroArt, worldStyle } from './art';
@@ -21,9 +22,11 @@ export function betweenScreen(app: App): HTMLElement {
 
 /** One item: what it is, what it adds, and whether its passive does anything yet. */
 function itemCard(app: App, id: string): HTMLElement[] {
-  const item = find(app.content.items, id), passive = passiveText(item);
+  const item = find(app.content.items, id), passive = passiveText(item), { maxHp } = item.bonuses;
+  // HP from gear grows with the wave like all HP, so show what it adds now.
+  const bonuses = { ...item.bonuses, ...(maxHp !== undefined && { maxHp: Math.round(maxHp * numberScale(app.content.combat, sizeWave(app.run))) }) };
   return [
-    h(`strong.item.${item.rarity}`, {}, item.name), h('small', {}, itemKind(item)), h('span.bonus', {}, bonusText(item.bonuses)),
+    h(`strong.item.${item.rarity}`, {}, item.name), h('small', {}, itemKind(item)), h('span.bonus', {}, bonusText(bonuses)),
     ...(passive ? [h('small.quiet', {}, `${passive}. Not working in this build yet.`)] : []),
   ];
 }

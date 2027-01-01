@@ -5,6 +5,8 @@
     {"path": "archetypes.2.curves.int", "decision": "P-03"},
     {"path": "archetypes.*.curves.mp", "decision": "P-13"},
     {"path": "archetypes.3", "decision": "P-11"},
+    {"path": "archetypes.*.hpByWorld", "decision": "P-33"},
+    {"path": "archetypes.*.damageByWorld", "decision": "P-33"},
     {"path": "elite.scales.0", "decision": "P-11"},
     {"path": "elite.maxAbilityUses.caster", "decision": "P-11"},
     {"path": "support", "decision": "P-11"}
@@ -14,7 +16,8 @@
       "id": "weakling",
       "name": "Weakling",
       "role": "Basic attacker, low HP",
-      "hpByWorld": [1, 1, 1, 1.25, 1.5, 1.75],
+      "hpByWorld": [1, 1, 1, 1.75, 2.75, 4],
+      "damageByWorld": [1, 1, 1, 0.95, 0.95, 0.9],
       "curves": {
         "hp": {"base": 18.9, "perWave": 4.5, "perWorld": 0},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},
@@ -28,7 +31,8 @@
       "id": "bruiser",
       "name": "Bruiser",
       "role": "High HP, single-target heavy hit",
-      "hpByWorld": [1, 1, 1, 1.25, 1.5, 1.75],
+      "hpByWorld": [1, 1, 1, 1.75, 2.5, 3],
+      "damageByWorld": [1, 1, 1, 0.95, 0.95, 0.9],
       "curves": {
         "hp": {"base": 38.8, "perWave": 10.7, "perWorld": 14.1},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},
@@ -42,7 +46,8 @@
       "id": "caster",
       "name": "Caster",
       "role": "Area orison against the whole party",
-      "hpByWorld": [1, 1, 1, 1.25, 1.5, 1.75],
+      "hpByWorld": [1, 1, 1, 1.75, 2.75, 4],
+      "damageByWorld": [1, 1, 1, 0.95, 0.95, 0.9],
       "curves": {
         "hp": {"base": 26.2, "perWave": 5.5, "perWorld": 0},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},
@@ -56,7 +61,8 @@
       "id": "support",
       "name": "Support",
       "role": "Attacks, or casts by type: heals an ally, poisons the party, or slows the party",
-      "hpByWorld": [1, 1, 1, 1.25, 1.5, 1.75],
+      "hpByWorld": [1, 1, 1, 1.75, 2.75, 4],
+      "damageByWorld": [1, 1, 1, 0.95, 0.95, 0.9],
       "curves": {
         "hp": {"base": 32.6, "perWave": 7.6, "perWorld": 0},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},
@@ -71,6 +77,7 @@
       "name": "Boss",
       "role": "Wave 15 of each world, several actions per round",
       "hpByWorld": [1, 1, 1, 1, 1, 1],
+      "damageByWorld": [1, 1, 1, 1, 1, 1],
       "curves": {
         "hp": {"base": 566.8, "perWave": 0, "perWorld": 683.3},
         "mp": {"base": 10, "perWave": 2, "perWorld": 0},

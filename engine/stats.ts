@@ -1,4 +1,4 @@
-import type { ClassDef, EliteRules, EnemyArchetype, LinearCurve } from '../data/schema';
+import type { ClassDef, CombatRules, EliteRules, EnemyArchetype, LinearCurve } from '../data/schema';
 
 export interface Combatant {
   level: number;
@@ -34,6 +34,14 @@ export function characterAtLevel(def: ClassDef, level: number): Combatant {
     maxMp: maxMpAtLevel(def.mp, level),
     str: stat('str'), def: stat('def'), int: stat('int'), mnd: stat('mnd'),
   };
+}
+
+/** How large HP, damage and healing are at a wave. See `numberScale` in combat.json. */
+export const numberScale = (rules: Pick<CombatRules, 'numberScale'>, wave: number): number => rules.numberScale.base + rules.numberScale.perWave * (wave - 1);
+
+/** The same combatant with maximum HP at the size its wave uses. The curves above give it unscaled. */
+export function sized<T extends Combatant>(c: T, scale: number): T {
+  return { ...c, maxHp: Math.round(Number((c.maxHp * scale).toFixed(6))) };
 }
 
 /** Worlds count from 0. */

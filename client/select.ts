@@ -1,8 +1,8 @@
 /** Choosing classes: the party at the start of a run, and one character at the start or in the Tavern. */
 import { find, type Content } from '../engine/content';
 import { CHARACTERS, statsWith } from '../engine/party';
-import { proficiencyOf } from '../engine/gear';
-import { lastWave } from '../engine/run';
+import { noBonuses, proficiencyOf } from '../engine/gear';
+import { lastWave, sizeWave } from '../engine/run';
 import type { App } from './app';
 import { colorOf, heroArt, titleOf } from './art';
 import { bar, button, drawing, h, openDialog } from './dom';
@@ -11,10 +11,10 @@ import { abilityText, capital, className, GROUP_NAMES, list } from './text';
 const STATS = [['maxHp', 'HP'], ['maxMp', 'MP'], ['str', 'STR'], ['def', 'DEF'], ['int', 'INT'], ['mnd', 'MND']] as const;
 
 /** Everything about a class, from the data. The bars compare classes halfway through a run, where their growth shows. */
-export function classDetail(content: Content, classId: string, level: number): HTMLElement {
+export function classDetail(content: Content, classId: string, level: number, wave = level): HTMLElement {
   const def = find(content.classes, classId), middle = Math.round(lastWave(content) / 2), p = proficiencyOf(content, classId);
   const all = content.classes.map((c) => statsWith(content, c.id, middle)), own = statsWith(content, classId, middle);
-  const now = statsWith(content, classId, level), find1 = (id: string) => find(content.actions, id);
+  const now = statsWith(content, classId, level, noBonuses(), wave), find1 = (id: string) => find(content.actions, id);
   const commands = content.commands.filter((c) => def.commands.includes(c.id) && !c.basicAttack);
   const gear = [
     `${list(p.weapons.map(capital))} weapons${p.twoHanded ? ', two-handed too' : ', one-handed only'}`,
@@ -70,7 +70,7 @@ export function openClassChange(app: App, character: string): void {
     const draw = (): void => {
       body.replaceChildren(
         classGrid(content, character, chosen, (id) => { chosen = id; draw(); }),
-        classDetail(content, chosen, member.level),
+        classDetail(content, chosen, member.level, sizeWave(app.run)),
         h('footer', {}, button('Cancel', close), button(chosen === member.classId ? 'No change' : `Become a ${className(content, chosen)}`, () => { close(); app.perform({ type: 'change-class', character, classId: chosen }); }, { class: 'primary', disabled: chosen === member.classId })));
     };
     draw();

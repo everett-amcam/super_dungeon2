@@ -140,6 +140,9 @@ export function startRun(content: Content, before: Game, options: { classIds: re
   return { game, events: [{ type: 'run-start', seed, classes: [...options.classIds] }] };
 }
 
+/** The wave whose size the party's HP is kept at: the one being fought, or from the level-up on, the next. */
+export const sizeWave = (run: RunState): number => (run.phase === 'battle' ? run.wave : run.wave + 1);
+
 // --- Pieces of a step ---
 
 function need(run: RunState, ok: boolean, what: string): void {
@@ -159,7 +162,7 @@ function refitMember({ content, run, events }: Ctx, character: string): void {
   const rested = classChangeOpen(run);
   run.party = run.party.map((m) => {
     if (m.id !== character) return m;
-    const fitted = refit(content, m, gearBonuses(content, equipment));
+    const fitted = refit(content, m, gearBonuses(content, equipment), sizeWave(run));
     return rested ? { ...fitted, hp: fitted.maxHp, mp: fitted.maxMp } : fitted;
   });
   events.push({ type: 'equipment', character, equipment: { ...equipment } });
@@ -227,7 +230,7 @@ function showOffer(ctx: Ctx): void {
 
 function waveWon(ctx: Ctx): void {
   const { content, game, run, events } = ctx;
-  const levelled = levelUpParty(content, run.party, (id) => gearBonuses(content, gearOf(run, id)));
+  const levelled = levelUpParty(content, run.party, run.wave + 1, (id) => gearBonuses(content, gearOf(run, id)));
   run.party = levelled.party;
   events.push(...levelled.events, { type: 'wave-cleared', wave: run.wave });
   const rng = Rng.fromState(run.lootRng);
@@ -332,7 +335,7 @@ export function act(content: Content, before: Game, action: RunAction): Step {
       need(run, classChangeOpen(run), 'change class');
       find(content.classes, action.classId);
       const equipment = gearOf(run, action.character), off = shed(content, equipment, action.classId);
-      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment)) : m));
+      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment), sizeWave(run)) : m));
       events.push({ type: 'class-change', character: action.character, classId: action.classId });
       if (off.length) events.push({ type: 'equipment', character: action.character, equipment: { ...equipment } });
       settle(ctx, off, action.discard);

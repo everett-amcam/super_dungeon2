@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { byId, content } from '../data/index';
 import { heavyHitDamage } from '../engine/damage';
-import type { Combatant } from '../engine/stats';
+import { numberScale, type Combatant } from '../engine/stats';
 import { bestLoadout, equip } from './gear';
 import * as old from './legacy/model';
 import { averageRoll, bestSpell, eliteFoe, eliteWavesFor, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
@@ -135,6 +135,11 @@ function proposalDoc(): string {
     return [w, `${plainHit(barb, W)} to ${plainHit(barbG, W)}`, `${one(W.maxHp / plainHit(barb, W))} to ${one(W.maxHp / plainHit(barbG, W))}`, `+${pct(cast(sorcG) / cast(sorc) - 1)}`, `${heavyShare(pal)} to ${heavyShare(palG)}`];
   });
 
+  const shown = SAMPLE_WAVES.map((w) => {
+    const by = numberScale(combat, w), size = (n: number): number => Math.round(n * by), barb = hero('barbarian', w), sorc = hero('sorceress', w), weak = foe('weakling', w), spell = bestSpell('sorceress', w, weak);
+    return [w, `x${two(by)}`, size(barb.maxHp), size(sorc.maxHp), size(weak.maxHp), size(foe('bruiser', w).maxHp), size(foe('boss', w).maxHp), size(plainHit(barb, weak)), spell ? `${size(spell.damage)} (${spell.name})` : '-'];
+  });
+
   // A rough budget, not a simulation: everyone alive, plain attacks only, one reference party.
   const party = ['barbarian', 'valkyrie', 'sorceress', 'bishop'];
   const letters = { W: 'weakling', B: 'bruiser', C: 'caster', S: 'support', E: 'bruiser', K: 'caster' } as const;
@@ -185,7 +190,7 @@ ${incoming('tanks')}
 
 ## Enemy to a caster: share of maximum HP per hit (hits to KO)
 
-Average of ${targets.casters.map(className).join(', ')}.
+Average of ${targets.casters.map(className).join(', ')}. Here and above, before \`damageByWorld\` in \`data/enemies.json\` softens common enemies late on.
 
 ${incoming('casters')}
 
@@ -208,6 +213,12 @@ ${table(['Class', ...SAMPLE_WAVES.map((w) => `Wave ${w}`)], plain)}
 ${table(['Class', ...SAMPLE_WAVES.map((w) => `Level ${w}`)], curves)}
 
 ${table(['Enemy', ...SAMPLE_WAVES.map((w) => `Wave ${w}`)], enemyHp)}
+
+## The numbers a player sees
+
+Every other table on this page leaves out \`numberScale\` in \`data/combat.json\`, which multiplies HP, damage and healing on both sides by the same amount. With it, by wave, no gear or buffs. Damage is to one Weakling:
+
+${table(['Wave', 'Scale', 'Barbarian HP', 'Sorceress HP', 'Weakling HP', 'Bruiser HP', 'Boss HP', 'Barbarian Attack', "Sorceress's best spell"], shown)}
 
 ## STR/DEF/INT/MND
 

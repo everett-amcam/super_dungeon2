@@ -120,7 +120,7 @@ describe('an overwrite', () => {
 });
 
 describe('a save reload', () => {
-  const reload = (game: Game): Game => decodeSave(content, encodeSave(game));
+  const reload = (game: Game): Game => decodeSave(content, encodeSave(content, game));
   /** The rule the spec first had, kept as a setting. */
   const waveStart = variant((c) => { c.run.autosave = 'wave-start'; });
 
@@ -233,11 +233,11 @@ describe('a save reload', () => {
   it('refuses a file it cannot continue, and keeps the save it had', () => {
     const store = memoryStore(), good = act(easy, geared(), { type: 'next-wave' }).game;
     autosave(content, store, good);
-    const broken = (change: (g: Game) => void): string => { const g = structuredClone(good); change(g); return encodeSave(g); };
+    const broken = (change: (g: Game) => void): string => { const g = structuredClone(good); change(g); return encodeSave(content, g); };
     for (const [text, why] of [
       ['not json', /not JSON/],
       ['{"format":"something-else","version":1,"game":{}}', /cannot|not a Superdungeon save/],
-      [encodeSave(good).replace('"version":1', '"version":2'), /version/],
+      [encodeSave(content, good).replace('"version":1', '"version":2'), /version/],
       [broken((g) => { g.stash.push('sword-of-cheating'); }), /unknown item/],
       [broken((g) => { g.stash = Array(SLOTS + 1).fill('kitchen-shiv'); }), /limit is/],
       [broken((g) => { g.run!.party[0]!.classId = 'knight'; }), /unknown class/],

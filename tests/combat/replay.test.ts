@@ -51,7 +51,7 @@ describe('exit test for phase 2: a scripted 90-wave run', () => {
         state = reload(result.state);
       }
       rng = state.rng;
-      const levelled = levelUpParty(content, state.party);
+      const levelled = levelUpParty(content, state.party, state.wave + 1);
       events.push(...levelled.events);
       party = restoreParty(levelled.party).map((p, i) => (wave % 15 === 0 ? p : { ...p, gauge: levelled.party[i]!.gauge, aura: levelled.party[i]!.aura }));
     }

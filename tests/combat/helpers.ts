@@ -17,6 +17,9 @@ export const only = <T extends BattleEvent['type']>(events: readonly BattleEvent
 export function testContent(change: (c: Content) => void = () => {}): Content {
   const c = structuredClone(real);
   c.combat.roll = { min: 1.7, max: 1.7 };
+  // Expected numbers come straight from the formulas. size.test.ts covers the scale.
+  c.combat.numberScale = { base: 1, perWave: 0 };
+  for (const a of c.archetypes) a.damageByWorld = a.damageByWorld.map(() => 1);
   change(c);
   return c;
 }

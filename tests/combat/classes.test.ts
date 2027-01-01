@@ -71,7 +71,7 @@ describe('Paladin', () => {
     const { state: after, events } = play(content, state, { red: ['justice'], blue: ['zen'], green: ['zen'] });
     expect(damageBy(events, 'red')).toEqual([]);
     expect(member(after, 'red').aura).toBe('justice');
-    const next = startBattle(content, levelUpParty(content, after.party).party, 51, after.rng);
+    const next = startBattle(content, levelUpParty(content, after.party, 51).party, 51, after.rng);
     expect(member(next, 'red').aura).toBe('justice');
     expect(choicesFor(content, next, 'red').map((c) => c.ability.id)).not.toContain('justice');
     expect(restoreParty(next.party)[0]).toMatchObject({ aura: null, gauge: 0 });

@@ -221,6 +221,12 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
 - **The Arena** is not in this build (still open below).
 
+### P-32 One scale for the size of the numbers
+`numberScale` in `data/combat.json`. Rett, 2027-01-01: "let's scale the numbers up a bit across the board". All HP, damage and healing at a wave, on both sides, is multiplied by 1 + 0.0225 x (wave - 1): x1 at wave 1, x2 near wave 45, x3 at wave 90. STR, DEF, INT, MND and MP keep their numbers. Hits to kill, and every share of maximum HP, stay as they were. HP from gear grows too. Wounds keep their share as the scale grows between waves. A save from before the scale is converted when it loads, in the middle of a fight included. Effect: `docs/NUMBERS.md`, "Bigger numbers".
+
+### P-33 Longer late waves
+`hpByWorld` and `damageByWorld` in `data/enemies.json`. Rett, 2027-01-01: "have later waves last a bit longer". The HP multipliers Rett confirmed on 2026-12-31 (x1.25, x1.5, x1.75 in worlds 4, 5 and 6, see Confirmed) would become x1.75, x2.75, x4, with Bruisers at x1.75, x2.5, x3 so that none has more HP than the King in Yellow. Common enemies do 5%, 5% and 10% less damage in those worlds, because an extra round is also an extra round of hits. Bosses are unchanged. The figures are ours, not Rett's. Effect: `docs/NUMBERS.md`, "Longer late waves".
+
 ## Open
 
 ### Raised by the simulator (phase 3)

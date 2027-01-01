@@ -259,6 +259,41 @@ Share of runs clearing all waves with gear and Empower kept up (`sim/geared.ts`,
 
 Without gear, at 2,000 runs (`tables/simulation.md`): Barbarian, Valkyrie, Sorceress, Bishop 11% to 15%. Paladin, Barbarian, Sorceress, Bishop 29% to 36%. Paladin, Monk, Shaman, Bishop 61% to 62%. Ninja, Sylvan, Valkyrie, Shaman 18% both times. Differences of 2 to 3 points are noise. The Sorceress gains. Shaman and Ninja parties barely move, because Spells are a small part of what those classes do for the scripted player.
 
+### Bigger numbers (proposed, P-32)
+
+Everything a wave does to HP is multiplied by one scale, x1 at wave 1 to x3 at wave 90, on both sides. `tables/proposal.md`, "The numbers a player sees", has the new sizes. At wave 90 the original game gave a Barbarian 9,999 HP and a Weakling 9,700. This gives 7,656 and 5,038, the Weakling's with the longer waves below.
+
+The fights should not change, so this was run on its own, with today's enemy HP, at 5,000 runs a party without gear. Share of entrants clearing each world:
+
+| Party | Scale | 1 | 2 | 3 | 4 | 5 | 6 | All waves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | off | 78% | 65% | 73% | 71% | 86% | 65% | 15% |
+| | on | 78% | 65% | 74% | 72% | 84% | 63% | 14% |
+| Paladin, Barbarian, Sorceress, Bishop | off | 99% | 92% | 83% | 87% | 91% | 61% | 36% |
+| | on | 99% | 92% | 82% | 87% | 91% | 61% | 36% |
+
+What is left is rounding, which sends a seed down another path now and then.
+
+### Longer late waves (proposed, P-33)
+
+Common enemy HP in worlds 4, 5 and 6 goes from x1.25, x1.5, x1.75 to x1.75, x2.75, x4 (Bruisers x1.75, x2.5, x3), and common enemies do 5%, 5% and 10% less damage there. `sim/geared.ts`, 1,000 runs a party, before (Spells at +25%) and after (with the number scale too):
+
+| Party | Rounds a wave, worlds 4, 5, 6 | World 6 enemies that fell to one hit | HP lost a wave, world 6 | Clear world 6 | Clear all waves |
+| --- | --- | --- | --- | --- | --- |
+| Paladin, Barbarian, Sorceress, Valkyrie (Rett's) | 1.5, 1.5, 1.7 to 1.8, 2.0, 2.3 | 21% to 4% | 14% to 17% | 85% to 86% | 81% to 82% |
+| Barbarian, Valkyrie, Sorceress, Bishop | 1.7, 1.6, 1.8 to 1.9, 2.1, 2.5 | 18% to 1% | 21% to 26% | 74% to 81% | 33% to 32% |
+| Paladin, Barbarian, Sorceress, Bishop | 1.5, 1.6, 1.8 to 1.9, 2.0, 2.4 | 21% to 3% | 15% to 19% | 67% to 71% | 55% to 57% |
+| Paladin, Monk, Shaman, Bishop | 1.5, 1.7, 1.9 to 1.8, 2.2, 2.7 | 19% to 2% | 18% to 27% | 82% to 78% | 78% to 74% |
+| Ninja, Sylvan, Valkyrie, Shaman | 1.6, 1.7, 2.0 to 1.9, 2.3, 2.8 | 14% to 3% | 23% to 34% | 75% to 70% | 43% to 37% |
+
+Without gear, at 2,000 runs (`tables/simulation.md`), share clearing all waves: 15% to 17%, 36% to 37%, 62% to 52%, 18% to 17%, in the order of that table.
+
+- **Why the damage cut is small.** With the full HP and no cut, clear rates fell by 5 to 29 points. With a cut of 10% to 20% they rose by 6 to 14. A longer wave also gives more time to heal and charge Specials, which pays back part of the extra hits.
+- **MP does not need help.** Parties walk into late waves with about 94% MP before and after.
+- **Bosses.** Their HP, damage and length are unchanged: 2.1 to 2.6 rounds with the King before, 2.4 to 2.6 after. 75% to 87% beat him before and 82% to 89% after.
+- **Bruisers are held back.** At x4 a world 6 Bruiser had more HP than the King in Yellow (12,749 against 11,959 at the new size).
+- **A stronger version.** x1.75, x3 and x5 for everything but Bruisers gave 2.5 to 3.2 rounds in world 6, and the Ninja party fell further, to 32% of runs clearing all waves.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

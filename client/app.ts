@@ -116,7 +116,7 @@ export class App {
   }
 
   /** The save as text. If storage is refusing writes, the game in memory is the newer one. */
-  exportText(): string { return this.saveFailed ? encodeSave(this.game) : exportSave(this.content, this.store); }
+  exportText(): string { return this.saveFailed ? encodeSave(this.content, this.game) : exportSave(this.content, this.store); }
 
   download(text: string = this.exportText(), name = 'superdungeon-save.json'): void {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));

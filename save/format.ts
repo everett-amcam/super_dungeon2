@@ -6,7 +6,8 @@
 import { z } from 'zod';
 import type { Content } from '../engine/content';
 import { fitsSlot, proficiencyOf, SLOTS, wornItems } from '../engine/gear';
-import type { Game } from '../engine/run';
+import { numberScale } from '../engine/stats';
+import { sizeWave, type Game } from '../engine/run';
 
 export const SAVE_FORMAT = 'superdungeon-save';
 export const SAVE_VERSION = 1;
@@ -51,11 +52,25 @@ const run = z.strictObject({
 });
 const saveFile = z.strictObject({
   format: z.literal(SAVE_FORMAT), version: z.literal(SAVE_VERSION),
+  /** The numberScale in combat.json when this was written. Saves from before it existed have none, and their HP is unscaled. */
+  numberScale: z.strictObject({ base: z.number().positive(), perWave: z.number().nonnegative() }).optional(),
   game: z.strictObject({ stash: items, fallen: z.strictObject({ wave: z.number().int().positive(), items }).nullable(), run: run.nullable() }),
 });
 
-export function encodeSave(game: Game): string {
-  return JSON.stringify({ format: SAVE_FORMAT, version: SAVE_VERSION, game });
+export function encodeSave(content: Content, game: Game): string {
+  return JSON.stringify({ format: SAVE_FORMAT, version: SAVE_VERSION, numberScale: content.combat.numberScale, game });
+}
+
+/** Moves a run's HP from the size it was saved at to the size the game uses now, so a fight in progress goes on with the same shares. */
+function resize(content: Content, game: Game, saved: { base: number; perWave: number }): void {
+  const now = content.combat.numberScale, { run } = game;
+  if (!run || (saved.base === now.base && saved.perWave === now.perWave)) return;
+  const grow = (actors: { hp: number; maxHp: number }[], wave: number): void => {
+    const by = numberScale(content.combat, wave) / numberScale({ numberScale: saved }, wave);
+    for (const a of actors) { a.maxHp = Math.max(1, Math.round(a.maxHp * by)); a.hp = a.hp > 0 ? Math.min(a.maxHp, Math.max(1, Math.round(a.hp * by))) : 0; }
+  };
+  grow(run.party, sizeWave(run));
+  if (run.battle) grow([...run.battle.party, ...run.battle.enemies], run.battle.wave);
 }
 
 /** Reads a save. Throws with a plain reason if the text is not a save this game can continue. */
@@ -70,6 +85,7 @@ export function decodeSave(content: Content, text: string): Game {
   const game = parsed.data.game as Game;
   const problem = problemWith(content, game);
   if (problem) throw new Error(`This save does not match the game's data: ${problem}`);
+  resize(content, game, parsed.data.numberScale ?? { base: 1, perWave: 0 });
   return game;
 }
 
