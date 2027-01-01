@@ -13,6 +13,62 @@
     {
       "slot": "mainHand",
       "category": "simple",
+      "family": "mace",
+      "twoHanded": false,
+      "id": "simple-club",
+      "name": "Simple Club",
+      "rarity": "common",
+      "band": [1, 2],
+      "starter": true,
+      "bonuses": {"str": 1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "dagger",
+      "twoHanded": false,
+      "id": "simple-knife",
+      "name": "Simple Knife",
+      "rarity": "common",
+      "band": [1, 2],
+      "starter": true,
+      "bonuses": {"str": 1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
+      "family": "staff",
+      "twoHanded": true,
+      "id": "simple-rod",
+      "name": "Simple Rod",
+      "rarity": "common",
+      "band": [1, 2],
+      "starter": true,
+      "bonuses": {"int": 1}
+    },
+    {
+      "slot": "armor",
+      "category": "light",
+      "id": "simple-robe",
+      "name": "Simple Robe",
+      "rarity": "common",
+      "band": [1, 2],
+      "starter": true,
+      "bonuses": {"mnd": 1}
+    },
+    {
+      "slot": "armor",
+      "category": "medium",
+      "id": "simple-tunic",
+      "name": "Simple Tunic",
+      "rarity": "common",
+      "band": [1, 2],
+      "starter": true,
+      "bonuses": {"def": 1}
+    },
+    {
+      "slot": "mainHand",
+      "category": "simple",
       "family": "dagger",
       "twoHanded": false,
       "id": "kitchen-shiv",

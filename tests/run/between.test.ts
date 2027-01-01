@@ -72,7 +72,7 @@ describe('rewards', () => {
     // Find an option someone can wear, and wear it on the spot.
     const worn = options.flatMap((option) => runOf(game).party.map((m) => { try { return act(easy, game, { type: 'take-reward', option, equip: { character: m.id } }).game; } catch { return undefined; } })).find((g) => g !== undefined)!;
     expect(worn.stash).toEqual([]);
-    expect(Object.values(runOf(worn).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null)).toHaveLength(1);
+    expect(Object.values(runOf(worn).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null && !find(content.items, id).starter)).toHaveLength(1);
     expect(runOf(worn).phase).toBe('camp');
   });
 
@@ -156,7 +156,7 @@ describe('the Tavern', () => {
     expect(level).toBe(wavesPerWorld + 1);
     const changed = act(content, game, { type: 'change-class', character: 'green', classId: 'monk' }).game;
     const monk = createParty(content, ['monk', 'monk', 'monk', 'monk'], level)[2]!;
-    expect(hero(changed, 'green')).toEqual({ ...monk, id: 'green' });
+    expect(hero(changed, 'green')).toEqual({ ...monk, mnd: monk.mnd + find(content.items, 'simple-robe').bonuses.mnd! });   // The robe still fits. The rod does not.
     expect(() => act(content, game, { type: 'change-class', character: 'green', classId: 'knight' })).toThrow();
   });
 

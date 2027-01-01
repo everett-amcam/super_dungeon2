@@ -12,6 +12,7 @@ const file = <T extends z.ZodRawShape>(shape: T) => z.strictObject({ provisional
 
 // --- Equipment categories ---
 export const weaponCategory = z.enum(['simple', 'martial']);
+export const weaponFamily = z.enum(['dagger', 'mace', 'staff', 'claws', 'sword', 'axe', 'spear']);
 export const armorCategory = z.enum(['light', 'medium', 'heavy']);
 export const headCategory = z.enum(['circlet', 'hood', 'helm']);
 export const offHandCategory = z.enum(['shield', 'focus']);
@@ -26,12 +27,21 @@ export const classDef = z.strictObject({
   commands: z.array(id).min(1),
   special: id,
   baseStats: fourStats(z.number().int().positive()),
+  /** Starter items that fill these slots when the party sets out with them empty. Of the weapons, the first that leaves the off hand alone. */
+  starting: z.strictObject({ mainHand: z.array(id).min(1), armor: id }),
   /** Gain per level as a repeating cycle starting at level 1: [1, 2] is +1 on odd levels, +2 on even. */
   statGain: fourStats(gainCycle),
   /** Maximum HP is base + perLevel x level. */
   hp: z.strictObject({ base: positive, perLevel: positive }),
   mp: z.strictObject({ base: nonNegative, perLevel: nonNegative, compoundRate: z.number().min(1), cap: nonNegative }),
   abilities: z.array(z.strictObject({ id, level: z.number().int().min(1) })),
+  /** For a class built around what it wears. */
+  gear: z.strictObject({
+    /** Multiplies every bonus worn items give. */
+    bonusMultiplier: positive,
+    /** Whether worn items grant the Skills in abilities.json. */
+    grantsSkills: z.boolean(),
+  }).optional(),
 });
 export type ClassDef = z.infer<typeof classDef>;
 export const classesFile = file({ classes: z.array(classDef) });
@@ -64,7 +74,19 @@ export const damageEffect = z.strictObject({
   poison: z.strictObject(poison).optional(),
   /** Heals the attacker for this share of the damage. */
   healShare: positive.optional(),
+  /** What a physical hit attacks with, if not STR. The target still defends with DEF. */
+  offense: z.enum(['higher-of-str-int', 'str-plus-int']).optional(),
+  /** Counts the STR of the weapon in the main hand this many times in all. It is already in STR once. */
+  weaponStrMultiplier: z.number().min(1).optional(),
+  /** The share of the target's DEF that is ignored. */
+  defIgnored: share.optional(),
+  /** Multiplies the damage to a target with any condition on it. */
+  afflictedMultiplier: positive.optional(),
+  /** Loses this share of the hit again at the end of each round. */
+  bleed: z.strictObject({ turns, damageShare: share }).optional(),
+  slow: z.strictObject({ chance: share, turns, bossImmune: z.boolean().optional() }).optional(),
 }).refine((e) => (e.formula === 'spell') === (e.tier !== undefined), 'a spell needs a tier and nothing else has one')
+  .refine((e) => e.formula === 'physical' || (e.offense ?? e.weaponStrMultiplier ?? e.defIgnored) === undefined, 'only physical damage can change how STR and DEF count')
   .refine((e) => (e.to === 'random-enemy') === (e.hits !== undefined), 'random hits need a count and nothing else has one');
 export type DamageEffect = z.infer<typeof damageEffect>;
 
@@ -86,6 +108,8 @@ export const effect = z.union([
   z.strictObject({ do: z.literal('challenge'), to: z.literal('chosen') }),
   /** Takes the form and acts in it at once. */
   z.strictObject({ do: z.literal('form'), form: id }),
+  /** Uses every Skill the user's gear grants, for free. One that helps an ally picks the most wounded. */
+  z.strictObject({ do: z.literal('use-skills') }),
 ]);
 export type Effect = z.infer<typeof effect>;
 
@@ -101,14 +125,14 @@ export const auraEffect = z.strictObject({
 
 export const ability = z.strictObject({
   id, name: z.string(),
-  kind: z.enum(['command', 'spell', 'prayer', 'art', 'spellblade', 'rally', 'form', 'aura', 'special', 'form-move']),
+  kind: z.enum(['command', 'spell', 'prayer', 'art', 'spellblade', 'rally', 'form', 'aura', 'special', 'form-move', 'skill']),
   /** What the player picks. Only enemy, ally, ko-ally and any-ally need a choice. The rest describe the reach. */
   target: z.enum(['enemy', 'all-enemies', 'random-enemies', 'ally', 'ko-ally', 'any-ally', 'party', 'self']),
   mpCost: nonNegative,
   priority: z.enum(['special', 'always-first', 'normal', 'always-last']),
   tier: z.number().int().positive().optional(),
   element: element.optional(),
-  /** Takes hold when the command is chosen and lasts the round. */
+  /** Takes hold when the command is chosen (or when Kitchen Sink gets to it) and lasts the round. */
   stance: z.enum(['rage', 'guard']).optional(),
   /** The plain Attack: a full limit gauge replaces it, and Challenge doubles it. */
   basicAttack: z.literal(true).optional(),
@@ -131,11 +155,19 @@ export const form = z.strictObject({
 }).refine((f) => Math.abs(f.moves.reduce((sum, m) => sum + m.chance, 0) - 1) < 1e-9, 'move chances must add up to 1');
 export type Form = z.infer<typeof form>;
 
+/** One thing worn: an item in this slot that matches everything given. */
+const wornItem = z.strictObject({ slot, category: z.union([weaponCategory, armorCategory, headCategory, offHandCategory]).optional(), family: weaponFamily.optional(), twoHanded: z.boolean().optional() });
+/** Wearing all of these at once grants the Skill, to a class whose gear grants Skills. */
+export const gearSkill = z.strictObject({ skill: id, worn: z.array(wornItem).min(1) });
+export type GearSkill = z.infer<typeof gearSkill>;
+
 export const abilitiesFile = file({
   /** Always available to a class that lists them. */
   commands: z.array(ability),
   /** Learned at a level. */
   abilities: z.array(ability),
+  /** Granted by worn gear. */
+  skills: z.array(ability), gearSkills: z.array(gearSkill),
   specials: z.array(ability), formMoves: z.array(ability), forms: z.array(form),
 });
 
@@ -315,9 +347,11 @@ const common = {
   band: z.tuple([wave, wave]).refine(([a, b]) => a < b, 'band must run from low to high'),
   bonuses: bonuses.refine((b) => Object.keys(b).length > 0, 'an item needs at least one bonus'),
   passive: passive.optional(),
+  /** Given out to fill an empty slot. Never offered, stashed or dropped: it is gone once taken off. */
+  starter: z.literal(true).optional(),
 };
 export const item = z.discriminatedUnion('slot', [
-  z.strictObject({ slot: z.literal('mainHand'), category: weaponCategory, family: z.enum(['dagger', 'mace', 'staff', 'claws', 'sword', 'axe', 'spear']), twoHanded: z.boolean(), ...common }),
+  z.strictObject({ slot: z.literal('mainHand'), category: weaponCategory, family: weaponFamily, twoHanded: z.boolean(), ...common }),
   z.strictObject({ slot: z.literal('offHand'), category: offHandCategory, ...common }),
   z.strictObject({ slot: z.literal('armor'), category: armorCategory, ...common }),
   z.strictObject({ slot: z.literal('head'), category: headCategory, ...common }),

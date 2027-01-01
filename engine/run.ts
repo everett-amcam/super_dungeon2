@@ -7,7 +7,7 @@
  */
 import { resolveRound, startBattle } from './battle';
 import { find, type Content } from './content';
-import { emptyEquipment, gearBonuses, shed, wear, wornItems, type Equipment, type Slot } from './gear';
+import { emptyEquipment, gearBonuses, kitOf, isStarter, shed, startersFor, wear, wornItems, type Equipment, type Slot } from './gear';
 import { CHARACTERS, changeClass, createParty, levelUpParty, recoverParty, refit, restoreParty } from './party';
 import { Rng, type RngState } from './rng';
 import type { BattleEvent, BattleState, Command, PartyMember } from './types';
@@ -113,7 +113,7 @@ function draw<T>(rng: Rng, pool: readonly T[], count: number): T[] {
 }
 
 /** The items a gear offer at this wave draws from: those whose band includes it. */
-export const itemsInBand = (content: Content, wave: number): string[] => content.items.filter((i) => i.band[0] <= wave && wave <= i.band[1]).map((i) => i.id);
+export const itemsInBand = (content: Content, wave: number): string[] => content.items.filter((i) => !i.starter && i.band[0] <= wave && wave <= i.band[1]).map((i) => i.id);
 
 /** What clearing a wave offers: the consumables that come up this time, gear on a gear wave, and several gear offers from further ahead after a boss. */
 export function offersFor(content: Content, wave: number, rng: Rng): Offer[] {
@@ -162,14 +162,24 @@ function refitMember({ content, run, events }: Ctx, character: string): void {
   const rested = classChangeOpen(run);
   run.party = run.party.map((m) => {
     if (m.id !== character) return m;
-    const fitted = refit(content, m, gearBonuses(content, equipment), sizeWave(run));
+    const fitted = refit(content, m, gearBonuses(content, equipment, m.classId), sizeWave(run), kitOf(content, equipment, m.classId));
     return rested ? { ...fitted, hp: fitted.maxHp, mp: fitted.maxMp } : fitted;
   });
   events.push({ type: 'equipment', character, equipment: { ...equipment } });
 }
 
-/** Adds items to the stash and throws away the named ones. Fails if it still does not fit. */
-function settle({ content, game, events }: Ctx, incoming: readonly string[], discard: readonly string[] = []): void {
+/** Fills empty main hand and armor slots with the class's starter items. Called before a wave that starts from a full rest. */
+function outfit(ctx: Ctx): void {
+  for (const m of ctx.run.party) {
+    const equipment = gearOf(ctx.run, m.id), starters = startersFor(ctx.content, equipment, m.classId);
+    for (const { slot, item } of starters) wear(ctx.content, equipment, m.classId, item, slot);
+    if (starters.length) refitMember(ctx, m.id);
+  }
+}
+
+/** Adds items to the stash and throws away the named ones. Starter items vanish instead. Fails if it still does not fit. */
+function settle({ content, game, events }: Ctx, arriving: readonly string[], discard: readonly string[] = []): void {
+  const incoming = arriving.filter((id) => !isStarter(content, id));
   const pool = [...game.stash, ...incoming];
   for (const id of discard) {
     const at = pool.lastIndexOf(id);
@@ -182,10 +192,11 @@ function settle({ content, game, events }: Ctx, incoming: readonly string[], dis
   if (incoming.length || discard.length) events.push({ type: 'stash', added: [...incoming], discarded: [...discard] });
 }
 
+/** Undresses the party and returns what is worth keeping track of: everything but starter items. */
 function stripGear(ctx: Ctx): string[] {
   const items = CHARACTERS.flatMap((id) => wornItems(gearOf(ctx.run, id)));
   for (const id of CHARACTERS) { ctx.run.equipment[id] = emptyEquipment(); if (items.length) refitMember(ctx, id); }
-  return items;
+  return items.filter((id) => !isStarter(ctx.content, id));
 }
 
 /** Everything worn falls at this wave. Whatever an earlier party left is gone for good. */
@@ -230,7 +241,7 @@ function showOffer(ctx: Ctx): void {
 
 function waveWon(ctx: Ctx): void {
   const { content, game, run, events } = ctx;
-  const levelled = levelUpParty(content, run.party, run.wave + 1, (id) => gearBonuses(content, gearOf(run, id)));
+  const levelled = levelUpParty(content, run.party, run.wave + 1, (id) => gearBonuses(content, gearOf(run, id), find(run.party, id).classId));
   run.party = levelled.party;
   events.push(...levelled.events, { type: 'wave-cleared', wave: run.wave });
   const rng = Rng.fromState(run.lootRng);
@@ -253,6 +264,7 @@ export function act(content: Content, before: Game, action: RunAction): Step {
   switch (action.type) {
     case 'next-wave': {
       need(run, run.phase === 'start' || run.phase === 'camp' || run.phase === 'tavern', 'start a wave');
+      if (classChangeOpen(run)) outfit(ctx);
       run.wave += 1;
       run.phase = 'battle';
       run.tentPitched = false;
@@ -335,7 +347,7 @@ export function act(content: Content, before: Game, action: RunAction): Step {
       need(run, classChangeOpen(run), 'change class');
       find(content.classes, action.classId);
       const equipment = gearOf(run, action.character), off = shed(content, equipment, action.classId);
-      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment), sizeWave(run)) : m));
+      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment, action.classId), sizeWave(run), kitOf(content, equipment, action.classId)) : m));
       events.push({ type: 'class-change', character: action.character, classId: action.classId });
       if (off.length) events.push({ type: 'equipment', character: action.character, equipment: { ...equipment } });
       settle(ctx, off, action.discard);

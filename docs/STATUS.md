@@ -1,5 +1,9 @@
 # Status
 
+**2027-01-01 (latest):** Every class has starting gear (`starting` in `data/classes.json`), on the same branch. The run layer puts it on in `outfit`, before a wave that follows a full rest, and the simulator's party wears it too. Details are P-35.
+
+**2027-01-01 (later):** The Adventurer, the tenth class, is built on branch `adventurer-class` and **not merged**. Rett has not seen it play yet. Its rules are in `docs/SPEC.md`, its open numbers are P-34, and its simulation is `docs/tables/adventurer.md` (`npx tsx sim/adventurer.ts`). Gear reaches battle as `kit` on a party member: the Skills it grants and the weapon's STR. To add a Skill, add it to `skills` and say what grants it in `gearSkills`, both in `data/abilities.json`.
+
 **2027-01-01:** Published to `main` with Rett's yes, together with Spells at +25%: HP, damage and healing grow to x3 by wave 90, and common enemies in worlds 4 to 6 last longer (`docs/DECISIONS.md`, Confirmed). Formulas and curves in `engine/damage.ts` and `engine/stats.ts` stay unscaled. `numberScale` is applied where a combatant is made (`statsWith`, `createEnemies`) and where a formula's result becomes HP (`effects.ts`). A save records its scale and is converted on loading.
 
 **2026-12-31 (later):** Rett raised all player Spell damage by 25%, Spellblade excluded (`docs/DECISIONS.md`, Confirmed).
@@ -50,6 +54,7 @@ npm run build      # the site, in dist/
 | `save/format.ts`, `save/store.ts` | The save file and its checks, autosave, load, export and import. Outside `engine/` because it uses Zod and storage |
 | `sim/policy.ts`, `camp.ts`, `run.ts` | The scripted player in battle and between waves, and a 90-wave run |
 | `sim/report.ts`, `collect.ts`, `usage.ts` | The simulator (`npm run sim`), its tallies, and a check on what the scripted player does |
+| `sim/geared-run.ts`, `geared.ts`, `adventurer.ts` | A run that wears gear, its summary by world, and every class compared in the same seat |
 | `sim/survey.ts` | The phase 2 survey |
 | `sim/` (the rest) | Table generator, HP fitting, gear sums, recorded numbers from the original game |
 | `tests/run/` | Gear, rewards, Tent, Tavern, and the phase 4 exit test. `helpers.ts` has a scripted player for the run layer |
@@ -77,7 +82,7 @@ npm run build      # the site, in dist/
 - `run.phase` says what the screen is: `start`, `battle`, `recovery`, `reward`, `camp`, `tavern`, `victory` or `over`. After a won battle come the level-up, the recovery screen if a fallen party's gear lies at that wave, each reward offer in turn, then a camp, or the Tavern after a boss.
 - Actions: `next-wave`, `round` (the battle commands), `recover`, `take-reward`, `pitch-tent`, `equip`, `unequip`, `discard`, `change-class`, `finish` and `abandon`. Anything that could overflow the stash takes a `discard` list.
 - `stashOpen(run)` and `classChangeOpen(run)` say what the screen may offer. `slotsFor` in `engine/gear.ts` says where a class can put an item.
-- A character's stats in `run.party` already include gear. Combat reads them as before and knows nothing about items.
+- A character's stats in `run.party` already include gear. Combat reads them as before. All it knows about items is `kit`, for a class whose gear grants Skills.
 - Battle rolls and offer rolls are separate, and both are in the save. A run that leaves its gear in the stash plays exactly as the simulator does, and a test holds the two together.
 - After every `act`, call `autosave(content, store, game)`. The rule in `data/run.json` is to save every time, so a player who leaves comes back to the same moment, mid-fight included. In the browser `store` is `localStorage`. Leaving needs no action. `abandon` is the deliberate quit that drops the gear.
 
@@ -117,7 +122,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 ## Not done
 
 - The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-04 and S-05 in `DECISIONS.md`.
-- The simulator still has no gear and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
+- The simulator wears starter items only and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
 - The scripted player uses a Special as soon as it is ready, never Guards, and never stalls to heal (S-04).
 - Item passives are named with amounts only. Nothing reads them. Stat bonuses do reach combat.
 - Offers are not weighted by rarity or filtered by party (P-26).

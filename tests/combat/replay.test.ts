@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../data/index';
 import { resolveRound, startBattle } from '../../engine/battle';
+import { find } from '../../engine/content';
 import type { Spawn } from '../../engine/enemies';
 import { spawnsForWave } from '../../engine/enemies';
 import { createParty, levelUpParty, restoreParty } from '../../engine/party';
 import { Rng } from '../../engine/rng';
 import type { BattleEvent, BattleState } from '../../engine/types';
 import { randomPolicy, steadyPolicy } from '../../sim/policy';
-import { playRun, type RunOptions } from '../../sim/run';
+import { playRun, startingParty, type RunOptions } from '../../sim/run';
 import { testContent } from './helpers';
 
 /**
@@ -42,7 +43,8 @@ describe('exit test for phase 2: a scripted 90-wave run', () => {
   it('replays identically from the seed and the recorded commands, saved and reloaded after every round', () => {
     const reload = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
     const events: BattleEvent[] = [], recorded = reload(first.commands);
-    let party = createParty(content, run.classIds), rng = Rng.fromSeed(run.seed).state(), next = 0;
+    const { party: fresh, bonusesOf } = startingParty(content, run.classIds);
+    let party = fresh, rng = Rng.fromSeed(run.seed).state(), next = 0;
     for (let wave = 1; wave <= 90; wave++) {
       let state = reload(startBattle(content, party, wave, rng));
       while (state.outcome === 'ongoing') {
@@ -51,7 +53,7 @@ describe('exit test for phase 2: a scripted 90-wave run', () => {
         state = reload(result.state);
       }
       rng = state.rng;
-      const levelled = levelUpParty(content, state.party, state.wave + 1);
+      const levelled = levelUpParty(content, state.party, state.wave + 1, bonusesOf);
       events.push(...levelled.events);
       party = restoreParty(levelled.party).map((p, i) => (wave % 15 === 0 ? p : { ...p, gauge: levelled.party[i]!.gauge, aura: levelled.party[i]!.aura }));
     }
@@ -105,6 +107,7 @@ describe('random play', () => {
       const pool: Spawn[] = [...wild.enemies.filter((e) => e.archetype !== 'boss').flatMap((e) => (wild.elite.baseArchetypes.includes(e.archetype) ? [{ enemy: e.id }, { enemy: e.id, elite: true }] : [{ enemy: e.id }]))];
       const spawns = rng.chance(0.2) ? spawnsForWave(wild, 15 * (1 + rng.int(6))) : Array.from({ length: 1 + rng.int(4) }, () => rng.pick(pool));
       const party = createParty(wild, Array.from({ length: 4 }, () => rng.pick(wild.classes).id), level);
+      for (const p of party) if (find(wild.classes, p.classId).gear) p.kit = { skills: wild.skills.filter(() => rng.chance(0.3)).map((s) => s.id), weaponStr: rng.int(40) };
       for (const p of party) if (rng.chance(0.4)) p.gauge = 100;
       // Sometimes start with characters already down, as after a hard wave.
       if (rng.chance(0.3)) party.slice(1).forEach((p) => { if (rng.chance(0.5)) Object.assign(p, { hp: 0, gauge: 0 }); });

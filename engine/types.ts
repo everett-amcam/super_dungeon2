@@ -16,6 +16,8 @@ export type Status =
   | { type: 'lifelink'; turns: number; share: number }
   | { type: 'poison'; turns: number; maxHpShare: number }
   | { type: 'slow'; turns: number }
+  /** Loses `amount` HP at the end of each round. */
+  | { type: 'bleed'; turns: number; amount: number }
   | { type: 'stat-down'; turns: number; stat: StatKey; share: number };
 export type StatusType = Status['type'];
 export type Stance = 'rage' | 'guard';
@@ -34,6 +36,9 @@ interface ActorBase {
   statuses: Status[];
 }
 
+/** `weaponStr` is the part of STR that comes from the weapon in the main hand. */
+export interface Kit { skills: string[]; weaponStr: number }
+
 export interface PartyMember extends ActorBase {
   side: 'party';
   classId: string;
@@ -48,6 +53,8 @@ export interface PartyMember extends ActorBase {
   challengeRounds?: number;
   /** While in a form the player gives no commands. */
   form: { id: string; actionsLeft: number } | null;
+  /** What worn gear gives beyond stats. Only for a class whose gear grants Skills. */
+  kit?: Kit;
 }
 
 export interface Enemy extends ActorBase {
@@ -78,7 +85,7 @@ export interface Command {
   target?: string;
 }
 
-export type DamageKind = 'physical' | 'magic' | 'breath' | 'poison';
+export type DamageKind = 'physical' | 'magic' | 'breath' | 'poison' | 'bleed';
 
 /** What happened, in order. `hp`, `mp` and `gauge` are the values afterwards. */
 export type BattleEvent =

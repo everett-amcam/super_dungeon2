@@ -76,6 +76,18 @@ Confirmed by Rett on 2027-01-01, by choosing "Publish both" after seeing the res
 - **One scale for the size of the numbers (was P-32).** In Rett's words: "let's scale the numbers up a bit across the board". All HP, damage and healing at a wave, on both sides, is multiplied by 1 + 0.0225 x (wave - 1): x1 at wave 1, x2 near wave 45, x3 at wave 90. It is `numberScale` in `data/combat.json`. STR, DEF, INT, MND and MP keep their numbers, and hits to kill and shares of maximum HP stay as they were. HP from gear grows too. Wounds keep their share as the scale grows between waves. A save from before the scale is converted when it loads, in the middle of a fight included. Effect: `docs/NUMBERS.md`, "Bigger numbers".
 - **Longer late waves (was P-33).** In Rett's words: "have later waves last a bit longer". Common enemy HP in worlds 4, 5 and 6 is multiplied by 1.75, 2.75 and 4, replacing the 1.25, 1.5 and 1.75 above. Bruisers get 1.75, 2.5 and 3, so that none has more HP than the King in Yellow. Common enemies do 5%, 5% and 10% less damage in those worlds, because an extra round is also an extra round of hits. Bosses are unchanged. The numbers are `hpByWorld` and `damageByWorld` in `data/enemies.json`. Effect: `docs/NUMBERS.md`, "Longer late waves".
 
+Confirmed by Rett on 2027-01-01, in the project chat:
+
+- **The Adventurer, a tenth and final class.** All-around stats with weaker growth, twice the stat bonus from items, any item, and Skills that depend on what is worn and cost MP. Rett wrote Bonk!, Wound, Smash, Shield Slam, Steam Jet, Winter Wind, Thunderfury, Vampire and Cure.
+- **One Skill per item.** "I like one skill per button." Thunderfury is the exception: a bonus for wearing a staff and a circlet together.
+- **Smash and Vampire.** "Let's meet halfway on smash, and keep vampire as is." Halfway between x4 and x8 is read as the weapon's STR counted six times in all. Vampire is x1.25 with INT + STR, healing 100%.
+- **The Special is Kitchen Sink**, and uses every equipped Skill at once.
+- **Weapon families have their own Skills** ("I really like your suggestions!"). The dagger's Skill is not called Backstab, because that is the Thief's ability. Its new name is in P-34.
+
+Confirmed by Rett on 2027-01-01, for every class:
+
+- **Starting gear.** Shaman, Sorceress and Bishop start with a Simple Robe (+1 MND) and a Simple Rod, a two-handed staff (+1 INT). Everyone else starts with a Simple Tunic (+1 DEF) and a Simple Club or Simple Knife (+1 STR each). Gear from the stash goes on first: "Main Hand and Armor slots left empty get filled with the defaults I outlined." Effect: `docs/NUMBERS.md`, "Starting gear". Details are P-35.
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -109,11 +121,12 @@ In `data/proficiencies.json`. Head categories: circlet, hood, helm. "Two-handed"
 | Monk | Simple | No | Second weapon | Light, medium | Hood |
 | Sylvan | Simple | Yes | Focus | Light, medium | Circlet, hood |
 | Paladin | Simple, martial | Yes | Shield | Medium, heavy | Helm |
+| Adventurer | Simple, martial | Yes | Second weapon, shield, focus | Any | Any |
 
-Only the Valkyrie and Paladin wear heavy armor, so plate stays tied to the two shield-bearers.
+Of the first nine, only the Valkyrie and Paladin wear heavy armor, so plate stays tied to the two shield-bearers.
 
 ### P-08 Dual wield
-Barbarian, Ninja and Monk. An off-hand weapon adds half its stats, rounded down, and never an extra attack. A second attack would double damage and stack with Fury. Half stats make two one-handed weapons about equal to one two-handed weapon.
+Barbarian, Ninja, Monk and Adventurer. An off-hand weapon adds half its stats, rounded down, and never an extra attack. A second attack would double damage and stack with Fury. Half stats make two one-handed weapons about equal to one two-handed weapon.
 
 ### P-10 Item list and stat budget
 75 items in six overlapping wave bands, in `data/items.json`. An item's points scale with the middle of its band and its slot. Rare items give up a quarter of their points for a passive. The names, the passives and the 12 passive kinds are all drafts, and no passive is implemented.
@@ -225,6 +238,32 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
 - **The Arena** is not in this build (still open below).
+
+### P-34 The Adventurer's numbers and details
+In `data/classes.json`, and `skills` and `gearSkills` in `data/abilities.json`. Effect: `docs/tables/adventurer.md`.
+
+- **Stats.** 6 in everything and +1 a level, HP 20 + 18 a level, MP as the Valkyrie's but 5 higher at the start.
+- **The name Exploit** for the dagger's Skill. It does x0.8, or x1.6 to a target with any condition.
+- **MP costs**, from 4 for Bonk! to 60 for Thunderfury.
+- **The Skills Claude proposed**, with all their numbers: Exploit, Shred, Skewer, Cleave, Flurry, Ambush, Headbutt, Second Wind and Brace.
+- **Amounts Rett left open.** Bonk! and Headbutt lower stats by 20%, as tier 2 spells do. "Two rounds" is 2 turns as every other status counts them: the round it lands in and 2 more.
+- **Bonk! attacks with STR or INT, whichever is higher**, because some maces give only INT.
+- **A second weapon gives Flurry**, not its own family's Skill. Its bonus is halved as for everyone (P-08), then doubled.
+- **Everything doubles**, maximum HP and MP from gear included.
+- **Wound** bleeds for the same amount each time. A new Wound replaces the old bleed and keeps the larger amount.
+- **Physical Skills work like other physical attacks** with Empower, Fury and Lifelink. Steam Jet, Winter Wind and Thunderfury work like Spells, with their 25%.
+- **Winter Wind** hits every enemy and heals one chosen ally.
+- **Kitchen Sink** asks for one enemy. Attacks go there, or to another enemy once it falls. Heals go to the most wounded ally. It costs no MP. With no gear at all there is nothing to use, so the plain Attack stays.
+- **Starting gear** is now the same rule as for everyone: see P-35.
+
+### P-35 Starter gear details
+Who starts with what is confirmed above. `starting` in `data/classes.json`, `engine/gear.ts` and `engine/run.ts`. These points are not confirmed:
+
+- **Club or Knife.** Every class that gets one can use both, so it was split by flavour: Ninja and Sylvan have the Knife, and Barbarian, Valkyrie, Monk, Paladin and Adventurer have the Club, which keeps Bonk! as the Adventurer's first Skill.
+- **The Tunic is medium armor and the Robe light**, because those are the kinds every class that gets one can wear. So an Adventurer also starts with Second Wind.
+- **A full off hand.** The Rod needs both hands. A caster who sets out with a shield or focus and no weapon gets a Simple Club, and keeps what the off hand holds.
+- **Starter items vanish when taken off**, and are never stashed, dropped by a fallen party or offered. Otherwise every run would push up to eight of them into a 16-slot stash.
+- **The Tavern does the same.** Leaving it with an empty Main Hand or Armor slot fills that slot, so a character who changed class is not left bare.
 
 ## Open
 

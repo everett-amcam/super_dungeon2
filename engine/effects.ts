@@ -21,6 +21,8 @@ export const actorById = (state: BattleState, id: string): Actor | undefined => 
 const statusOf = <T extends Status['type']>(actor: Actor, type: T): Extract<Status, { type: T }> | undefined =>
   actor.statuses.find((s): s is Extract<Status, { type: T }> => s.type === type);
 export const isSlowed = (actor: Actor): boolean => statusOf(actor, 'slow') !== undefined;
+/** Whether anything harmful is on the actor. */
+const afflicted = (actor: Actor): boolean => actor.statuses.some((s) => s.type === 'poison' || s.type === 'slow' || s.type === 'bleed' || s.type === 'stat-down');
 export const formOf = (content: Content, actor: Actor): Form | undefined =>
   actor.side === 'party' && actor.form ? find(content.forms, actor.form.id) : undefined;
 
@@ -32,10 +34,10 @@ function activeAuras(r: Round) {
   return [...ids].map((id) => find(r.content.actions, id).aura ?? {});
 }
 
-/** Auras raise the stat first. A stat drop then takes its share of the raised value, rounded up. */
-export function currentStat(r: Round, actor: Actor, stat: StatKey): number {
+/** `extra` is added to the plain stat. Auras raise the stat first. A stat drop then takes its share of the raised value, rounded up. */
+export function currentStat(r: Round, actor: Actor, stat: StatKey, extra = 0): number {
   const raise = actor.side === 'party' ? activeAuras(r).reduce((sum, a) => sum + (a.statIncrease?.[stat] ?? 0), 0) : 0;
-  const raised = roundClean(actor[stat] * (1 + raise));
+  const raised = roundClean((actor[stat] + extra) * (1 + raise));
   const drop = actor.statuses.find((s) => s.type === 'stat-down' && s.stat === stat);
   return drop?.type === 'stat-down' ? raised - Math.ceil(Number((raised * drop.share).toFixed(6))) : raised;
 }
@@ -144,7 +146,7 @@ const poisonTick = (r: Round, target: Actor, maxHpShare: number): number => hurt
 
 // --- Statuses ---
 
-/** Poison and Slow do not stack or refresh. Empower keeps the higher rank. Fury and Lifelink refresh. */
+/** Poison and Slow do not stack or refresh. A new bleed replaces the old one and keeps the larger amount. Empower keeps the higher rank. Fury and Lifelink refresh. */
 function addStatus(r: Round, target: Actor, status: Status): void {
   if (!alive(target)) return;
   const same = target.statuses.find((s) => s.type === status.type && (s.type !== 'stat-down' || status.type !== 'stat-down' || s.stat === status.stat));
@@ -153,6 +155,7 @@ function addStatus(r: Round, target: Actor, status: Status): void {
       || (status.type === 'stat-down' && r.content.combat.statDownReapplied[target.side] === 'keep')
       || (status.type === 'empower' && same.type === 'empower' && same.rank > status.rank);
     if (refused) { r.events.push({ type: 'resisted', target: target.id, status: status.type }); return; }
+    if (status.type === 'bleed' && same.type === 'bleed') status = { ...status, amount: Math.max(status.amount, same.amount) };
     target.statuses = target.statuses.filter((s) => s !== same);
   }
   // The list stays in order of age, which Restore relies on.
@@ -167,13 +170,15 @@ function tryStatus(r: Round, target: Actor, chance: number, status: Status): voi
 }
 
 export function tickStatuses(r: Round, actor: Actor): void {
-  let poison: number | undefined;
+  let poison: number | undefined, bleed: number | undefined;
   for (const status of [...actor.statuses]) {
     status.turns--;
     if (status.turns < 0) endStatus(r, actor, status);
     else if (status.type === 'poison') poison = status.maxHpShare;
+    else if (status.type === 'bleed') bleed = status.amount;
   }
   if (poison !== undefined) poisonTick(r, actor, poison);
+  if (bleed !== undefined && alive(actor)) hurt(r, null, actor, bleed, 1, 'bleed');
 }
 
 // --- Hits by the party ---
@@ -185,14 +190,19 @@ function offense(r: Round, attacker: PartyMember, target: Actor, effect: DamageE
   const empower = rank === undefined ? 1 : combat.empowerMultiplier[rank - 1] ?? 1;
   const rage = attacker.stance === 'rage' && !furyHit ? combat.rage.damageMultiplier : 1;
   const challenge = basicAttack && attacker.challenge === target.id ? combat.challenge.attackDamage : 1;
-  return sizeNow(r) * effect.multiplier * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
+  const opening = effect.afflictedMultiplier !== undefined && afflicted(target) ? effect.afflictedMultiplier : 1;
+  return sizeNow(r) * effect.multiplier * opening * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
 }
 
-function formulaDamage(r: Round, attacker: Actor, target: Actor, effect: DamageEffect): number {
+function formulaDamage(r: Round, attacker: PartyMember, target: Actor, effect: DamageEffect): number {
   const { combat } = r.content;
   const a = fighting(r, attacker), t = fighting(r, target), roll = damageRoll(r);
   switch (effect.formula) {
-    case 'physical': return physicalDamage(a, t, roll, combat);
+    case 'physical': {
+      const str = currentStat(r, attacker, 'str', (attacker.kit?.weaponStr ?? 0) * ((effect.weaponStrMultiplier ?? 1) - 1));
+      const power = effect.offense === 'higher-of-str-int' ? Math.max(str, a.int) : effect.offense === 'str-plus-int' ? str + a.int : str;
+      return physicalDamage({ ...a, str: power }, { ...t, def: roundClean(t.def * (1 - (effect.defIgnored ?? 0))) }, roll, combat);
+    }
     case 'spellblade': return spellbladeDamage(a, t, roll, combat);
     case 'spell': {
       const power = combat.spellTierPower[String(effect.tier)];
@@ -207,6 +217,11 @@ function strike(r: Round, attacker: PartyMember, target: Actor, effect: DamageEf
   const amount = hurt(r, attacker, target, formulaDamage(r, attacker, target, effect), offense(r, attacker, target, effect, furyHit, basicAttack), kind);
   if (effect.statDown) for (const stat of effect.statDown.stats) addStatus(r, target, { type: 'stat-down', stat, share: effect.statDown.share, turns: effect.statDown.turns });
   if (effect.poison) tryStatus(r, target, effect.poison.chance, { type: 'poison', turns: effect.poison.turns, maxHpShare: effect.poison.maxHpShare });
+  if (effect.bleed) addStatus(r, target, { type: 'bleed', turns: effect.bleed.turns, amount: Math.max(r.content.combat.minDamage, roundClean(amount * effect.bleed.damageShare)) });
+  if (effect.slow) {
+    const immune = effect.slow.bossImmune && target.side === 'enemy' && find(r.content.enemies, target.enemyId).archetype === 'boss';
+    tryStatus(r, target, immune ? 0 : effect.slow.chance, { type: 'slow', turns: effect.slow.turns });
+  }
   const lifelink = kind === 'physical' ? statusOf(attacker, 'lifelink')?.share ?? 0 : 0;
   const drained = activeAuras(r).reduce((sum, a) => sum + (a.damageHealed ?? 0), lifelink + (effect.healShare ?? 0));
   if (drained > 0) heal(r, attacker, attacker, roundClean(amount * drained));
@@ -247,8 +262,8 @@ function targetsOf(r: Round, actor: PartyMember, to: EffectTarget, chosen: Actor
 
 export interface AbilityUse { actor: PartyMember; chosen: Actor | undefined; isPrayer: boolean; basicAttack: boolean }
 
-/** Applies every effect except "form", which the round handles because the new form acts at once. */
-export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, { do: 'form' }>): void {
+/** Applies every effect except the two that act again at once, which the round handles: taking a form, and using every Skill. */
+export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, { do: 'form' | 'use-skills' }>): void {
   const { actor, chosen } = use;
   if (effect.do === 'damage') { damage(r, actor, effect, chosen, use.basicAttack); return; }
   for (const target of targetsOf(r, actor, effect.to, chosen)) {

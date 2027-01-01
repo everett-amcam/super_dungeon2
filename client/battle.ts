@@ -154,7 +154,7 @@ export class BattleScreen {
 
   private abilityList(member: PartyMember, choices: Choice[], menu: Menu): HTMLElement {
     const { content } = this.app;
-    const learned = find(content.classes, member.classId).abilities.filter((a) => a.level <= member.level).map((a) => find(content.actions, a.id));
+    const learned = [...find(content.classes, member.classId).abilities.filter((a) => a.level <= member.level).map((a) => a.id), ...(member.kit?.skills ?? [])].map((id) => find(content.actions, id));
     const entry = (ability: Ability): HTMLElement => {
       const choice = choices.find((c) => c.ability.id === ability.id);
       const why = choice ? null : member.aura === ability.id ? 'already up' : ability.mpCost > member.mp ? 'not enough MP' : 'nobody to use it on';
@@ -273,7 +273,7 @@ export class BattleScreen {
       this.banner.textContent = e.outcome === 'won' ? 'Wave cleared' : 'The party has fallen';
       this.banner.classList.add('on');
     } else if (animate) {
-      if (e.type === 'damage') { this.flash(e.target, 'hurt'); this.float(e.target, String(e.amount), e.kind === 'poison' ? 'poison' : 'damage'); }
+      if (e.type === 'damage') { this.flash(e.target, 'hurt'); this.float(e.target, String(e.amount), e.kind === 'poison' || e.kind === 'bleed' ? 'poison' : 'damage'); }
       if (e.type === 'heal') this.float(e.target, `+${e.amount}`, 'heal');
       if (e.type === 'resisted') this.float(e.target, 'No effect', 'miss');
       if (e.type === 'status') { const b = statusBadge(this.app.content, e.status); this.float(e.target, b.short, b.tone); }

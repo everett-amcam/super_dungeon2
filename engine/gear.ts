@@ -1,5 +1,6 @@
-import type { Item, Proficiency } from '../data/schema';
+import type { GearSkill, Item, Proficiency } from '../data/schema';
 import { find, type Content } from './content';
+import type { Kit } from './types';
 
 export const SLOTS = ['mainHand', 'offHand', 'armor', 'head'] as const;
 export type Slot = (typeof SLOTS)[number];
@@ -37,17 +38,37 @@ export function fitsSlot(item: Item, slot: Slot, p: Proficiency): boolean {
 export const slotsFor = (item: Item, p: Proficiency): Slot[] =>
   [item.slot, ...SLOTS.filter((s) => s !== item.slot)].filter((slot) => fitsSlot(item, slot, p));
 
-/** What the worn items add. A weapon in the off hand counts for a share of its stats, rounded down. */
-export function gearBonuses(content: Content, equipment: Equipment): Bonuses {
-  const total = noBonuses();
+/** What the worn items add to this class. A weapon in the off hand counts for a share of its stats, rounded down. */
+export function gearBonuses(content: Content, equipment: Equipment, classId: string): Bonuses {
+  const total = noBonuses(), times = find(content.classes, classId).gear?.bonusMultiplier ?? 1;
   for (const slot of SLOTS) {
     const id = equipment[slot];
     if (id === null) continue;
     const item = find(content.items, id);
     const scale = slot === 'offHand' && item.slot === 'mainHand' ? content.proficiency.offHandWeaponStatShare : 1;
-    for (const key of Object.keys(total) as (keyof Bonuses)[]) total[key] += Math.floor((item.bonuses[key] ?? 0) * scale);
+    for (const key of Object.keys(total) as (keyof Bonuses)[]) total[key] += Math.floor((item.bonuses[key] ?? 0) * scale) * times;
   }
   return total;
+}
+
+/** The Skills this gear would grant, in the order of the data file, each once. */
+export function skillsFrom(content: Content, equipment: Equipment): string[] {
+  const fits = (want: GearSkill['worn'][number]): boolean => {
+    const id = equipment[want.slot];
+    if (id === null) return false;
+    const item = find(content.items, id), weapon = item.slot === 'mainHand' ? item : undefined;
+    return (want.category === undefined || item.category === want.category) && (want.family === undefined || weapon?.family === want.family)
+      && (want.twoHanded === undefined || weapon?.twoHanded === want.twoHanded);
+  };
+  return [...new Set(content.gearSkills.filter((g) => g.worn.every(fits)).map((g) => g.skill))];
+}
+
+/** What battle needs to know about the gear besides stats, or undefined for a class whose gear grants no Skills. */
+export function kitOf(content: Content, equipment: Equipment, classId: string): Kit | undefined {
+  const rule = find(content.classes, classId).gear;
+  if (!rule?.grantsSkills) return undefined;
+  const weapon = equipment.mainHand === null ? undefined : find(content.items, equipment.mainHand);
+  return { skills: skillsFrom(content, equipment), weaponStr: (weapon?.bonuses.str ?? 0) * rule.bonusMultiplier };
 }
 
 /**
@@ -65,6 +86,17 @@ export function wear(content: Content, equipment: Equipment, classId: string, it
   if (slot === 'offHand' && main?.slot === 'mainHand' && main.twoHanded) clear('mainHand');
   equipment[slot] = itemId;
   return off;
+}
+
+export const isStarter = (content: Content, itemId: string): boolean => find(content.items, itemId).starter === true;
+
+/** The starter items that would fill this character's empty main hand and armor slots. A two-handed one never pushes out what the off hand holds. */
+export function startersFor(content: Content, equipment: Equipment, classId: string): { slot: Slot; item: string }[] {
+  const { mainHand, armor } = find(content.classes, classId).starting, out: { slot: Slot; item: string }[] = [];
+  const weapon = mainHand.find((id) => { const item = find(content.items, id); return equipment.offHand === null || (item.slot === 'mainHand' && !item.twoHanded); });
+  if (equipment.mainHand === null && weapon !== undefined) out.push({ slot: 'mainHand', item: weapon });
+  if (equipment.armor === null) out.push({ slot: 'armor', item: armor });
+  return out;
 }
 
 /** Takes off everything the class cannot use where it is, and returns it. Changes `equipment`. */

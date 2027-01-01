@@ -3,7 +3,8 @@ import { content } from '../../data/index';
 import { find } from '../../engine/content';
 import { fitsSlot, gearBonuses, emptyEquipment, proficiencyOf, slotsFor } from '../../engine/gear';
 import { createParty } from '../../engine/party';
-import { act, stashOpen } from '../../engine/run';
+import { act, itemsInBand, stashOpen } from '../../engine/run';
+import { decodeSave, encodeSave } from '../../save/format';
 import { begin, clearTo, easy, hero, ofType, runOf, steps } from './helpers';
 
 const item = (id: string) => find(content.items, id);
@@ -23,7 +24,7 @@ describe('who can wear what', () => {
 
   it('counts a weapon in the off hand for its share, rounded down', () => {
     const share = content.proficiency.offHandWeaponStatShare, sword = item('watchmans-sword').bonuses.str!;
-    expect(gearBonuses(content, { ...emptyEquipment(), mainHand: 'watchmans-sword', offHand: 'watchmans-sword' }).str).toBe(sword + Math.floor(sword * share));
+    expect(gearBonuses(content, { ...emptyEquipment(), mainHand: 'watchmans-sword', offHand: 'watchmans-sword' }, 'barbarian').str).toBe(sword + Math.floor(sword * share));
   });
 });
 
@@ -101,5 +102,58 @@ describe('equipping', () => {
     act(content, game, { type: 'equip', character: 'red', item: 'goblin-cleaver' });
     expect(() => act(content, game, { type: 'equip', character: 'green', item: 'goblin-cleaver' })).toThrow();
     expect(game).toEqual(before);
+  });
+});
+
+describe('starter items', () => {
+  const four = (classId: string) => [classId, 'monk', 'monk', 'monk'];
+  const start = (classIds: string[], stash: string[] = []) => begin(stash, classIds);
+  const worn = (game: ReturnType<typeof begin>, id = 'red') => runOf(game).equipment[id]!;
+  const setOut = (game: ReturnType<typeof begin>) => act(easy, game, { type: 'next-wave' }).game;
+
+  it.each([
+    ['sorceress', 'simple-rod', 'simple-robe'], ['bishop', 'simple-rod', 'simple-robe'], ['shaman', 'simple-rod', 'simple-robe'],
+    ['barbarian', 'simple-club', 'simple-tunic'], ['valkyrie', 'simple-club', 'simple-tunic'], ['monk', 'simple-club', 'simple-tunic'], ['paladin', 'simple-club', 'simple-tunic'],
+    ['adventurer', 'simple-club', 'simple-tunic'], ['ninja', 'simple-knife', 'simple-tunic'], ['sylvan', 'simple-knife', 'simple-tunic'],
+  ])('a %s sets out with a %s and a %s', (classId, mainHand, armor) => {
+    const before = start(four(classId));
+    expect(worn(before)).toEqual({ mainHand: null, offHand: null, armor: null, head: null });
+    const game = setOut(before), bare = hero(before, 'red'), now = runOf(game).battle!.party[0]!, twice = find(content.classes, classId).gear?.bonusMultiplier ?? 1;
+    expect(worn(game)).toEqual({ mainHand, offHand: null, armor, head: null });
+    const caster = mainHand === 'simple-rod';
+    expect([now.str - bare.str, now.def - bare.def, now.int - bare.int, now.mnd - bare.mnd]).toEqual(caster ? [0, 0, 1, 1] : [twice, twice, 0, 0]);
+    expect(now.hp).toBe(now.maxHp);
+  });
+
+  it('fill only the slots left empty', () => {
+    const game = setOut(act(content, start(four('barbarian'), ['goblin-cleaver']), { type: 'equip', character: 'red', item: 'goblin-cleaver' }).game);
+    expect(worn(game)).toMatchObject({ mainHand: 'goblin-cleaver', armor: 'simple-tunic' });
+  });
+
+  it('give a one-handed weapon to a caster whose off hand is full', () => {
+    const game = setOut(act(content, start(four('bishop'), ['barrel-lid-shield']), { type: 'equip', character: 'red', item: 'barrel-lid-shield' }).game);
+    expect(worn(game)).toMatchObject({ mainHand: 'simple-club', offHand: 'barrel-lid-shield' });
+  });
+
+  it('give an Adventurer its first two Skills, kept through a level-up and a save', () => {
+    const game = clearTo(easy, start(four('adventurer')), 1).game;
+    expect(hero(game, 'red').kit).toEqual({ skills: ['bonk', 'second-wind'], weaponStr: 2 });
+    expect(decodeSave(content, encodeSave(content, game))).toEqual(game);
+  });
+
+  it('vanish when replaced, and are never dropped or offered', () => {
+    let { game } = clearTo(easy, start(four('barbarian'), ['goblin-cleaver']), 1);
+    game = steps(content, game, { type: 'pitch-tent' }, { type: 'equip', character: 'red', item: 'goblin-cleaver' }, { type: 'unequip', character: 'blue', slot: 'armor' }).game;
+    expect(game.stash).toEqual([]);
+    const over = act(content, game, { type: 'abandon' }).game;
+    expect(over.fallen!.items).toEqual(['goblin-cleaver']);
+    for (const wave of [1, 2, 3]) expect(itemsInBand(content, wave).filter((id) => item(id).starter)).toEqual([]);
+  });
+
+  it('dress a new class when it leaves the Tavern', () => {
+    let { game } = clearTo(easy, start(four('sorceress')), 15);
+    game = act(content, game, { type: 'change-class', character: 'red', classId: 'paladin' }).game;
+    expect(worn(game).armor).toBeNull();
+    expect(worn(setOut(game)).armor).toBe('simple-tunic');
   });
 });

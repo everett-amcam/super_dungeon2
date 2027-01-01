@@ -20,6 +20,13 @@ describe('data files', () => {
     const listed = content.actions.map((a) => a.id);
     unique(listed);
     for (const c of content.classes) expect(byId(content.actions, c.special).kind).toBe('special');
+    for (const g of content.gearSkills) expect(byId(content.actions, g.skill).kind).toBe('skill');
+    for (const s of content.skills) expect(content.gearSkills.some((g) => g.skill === s.id), s.id).toBe(true);
+    for (const c of content.classes) for (const [slot, ids] of [['mainHand', c.starting.mainHand], ['armor', [c.starting.armor]]] as const) for (const id of ids) {
+      const item = byId(items, id);
+      expect(item, `${c.id} ${id}`).toMatchObject({ starter: true, slot });
+      expect(canEquip(item, proficiency.classes.find((p) => p.class === c.id)!), `${c.id} ${id}`).toBe(true);
+    }
     for (const f of content.forms) for (const m of f.moves) expect(byId(content.actions, m.move).kind).toBe('form-move');
     for (const a of content.actions) for (const e of a.effects) {
       if (e.do === 'form') byId(content.forms, e.form);

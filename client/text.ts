@@ -1,5 +1,5 @@
 /** Every sentence that names a number. All of it is built from the game data, so it cannot disagree with the engine. */
-import type { Ability, DamageEffect, Effect, Form, Item, StatKey } from '../data/schema';
+import type { Ability, DamageEffect, Effect, Form, GearSkill, Item, StatKey } from '../data/schema';
 import { find, type Content } from '../engine/content';
 import type { Bonuses, Slot } from '../engine/gear';
 import { worldOfWave } from '../engine/stats';
@@ -16,7 +16,7 @@ export const statName = (stat: StatKey): string => stat.toUpperCase();
 const lasting = (turns: number): string => `for this round and ${turns} more`;
 
 export const SLOT_NAMES: Record<Slot, string> = { mainHand: 'Main Hand', offHand: 'Off Hand', armor: 'Armor', head: 'Head' };
-export const GROUP_NAMES: Partial<Record<Ability['kind'], string>> = { spell: 'Spells', prayer: 'Prayers', art: 'Arts', spellblade: 'Spellblades', form: 'Shift', aura: 'Auras' };
+export const GROUP_NAMES: Partial<Record<Ability['kind'], string>> = { spell: 'Spells', prayer: 'Prayers', art: 'Arts', spellblade: 'Spellblades', form: 'Shift', aura: 'Auras', skill: 'Skills' };
 
 // --- Names ---
 
@@ -52,7 +52,7 @@ function reach(ability: Ability, to: DamageEffect['to']): string {
 }
 
 function damageText(content: Content, ability: Ability, e: DamageEffect): string {
-  const kind = { physical: 'physical damage', spell: 'magic damage', spellblade: 'damage from STR and INT together' }[e.formula];
+  const kind = { physical: e.offense ? `physical damage from ${{ 'higher-of-str-int': 'STR or INT, whichever is higher', 'str-plus-int': 'STR and INT together' }[e.offense]}` : 'physical damage', spell: 'magic damage', spellblade: 'damage from STR and INT together' }[e.formula];
   const scale = ability.stance === 'rage' ? content.combat.rage.damageMultiplier * e.multiplier : e.multiplier;
   const power = [e.tier === undefined ? '' : `power ${tidy(content.combat.spellTierPower[String(e.tier)] ?? 0)}`, scale === 1 ? '' : `${times(scale)} the damage`].filter(Boolean).join(', ');
   const parts = [
@@ -60,6 +60,11 @@ function damageText(content: Content, ability: Ability, e: DamageEffect): string
   ];
   if (e.statDown) parts.push(`Lowers ${list(e.statDown.stats.map(statName))} by ${percent(e.statDown.share)} ${lasting(e.statDown.turns)}.`);
   if (e.poison) parts.push(`${e.poison.chance < 1 ? `${percent(e.poison.chance)} chance to poison` : 'Always poisons'}: ${percent(e.poison.maxHpShare)} of maximum HP a round, ${plural(e.poison.turns, 'time')}.`);
+  if (e.weaponStrMultiplier !== undefined) parts.push(`Counts the weapon's STR ${times(e.weaponStrMultiplier)}.`);
+  if (e.defIgnored !== undefined) parts.push(`Ignores ${percent(e.defIgnored)} of the target's DEF.`);
+  if (e.afflictedMultiplier !== undefined) parts.push(`${capital(times(e.afflictedMultiplier))} that against a target with any condition.`);
+  if (e.bleed) parts.push(`The target bleeds for ${percent(e.bleed.damageShare)} of the damage each round, ${plural(e.bleed.turns, 'time')}.`);
+  if (e.slow) parts.push(`${e.slow.chance < 1 ? `${percent(e.slow.chance)} chance to Slow` : 'Slows'} the target ${lasting(e.slow.turns)}.${e.slow.bossImmune ? ' Bosses are immune to the Slow.' : ''}`);
   if (e.healShare !== undefined) parts.push(`Heals the user for ${percent(e.healShare)} of the damage.`);
   return parts.join(' ');
 }
@@ -67,6 +72,7 @@ function damageText(content: Content, ability: Ability, e: DamageEffect): string
 function effectText(content: Content, ability: Ability, e: Effect): string {
   if (e.do === 'form') return formText(content, find(content.forms, e.form));
   if (e.do === 'damage') return damageText(content, ability, e);
+  if (e.do === 'use-skills') return "Uses every Skill the user's gear grants, one after another, for free. Attacks aim at the chosen enemy, and help goes to the most wounded ally.";
   const who = reach(ability, e.to);
   switch (e.do) {
     case 'heal': return `Heals ${who}. Grows with INT and level.`;
@@ -109,7 +115,9 @@ function formText(content: Content, f: Form): string {
 }
 
 export function abilityText(content: Content, ability: Ability): string {
-  const parts = ability.effects.map((e) => effectText(content, ability, e));
+  // Blows that are all alike are told once.
+  const [first, ...rest] = ability.effects, alike = rest.length > 0 && rest.every((e) => JSON.stringify(e) === JSON.stringify(first));
+  const parts = alike ? [`${plural(ability.effects.length, 'hit')}, each:`, effectText(content, ability, first!)] : ability.effects.map((e) => effectText(content, ability, e));
   if (ability.aura) parts.push(auraText(ability.aura));
   if (ability.stance === 'rage') parts.push(`The user takes ${times(content.combat.rage.damageTakenMultiplier)} the damage for the whole round.`);
   if (ability.stance === 'guard') parts.push(`The user takes ${percent(content.combat.guardDamageTaken)} damage for the whole round, magic included.`);
@@ -129,6 +137,7 @@ export function statusBadge(content: Content, s: Status): Badge {
     case 'fury': return { short: 'FURY', tone: 'good', text: `Fury: attacks hit ${plural(content.combat.furyAttacks, 'time')}. ${capital(left(s.turns))}` };
     case 'lifelink': return { short: 'LINK', tone: 'good', text: `Lifelink: heals ${percent(s.share)} of physical damage dealt. ${capital(left(s.turns))}` };
     case 'poison': return { short: 'PSN', tone: 'bad', text: `Poison: loses ${percent(s.maxHpShare)} of maximum HP a round, ${plural(s.turns, 'more time')}` };
+    case 'bleed': return { short: 'BLD', tone: 'bad', text: `Bleeding: loses ${s.amount} HP a round, ${plural(s.turns, 'more time')}` };
     case 'slow': return { short: 'SLOW', tone: 'bad', text: `Slow: acts last. ${capital(left(s.turns))}` };
     case 'stat-down': return { short: `${statName(s.stat)}↓`, tone: 'bad', text: `${statName(s.stat)} lowered by ${percent(s.share)}. ${capital(left(s.turns))}` };
   }
@@ -162,6 +171,18 @@ export function itemKind(item: Item): string {
     case 'head': return `Head: ${item.category}`;
   }
 }
+
+/** What has to be worn for a Skill, in words. */
+export function wornText(g: GearSkill): string {
+  return list(g.worn.map((w) => {
+    const hands = w.twoHanded === undefined ? '' : w.twoHanded ? 'two-handed ' : 'one-handed ';
+    if (w.slot === 'mainHand') return `${hands}${w.family ?? 'weapon'}`;
+    if (w.slot === 'offHand') return w.category ?? 'second weapon';
+    return w.slot === 'armor' ? `${w.category} armor` : w.category ?? 'headgear';
+  }), 'with a').replace(/^./, (c) => c.toUpperCase());
+}
+/** The names of these Skills. */
+export const skillNames = (content: Content, ids: readonly string[]): string => list(ids.map((id) => find(content.actions, id).name));
 
 export function passiveText(item: Item): string | null {
   const p = item.passive;

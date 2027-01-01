@@ -24,6 +24,7 @@ const status = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('lifelink'), turns, share }),
   z.strictObject({ type: z.literal('poison'), turns, maxHpShare: share }),
   z.strictObject({ type: z.literal('slow'), turns }),
+  z.strictObject({ type: z.literal('bleed'), turns, amount: count }),
   z.strictObject({ type: z.literal('stat-down'), turns, stat, share }),
 ]);
 const actor = {
@@ -34,6 +35,7 @@ const member = z.strictObject({
   ...actor, side: z.literal('party'), classId: z.string(), gauge: z.number().nonnegative(), stance: z.enum(['rage', 'guard']).nullable(),
   aura: z.string().nullable(), challenge: z.string().nullable(), challengeRounds: z.number().int().optional(),
   form: z.strictObject({ id: z.string(), actionsLeft: z.number().int() }).nullable(),
+  kit: z.strictObject({ skills: z.array(z.string()), weaponStr: z.number().int() }).optional(),
 }).refine((m) => m.hp <= m.maxHp && m.mp <= m.maxMp, 'HP or MP above the maximum');
 const enemy = z.strictObject({ ...actor, side: z.literal('enemy'), enemyId: z.string(), elite: z.boolean(), challengeSpent: z.literal(true).optional() });
 const battle = z.strictObject({
@@ -109,6 +111,8 @@ function problemWith(content: Content, game: Game): string | undefined {
     for (const m of party) {
       if (!known(content.classes, m.classId)) return `unknown class "${m.classId}"`;
       if (m.aura !== null && !known(content.actions, m.aura)) return `unknown aura "${m.aura}"`;
+      const skill = m.kit?.skills.find((s) => !known(content.skills, s));
+      if (skill !== undefined) return `unknown Skill "${skill}"`;
       if (m.form && !known(content.forms, m.form.id)) return `unknown form "${m.form.id}"`;
     }
   }

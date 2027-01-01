@@ -46,11 +46,14 @@ export function choicesFor(content: Content, state: BattleState, actorId: string
   const member = awaitingCommand(state).find((p) => p.id === actorId);
   if (!member) return [];
   const def = find(content.classes, member.classId);
-  const full = member.gauge >= content.combat.limitGauge.max;
+  const special = find(content.actions, def.special), skills = (member.kit?.skills ?? []).map((id) => find(content.actions, id));
+  // A Special that only uses Skills is no use to someone with none, who keeps the plain Attack.
+  const full = member.gauge >= content.combat.limitGauge.max && (skills.length > 0 || special.effects.some((e) => e.do !== 'use-skills'));
   const abilities = [
     ...content.commands.filter((c) => def.commands.includes(c.id) && !(full && c.basicAttack)),
-    ...(full ? [find(content.actions, def.special)] : []),
+    ...(full ? [special] : []),
     ...def.abilities.filter((a) => a.level <= member.level).map((a) => find(content.actions, a.id)),
+    ...skills,
   ];
   return abilities
     .filter((a) => a.mpCost <= member.mp && !(a.kind === 'aura' && member.aura === a.id))
@@ -123,12 +126,31 @@ function useAbility(r: Round, actor: PartyMember, ability: Ability, targetId: st
   // The gauge empties first, so what a Special earns counts toward the next one.
   if (ability.kind === 'special') { actor.gauge = 0; r.events.push({ type: 'gauge', target: actor.id, gauge: 0 }); }
   if (ability.kind === 'aura') setAura(r, actor, ability.id);
+  applyEffects(r, actor, ability, chosen);
+}
+
+function applyEffects(r: Round, actor: PartyMember, ability: Ability, chosen: Actor | undefined): void {
   for (const effect of ability.effects) {
     if (effect.do === 'form') {
       const form = find(r.content.forms, effect.form);
       setForm(r, actor, { id: form.id, actionsLeft: form.actions });
       useFormMove(r, actor);
-    } else applyEffect(r, { actor, chosen, isPrayer: ability.kind === 'prayer', basicAttack: ability.basicAttack === true }, effect);
+    } else if (effect.do === 'use-skills') useEverySkill(r, actor, chosen);
+    else applyEffect(r, { actor, chosen, isPrayer: ability.kind === 'prayer', basicAttack: ability.basicAttack === true }, effect);
+  }
+}
+
+/** Every Skill the gear grants, for free. Attacks aim at the chosen enemy while it stands, and help goes to the most wounded ally. */
+function useEverySkill(r: Round, actor: PartyMember, aimed: Actor | undefined): void {
+  const share = (a: Actor): number => a.hp / a.maxHp;
+  for (const id of actor.kit?.skills ?? []) {
+    const skill = find(r.content.actions, id);
+    const neediest = [...livingParty(r)].sort((a, b) => share(a) - share(b))[0];
+    const chosen = skill.target === 'enemy' ? resolveTarget(r, actor, skill, aimed?.id) : skill.target === 'ally' ? neediest : undefined;
+    if (skill.target === 'enemy' && !chosen) continue;
+    r.events.push({ type: 'action', actor: actor.id, action: skill.id, name: skill.name, targets: chosen ? [chosen.id] : [] });
+    if (skill.stance) setStance(r, actor, skill.stance);
+    applyEffects(r, actor, skill, chosen);
   }
 }
 

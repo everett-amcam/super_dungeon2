@@ -9,7 +9,8 @@
     "shaman": {"title": "The Elementalist", "hat": "antlers", "weapon": "totem"},
     "monk": {"title": "The Martial Artist", "hat": "headband", "weapon": "fists"},
     "sylvan": {"title": "The Shapeshifter", "hat": "leaves", "weapon": "claws"},
-    "paladin": {"title": "The Protector", "hat": "helm", "weapon": "shield"}
+    "paladin": {"title": "The Protector", "hat": "helm", "weapon": "shield"},
+    "adventurer": {"title": "The Jack of All Trades", "hat": "bandana", "weapon": "pan"}
   },
   "forms": {"bear": "bear", "unicorn": "unicorn", "cobra": "serpent", "phoenix": "phoenix"},
   "enemies": {

@@ -6,7 +6,7 @@ import { lastWave, sizeWave } from '../engine/run';
 import type { App } from './app';
 import { colorOf, heroArt, titleOf } from './art';
 import { bar, button, drawing, h, openDialog } from './dom';
-import { abilityText, capital, className, GROUP_NAMES, list } from './text';
+import { abilityText, bonusText, capital, className, GROUP_NAMES, list, times, wornText } from './text';
 
 const STATS = [['maxHp', 'HP'], ['maxMp', 'MP'], ['str', 'STR'], ['def', 'DEF'], ['int', 'INT'], ['mnd', 'MND']] as const;
 
@@ -31,6 +31,12 @@ export function classDetail(content: Content, classId: string, level: number, wa
         const ability = find1(a.id);
         return h('details.learn', {}, h('summary', { class: a.level > level ? 'later' : undefined }, `${ability.name}`, h('small', {}, `level ${a.level}${GROUP_NAMES[ability.kind] ? `, ${GROUP_NAMES[ability.kind]}` : ''}${ability.mpCost ? `, ${ability.mpCost} MP` : ''}`)), h('p', {}, abilityText(content, ability)));
       }))],
+      def.gear && [h('dt', {}, 'Gear'), h('dd', {}, `Every bonus from gear is ${times(def.gear.bonusMultiplier)} as large.`)],
+      def.gear?.grantsSkills && [h('dt', {}, 'Skills from gear'), h('dd', {}, content.skills.map((skill) => {
+        const from = [...new Set(content.gearSkills.filter((g) => g.skill === skill.id).map(wornText))];
+        return h('details.learn', {}, h('summary', {}, skill.name, h('small', {}, `${list(from, 'or')}, ${skill.mpCost} MP`)), h('p', {}, abilityText(content, skill)));
+      }))],
+      h('dt', {}, 'Starts with'), h('dd', {}, `${list([def.starting.mainHand[0]!, def.starting.armor].map((id) => `${find(content.items, id).name} (${bonusText(find(content.items, id).bonuses)})`))}, if those slots are empty.`),
       h('dt', {}, 'Can wear'), h('dd', {}, capital(gear), '.')));
 }
 
