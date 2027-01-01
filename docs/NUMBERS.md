@@ -301,11 +301,24 @@ Without gear, at 2,000 runs (`tables/simulation.md`), share clearing all waves: 
 - **Its Attack is 83 to 92% of a Barbarian's** in the best gear of the wave, and its best single hits, Vampire and Steam Jet, cost 20 MP to land a little below a free Rage.
 - **Bonk!, Exploit, Headbutt and Ambush do less than its own Attack.** They are worth it for what they add: a stat drop, going first, or double damage to a target with a condition.
 - **Smash with a stash axe at wave 1** does over half of a world 1 boss's HP, against a fifth for a plain Attack with the same axe. It fades by world 3.
-- **It fills the attacker and caster seats, and not the healer's.** At 600 runs it clears all waves in 35% of runs as the attacker (Barbarian 55%, Ninja 46%, Paladin 29%) and 45% as the caster (Sorceress 55%, Shaman 45%, Ninja 25%). As the only healer it clears 1%, or 10% when it gets gear first (Bishop 55%, Shaman 8%), because it cannot heal until it finds a circlet or light armor.
-- **The early waves are its weak spot.** It averages 73 to 75 waves, where the Barbarian and Sorceress average 80 to 83.
+- **It fills the attacker and caster seats, and not the healer's.** At 600 runs, starting gear included, it clears all waves in 40% of runs as the attacker (Barbarian 57%, Ninja 47%, Paladin 22%) and 43% as the caster (Sorceress 57%, Shaman 44%, Ninja 25%). As the only healer it clears 1%, or 9% when it gets gear first (Bishop 57%, Shaman 8%), because it cannot heal until it finds a circlet or light armor.
+- **The early waves are its weak spot.** It averages 74 to 76 waves, where the Barbarian and Sorceress average 81 to 82.
 - **More HP or MP hardly moved it.** HP at 20 a level or double the flat MP growth changed clear rates by less than the margin at 200 runs, so it kept the lower numbers.
 
 The scripted player picks gear by its plain numbers and does not plan a loadout, which is most of what a person would enjoy about the class. Read its results as a floor.
+
+### Starting gear (Rett, 2027-01-01)
+
+A Simple Rod and Robe for the Sorceress, Bishop and Shaman, and a Simple Club or Knife and a Tunic for everyone else. 2,000 runs a party in the simulator, where nobody finds other gear. Before and after:
+
+| Party | World 1 | World 2 | World 3 | All waves |
+| --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 78% to 81% | 64% to 67% | 73% to 75% | 17% to 19% |
+| Paladin, Barbarian, Sorceress, Bishop | 99% to 99% | 92% to 93% | 82% to 85% | 37% to 39% |
+| Paladin, Monk, Shaman, Bishop | 97% to 97% | 99% to 100% | 99% to 99% | 52% to 52% |
+| Ninja, Sylvan, Valkyrie, Shaman | 80% to 84% | 80% to 82% | 82% to 85% | 17% to 20% |
+
+A small help in the early worlds, and next to nothing later. In play the items are replaced after the first few gear waves.
 
 ### What is left for the exit test
 

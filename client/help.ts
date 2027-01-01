@@ -63,7 +63,7 @@ export function guide(content: Content): { title: string; body: HTMLElement[] }[
     { title: 'Gear, the stash and falling', body: [items(
       `The stash holds ${run.stash.slots} items and carries over from run to run. It is open at the start of a run, in the Tavern and at a Tent.`,
       'If the party falls, everything it wears drops at that wave. A later party that clears the wave gets it back. If that party falls first, the old gear is lost for good.',
-      'Items in the stash are always safe.', 'A two-handed weapon fills both hands. A second weapon in the off hand adds '.concat(percent(content.proficiency.offHandWeaponStatShare), ' of its stats and no extra attack.'),
+      'Items in the stash are always safe.', 'Anyone who sets out with an empty Main Hand or Armor slot, at the start or from the Tavern, gets simple starting gear for it. It is gone once taken off, and is never stashed or dropped.', 'A two-handed weapon fills both hands. A second weapon in the off hand adds '.concat(percent(content.proficiency.offHandWeaponStatShare), ' of its stats and no extra attack.'),
       'Rare items also have a passive effect. Passives are listed but do nothing in this build yet.')] },
   ];
 }

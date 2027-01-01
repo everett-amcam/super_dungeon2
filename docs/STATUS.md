@@ -1,5 +1,7 @@
 # Status
 
+**2027-01-01 (latest):** Every class has starting gear (`starting` in `data/classes.json`), on the same branch. The run layer puts it on in `outfit`, before a wave that follows a full rest, and the simulator's party wears it too. Details are P-35.
+
 **2027-01-01 (later):** The Adventurer, the tenth class, is built on branch `adventurer-class` and **not merged**. Rett has not seen it play yet. Its rules are in `docs/SPEC.md`, its open numbers are P-34, and its simulation is `docs/tables/adventurer.md` (`npx tsx sim/adventurer.ts`). Gear reaches battle as `kit` on a party member: the Skills it grants and the weapon's STR. To add a Skill, add it to `skills` and say what grants it in `gearSkills`, both in `data/abilities.json`.
 
 **2027-01-01:** Published to `main` with Rett's yes, together with Spells at +25%: HP, damage and healing grow to x3 by wave 90, and common enemies in worlds 4 to 6 last longer (`docs/DECISIONS.md`, Confirmed). Formulas and curves in `engine/damage.ts` and `engine/stats.ts` stay unscaled. `numberScale` is applied where a combatant is made (`statsWith`, `createEnemies`) and where a formula's result becomes HP (`effects.ts`). A save records its scale and is converted on loading.
@@ -120,7 +122,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 ## Not done
 
 - The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-04 and S-05 in `DECISIONS.md`.
-- The simulator still has no gear and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
+- The simulator wears starter items only and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
 - The scripted player uses a Special as soon as it is ready, never Guards, and never stalls to heal (S-04).
 - Item passives are named with amounts only. Nothing reads them. Stat bonuses do reach combat.
 - Offers are not weighted by rarity or filtered by party (P-26).

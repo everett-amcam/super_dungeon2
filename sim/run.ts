@@ -2,7 +2,8 @@ import type { Content } from '../engine/content';
 import { resolveRound, startBattle } from '../engine/battle';
 import { spawnsForWave, type Spawn } from '../engine/enemies';
 import { find } from '../engine/content';
-import { createParty, levelUpParty, recoverParty, restoreParty } from '../engine/party';
+import { emptyEquipment, gearBonuses, kitOf, startersFor, type Bonuses } from '../engine/gear';
+import { createParty, levelUpParty, recoverParty, refit, restoreParty } from '../engine/party';
 import { Rng } from '../engine/rng';
 import { offersFor } from '../engine/run';
 import type { BattleEvent, BattleState, Command, PartyMember } from '../engine/types';
@@ -16,7 +17,7 @@ export interface RunOptions {
   /**
    * What happens to the party between ordinary waves. The Tavern after each boss always restores.
    * "run-rules" follows data/run.json and the reward table: a consumable after each wave that offers
-   * one, chosen from what that wave offers, and a Tent when the camp policy pitches it. Gear is left out, so it is a floor.
+   * one, chosen from what that wave offers, and a Tent when the camp policy pitches it. The party wears only its starter items, so it is a floor.
    * "full-restore" and "nothing" are the two extremes, kept for comparison.
    */
   between: 'nothing' | 'full-restore' | 'run-rules';
@@ -46,12 +47,25 @@ export interface RunResult {
   finalState: BattleState;
 }
 
+/** A new party in its starter items, and what those add, for the level-ups. It wears nothing else in the simulator. */
+export function startingParty(content: Content, classIds: readonly string[]): { party: PartyMember[]; bonusesOf: (id: string) => Bonuses } {
+  const bonuses: Record<string, Bonuses> = {};
+  const party = createParty(content, classIds).map((m) => {
+    const equipment = emptyEquipment();
+    for (const { slot, item } of startersFor(content, equipment, m.classId)) equipment[slot] = item;
+    const fitted = refit(content, m, bonuses[m.id] = gearBonuses(content, equipment, m.classId), 1, kitOf(content, equipment, m.classId));
+    return { ...fitted, hp: fitted.maxHp, mp: fitted.maxMp };
+  });
+  return { party, bonusesOf: (id) => bonuses[id]! };
+}
+
 /** Plays a run from wave 1 until a wipe or the last wave. */
 export function playRun(content: Content, options: RunOptions): RunResult {
   const { wavesPerWorld, worlds } = content.waves;
   const last = wavesPerWorld * worlds.length;
   const events: BattleEvent[] = [], commands: Command[][] = [], waves: WaveLog[] = [];
-  let party = createParty(content, options.classIds);
+  const { party: fresh, bonusesOf } = startingParty(content, options.classIds);
+  let party = fresh;
   let rng = Rng.fromSeed(options.seed).state();
   const { run } = content;
   // Offers roll apart from the battle, exactly as in engine/run.ts, so the two stay in step.
@@ -78,7 +92,7 @@ export function playRun(content: Content, options: RunOptions): RunResult {
     options.observe?.(start, events.slice(from), state);
     rng = state.rng;
     if (outcome === 'won') {
-      const levelled = levelUpParty(content, state.party, wave + 1);
+      const levelled = levelUpParty(content, state.party, wave + 1, bonusesOf);
       events.push(...levelled.events);
       party = levelled.party;
     }

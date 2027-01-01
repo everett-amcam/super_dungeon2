@@ -88,6 +88,17 @@ export function wear(content: Content, equipment: Equipment, classId: string, it
   return off;
 }
 
+export const isStarter = (content: Content, itemId: string): boolean => find(content.items, itemId).starter === true;
+
+/** The starter items that would fill this character's empty main hand and armor slots. A two-handed one never pushes out what the off hand holds. */
+export function startersFor(content: Content, equipment: Equipment, classId: string): { slot: Slot; item: string }[] {
+  const { mainHand, armor } = find(content.classes, classId).starting, out: { slot: Slot; item: string }[] = [];
+  const weapon = mainHand.find((id) => { const item = find(content.items, id); return equipment.offHand === null || (item.slot === 'mainHand' && !item.twoHanded); });
+  if (equipment.mainHand === null && weapon !== undefined) out.push({ slot: 'mainHand', item: weapon });
+  if (equipment.armor === null) out.push({ slot: 'armor', item: armor });
+  return out;
+}
+
 /** Takes off everything the class cannot use where it is, and returns it. Changes `equipment`. */
 export function shed(content: Content, equipment: Equipment, classId: string): string[] {
   const p = proficiencyOf(content, classId), off: string[] = [];

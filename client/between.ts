@@ -1,7 +1,7 @@
 /** Every screen between battles: recovery, rewards, camp, Tavern, victory and game over, and the gear panel they share. */
 import type { Item } from '../data/schema';
 import { find } from '../engine/content';
-import { proficiencyOf, SLOTS, slotsFor, wornItems, type Slot } from '../engine/gear';
+import { isStarter, startersFor, proficiencyOf, SLOTS, slotsFor, wornItems, type Slot } from '../engine/gear';
 import { classChangeOpen, lastWave, sizeWave, stashOpen, type Offer } from '../engine/run';
 import { numberScale } from '../engine/stats';
 import type { PartyMember } from '../engine/types';
@@ -103,7 +103,8 @@ function gearPanel(app: App): HTMLElement {
     m.kit && h('small', {}, `Skills: ${skillNames(content, m.kit.skills) || 'none'}`),
     SLOTS.map((slot) => {
       const id = run.equipment[m.id]![slot];
-      if (id === null) return h('span.slot.empty', {}, h('small', {}, SLOT_NAMES[slot]), 'empty');
+      const starter = classChangeOpen(run) ? startersFor(content, run.equipment[m.id]!, m.classId).find((s) => s.slot === slot) : undefined;
+      if (id === null) return h('span.slot.empty', {}, h('small', {}, SLOT_NAMES[slot]), starter ? `empty: sets out with a ${itemName(content, starter.item)}` : 'empty');
       const at: Selected = { from: 'worn', id, character: m.id, slot };
       return button([h('small', {}, SLOT_NAMES[slot]), itemName(content, id)], () => pick(at), { class: 'slot', 'aria-pressed': isOn(at) });
     }))));
@@ -120,7 +121,7 @@ function gearPanel(app: App): HTMLElement {
       s.from === 'stash'
         ? h('div.choices', {}, equipButtons(app, s.id, (character, slot) => ({ type: 'equip', character, item: s.id, slot })),
           button('Throw away…', () => confirmDialog(`Throw away ${itemName(content, s.id)}?`, ['It is gone for good.'], 'Throw away', () => { selected = null; app.perform({ type: 'discard', item: s.id }); }, true), { class: 'danger' }))
-        : h('div.choices', {}, button(`Take off ${capital(s.character)}`, () => { selected = null; app.perform({ type: 'unequip', character: s.character, slot: s.slot }); }, { class: 'primary' })));
+        : h('div.choices', {}, button(isStarter(content, s.id) ? 'Throw away' : `Take off ${capital(s.character)}`, () => { selected = null; app.perform({ type: 'unequip', character: s.character, slot: s.slot }); }, { class: 'primary' })));
   }
   return h('div', {}, h('h2', {}, 'Worn'), worn, actions, h('h2', {}, `Stash, ${game.stash.length} of ${content.run.stash.slots}`),
     game.stash.length ? stash : h('p.quiet', {}, `The stash is empty. Gear comes from waves ${list(content.waves.rewards.gearWaves.map(String))} of each world, and from bosses.`));
@@ -175,7 +176,7 @@ function next(app: App): HTMLElement {
 function camp(app: App): HTMLElement[] {
   const { run, content } = app, open = stashOpen(run);
   return [h('h1', {}, run.phase === 'start' ? 'Get ready' : 'Camp'),
-    h('p', {}, run.phase === 'start' ? 'Put on gear from the stash before you go. What the party wears is dropped if it falls. What stays in the stash is safe.'
+    h('p', {}, run.phase === 'start' ? 'Put on gear from the stash before you go. What the party wears is dropped if it falls. What stays in the stash is safe. An empty Main Hand or Armor slot is filled with simple starting gear.'
       : run.tentPitched ? 'The Tent is up and the stash is open until the next wave.'
         : run.tents > 0 ? `You carry ${plural(run.tents, 'Tent')}. ${tentText(content)}` : 'You have no Tent. The Tavern after the next boss gives you one.'),
     h('footer.actions', {}, run.phase === 'camp' && !run.tentPitched && run.tents > 0 && button('Pitch the Tent', () => app.perform({ type: 'pitch-tent' }), { class: 'big' }), next(app)),
@@ -192,7 +193,7 @@ function tavern(app: App): HTMLElement[] {
 }
 
 function victory(app: App): HTMLElement[] {
-  const { run, content } = app, worn = Object.values(run.equipment).flatMap(wornItems);
+  const { run, content } = app, worn = Object.values(run.equipment).flatMap(wornItems).filter((id) => !isStarter(content, id));
   const finish = (): void => app.perform({ type: 'finish' });
   return [h('h1', {}, 'Victory'), h('p', {}, `The party has cleared all ${lastWave(content)} waves. Move what you want to keep into the stash. Anything still worn is gone when the run ends.`),
     h('footer.actions', {}, button('Finish the run', () => (worn.length ? confirmDialog('Finish the run?', [`Still worn, and lost for good: ${list(worn.map((id) => itemName(content, id)))}.`], 'Finish', finish, true) : finish()), { class: 'primary big', 'data-first': true })),
@@ -206,7 +207,7 @@ function over(app: App): HTMLElement[] {
     h('p.lead', {}, won ? `${list(run.party.map((m) => className(content, m.classId)))} cleared all ${lastWave(content)} waves.`
       : run.result === 'lost' ? `The party fell at wave ${run.wave}, in the ${worldAt(content, run.wave).name}.` : run.wave === 0 ? 'The run was given up before the first wave.' : `The run was given up at wave ${run.wave}, in the ${worldAt(content, run.wave).name}.`),
     ...(!won && game.fallen ? [h('p', {}, `Lying at wave ${game.fallen.wave}: ${names(game.fallen.items)}. Clear that wave with a later party to get it back. If that party falls first, it is lost.`)] : []),
-    ...(!won && !game.fallen ? [h('p', {}, 'Nobody was wearing anything, so no gear was dropped.')] : []),
+    ...(!won && !game.fallen ? [h('p', {}, 'Nobody was wearing anything found in the dungeon, so no gear was dropped.')] : []),
     ...(lost.length ? [h('p.warn', {}, `Lost for good: ${names(lost)}.`)] : []),
     h('p', {}, `The stash holds ${plural(game.stash.length, 'item')}${game.stash.length ? `: ${names(game.stash)}` : ''}.`),
     h('footer.actions', {}, button('New run', () => { app.screen = 'select'; app.render(); }, { class: 'primary big', 'data-first': true }), button('Battle log', () => app.openLog()), button('Title', () => app.toTitle(), {}))];

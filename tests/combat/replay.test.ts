@@ -8,7 +8,7 @@ import { createParty, levelUpParty, restoreParty } from '../../engine/party';
 import { Rng } from '../../engine/rng';
 import type { BattleEvent, BattleState } from '../../engine/types';
 import { randomPolicy, steadyPolicy } from '../../sim/policy';
-import { playRun, type RunOptions } from '../../sim/run';
+import { playRun, startingParty, type RunOptions } from '../../sim/run';
 import { testContent } from './helpers';
 
 /**
@@ -43,7 +43,8 @@ describe('exit test for phase 2: a scripted 90-wave run', () => {
   it('replays identically from the seed and the recorded commands, saved and reloaded after every round', () => {
     const reload = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
     const events: BattleEvent[] = [], recorded = reload(first.commands);
-    let party = createParty(content, run.classIds), rng = Rng.fromSeed(run.seed).state(), next = 0;
+    const { party: fresh, bonusesOf } = startingParty(content, run.classIds);
+    let party = fresh, rng = Rng.fromSeed(run.seed).state(), next = 0;
     for (let wave = 1; wave <= 90; wave++) {
       let state = reload(startBattle(content, party, wave, rng));
       while (state.outcome === 'ongoing') {
@@ -52,7 +53,7 @@ describe('exit test for phase 2: a scripted 90-wave run', () => {
         state = reload(result.state);
       }
       rng = state.rng;
-      const levelled = levelUpParty(content, state.party, state.wave + 1);
+      const levelled = levelUpParty(content, state.party, state.wave + 1, bonusesOf);
       events.push(...levelled.events);
       party = restoreParty(levelled.party).map((p, i) => (wave % 15 === 0 ? p : { ...p, gauge: levelled.party[i]!.gauge, aura: levelled.party[i]!.aura }));
     }

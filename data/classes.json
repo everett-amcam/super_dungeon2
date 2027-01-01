@@ -1,9 +1,10 @@
 {
-  "provisional": [{"path": "classes.*.hp", "decision": "P-02"}, {"path": "classes.*.mp", "decision": "P-13"}, {"path": "classes.8.baseStats", "decision": "P-06"}, {"path": "classes.9", "decision": "P-34"}],
+  "provisional": [{"path": "classes.*.hp", "decision": "P-02"}, {"path": "classes.*.mp", "decision": "P-13"}, {"path": "classes.8.baseStats", "decision": "P-06"}, {"path": "classes.9", "decision": "P-34"}, {"path": "classes.*.starting.mainHand", "decision": "P-35"}],
   "classes": [
     {
       "id": "barbarian",
       "name": "Barbarian",
+      "starting": {"mainHand": ["simple-club"], "armor": "simple-tunic"},
       "commands": ["attack", "rage"],
       "special": "bloodfury",
       "baseStats": {"str": 7, "def": 7, "int": 5, "mnd": 4},
@@ -15,6 +16,7 @@
     {
       "id": "sorceress",
       "name": "Sorceress",
+      "starting": {"mainHand": ["simple-rod", "simple-club"], "armor": "simple-robe"},
       "commands": ["attack", "spell"],
       "special": "meteor-storm",
       "baseStats": {"str": 5, "def": 5, "int": 6, "mnd": 7},
@@ -42,6 +44,7 @@
     {
       "id": "bishop",
       "name": "Bishop",
+      "starting": {"mainHand": ["simple-rod", "simple-club"], "armor": "simple-robe"},
       "commands": ["attack", "prayer"],
       "special": "angelic-chorus",
       "baseStats": {"str": 5, "def": 5, "int": 7, "mnd": 6},
@@ -64,6 +67,7 @@
     {
       "id": "valkyrie",
       "name": "Valkyrie",
+      "starting": {"mainHand": ["simple-club"], "armor": "simple-tunic"},
       "commands": ["attack", "prayer", "rally"],
       "special": "battle-cry",
       "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 6},
@@ -86,6 +90,7 @@
     {
       "id": "ninja",
       "name": "Ninja",
+      "starting": {"mainHand": ["simple-knife"], "armor": "simple-tunic"},
       "commands": ["attack", "spell", "spellblade"],
       "special": "night-slash",
       "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 6},
@@ -115,6 +120,7 @@
     {
       "id": "shaman",
       "name": "Shaman",
+      "starting": {"mainHand": ["simple-rod", "simple-club"], "armor": "simple-robe"},
       "commands": ["attack", "spell", "prayer"],
       "special": "elemental-fury",
       "baseStats": {"str": 5, "def": 5, "int": 6, "mnd": 6},
@@ -148,6 +154,7 @@
     {
       "id": "monk",
       "name": "Monk",
+      "starting": {"mainHand": ["simple-club"], "armor": "simple-tunic"},
       "commands": ["attack", "arts"],
       "special": "nirvana-fist",
       "baseStats": {"str": 6, "def": 7, "int": 5, "mnd": 7},
@@ -159,6 +166,7 @@
     {
       "id": "sylvan",
       "name": "Sylvan",
+      "starting": {"mainHand": ["simple-knife"], "armor": "simple-tunic"},
       "commands": ["attack", "shift"],
       "special": "phoenix-form",
       "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 5},
@@ -170,6 +178,7 @@
     {
       "id": "paladin",
       "name": "Paladin",
+      "starting": {"mainHand": ["simple-club"], "armor": "simple-tunic"},
       "commands": ["attack", "challenge", "aura", "guard"],
       "special": "chivalrous-code",
       "baseStats": {"str": 6, "def": 8, "int": 4, "mnd": 6},
@@ -181,6 +190,7 @@
     {
       "id": "adventurer",
       "name": "Adventurer",
+      "starting": {"mainHand": ["simple-club"], "armor": "simple-tunic"},
       "commands": ["attack"],
       "special": "kitchen-sink",
       "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 6},
@@ -188,7 +198,7 @@
       "hp": {"base": 20, "perLevel": 18},
       "mp": {"base": 15, "perLevel": 1, "compoundRate": 1.05, "cap": 999},
       "abilities": [],
-      "gear": {"bonusMultiplier": 2, "grantsSkills": true, "starting": ["pilgrims-cudgel"]}
+      "gear": {"bonusMultiplier": 2, "grantsSkills": true}
     }
   ]
 }

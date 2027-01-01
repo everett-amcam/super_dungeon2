@@ -82,7 +82,11 @@ Confirmed by Rett on 2027-01-01, in the project chat:
 - **One Skill per item.** "I like one skill per button." Thunderfury is the exception: a bonus for wearing a staff and a circlet together.
 - **Smash and Vampire.** "Let's meet halfway on smash, and keep vampire as is." Halfway between x4 and x8 is read as the weapon's STR counted six times in all. Vampire is x1.25 with INT + STR, healing 100%.
 - **The Special is Kitchen Sink**, and uses every equipped Skill at once.
-- **Weapon families have their own Skills**, and the class starts with a basic mace ("I really like your suggestions!"). The dagger's Skill is not called Backstab, because that is the Thief's ability. Its new name is in P-34.
+- **Weapon families have their own Skills** ("I really like your suggestions!"). The dagger's Skill is not called Backstab, because that is the Thief's ability. Its new name is in P-34.
+
+Confirmed by Rett on 2027-01-01, for every class:
+
+- **Starting gear.** Shaman, Sorceress and Bishop start with a Simple Robe (+1 MND) and a Simple Rod, a two-handed staff (+1 INT). Everyone else starts with a Simple Tunic (+1 DEF) and a Simple Club or Simple Knife (+1 STR each). Gear from the stash goes on first: "Main Hand and Armor slots left empty get filled with the defaults I outlined." Effect: `docs/NUMBERS.md`, "Starting gear". Details are P-35.
 
 ## Provisional
 
@@ -250,7 +254,16 @@ In `data/classes.json`, and `skills` and `gearSkills` in `data/abilities.json`. 
 - **Physical Skills work like other physical attacks** with Empower, Fury and Lifelink. Steam Jet, Winter Wind and Thunderfury work like Spells, with their 25%.
 - **Winter Wind** hits every enemy and heals one chosen ally.
 - **Kitchen Sink** asks for one enemy. Attacks go there, or to another enemy once it falls. Heals go to the most wounded ally. It costs no MP. With no gear at all there is nothing to use, so the plain Attack stays.
-- **Starting mace.** A Pilgrim's Cudgel, worn from the start, and again when someone with empty hands becomes an Adventurer in the Tavern. It goes back if the class is changed before the first wave.
+- **Starting gear** is now the same rule as for everyone: see P-35.
+
+### P-35 Starter gear details
+Who starts with what is confirmed above. `starting` in `data/classes.json`, `engine/gear.ts` and `engine/run.ts`. These points are not confirmed:
+
+- **Club or Knife.** Every class that gets one can use both, so it was split by flavour: Ninja and Sylvan have the Knife, and Barbarian, Valkyrie, Monk, Paladin and Adventurer have the Club, which keeps Bonk! as the Adventurer's first Skill.
+- **The Tunic is medium armor and the Robe light**, because those are the kinds every class that gets one can wear. So an Adventurer also starts with Second Wind.
+- **A full off hand.** The Rod needs both hands. A caster who sets out with a shield or focus and no weapon gets a Simple Club, and keeps what the off hand holds.
+- **Starter items vanish when taken off**, and are never stashed, dropped by a fallen party or offered. Otherwise every run would push up to eight of them into a 16-slot stash.
+- **The Tavern does the same.** Leaving it with an empty Main Hand or Armor slot fills that slot, so a character who changed class is not left bare.
 
 ## Open
 

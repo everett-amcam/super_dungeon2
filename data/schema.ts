@@ -27,6 +27,8 @@ export const classDef = z.strictObject({
   commands: z.array(id).min(1),
   special: id,
   baseStats: fourStats(z.number().int().positive()),
+  /** Starter items that fill these slots when the party sets out with them empty. Of the weapons, the first that leaves the off hand alone. */
+  starting: z.strictObject({ mainHand: z.array(id).min(1), armor: id }),
   /** Gain per level as a repeating cycle starting at level 1: [1, 2] is +1 on odd levels, +2 on even. */
   statGain: fourStats(gainCycle),
   /** Maximum HP is base + perLevel x level. */
@@ -39,8 +41,6 @@ export const classDef = z.strictObject({
     bonusMultiplier: positive,
     /** Whether worn items grant the Skills in abilities.json. */
     grantsSkills: z.boolean(),
-    /** Items it is wearing when a run starts, and when a character with empty slots changes to it. */
-    starting: z.array(id),
   }).optional(),
 });
 export type ClassDef = z.infer<typeof classDef>;
@@ -347,6 +347,8 @@ const common = {
   band: z.tuple([wave, wave]).refine(([a, b]) => a < b, 'band must run from low to high'),
   bonuses: bonuses.refine((b) => Object.keys(b).length > 0, 'an item needs at least one bonus'),
   passive: passive.optional(),
+  /** Given out to fill an empty slot. Never offered, stashed or dropped: it is gone once taken off. */
+  starter: z.literal(true).optional(),
 };
 export const item = z.discriminatedUnion('slot', [
   z.strictObject({ slot: z.literal('mainHand'), category: weaponCategory, family: weaponFamily, twoHanded: z.boolean(), ...common }),

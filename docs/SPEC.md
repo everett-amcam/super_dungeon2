@@ -228,6 +228,15 @@ Each character has four slots (Main Hand, Off Hand, Armor, Head) filled with han
 - Main Hand and Off Hand items show on the 3D model. Armor and Head do not.
 - Expected size of the item list: 60 to 80 items.
 
+**Starting gear**
+
+At the start of a run the party can put on gear from the stash. Main Hand and Armor slots still empty when it sets out are filled:
+
+| Classes | Main Hand | Armor |
+| --- | --- | --- |
+| Sorceress, Bishop, Shaman | Simple Rod, a two-handed staff (+1 INT) | Simple Robe (+1 MND) |
+| Everyone else | Simple Club or Simple Knife (+1 STR) | Simple Tunic (+1 DEF) |
+
 **Rewards**
 
 After every wave the party picks one of three offers.
