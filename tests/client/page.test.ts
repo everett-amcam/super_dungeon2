@@ -40,7 +40,7 @@ const step = (app: App): void => clicksFor(app.content, app.game).forEach(click)
 describe('a full run on the page', () => {
   it('can be played from the title to the last boss, leaving and coming back on the way', () => {
     const store = memoryStore();
-    let app = open(store, content, 'full-run-13');
+    let app = open(store, content, 'full-run-5');
     press('New run');
     press('Start the run');
     const phases = new Set<string>();

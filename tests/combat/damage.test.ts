@@ -4,6 +4,9 @@ import { heavyHitDamage, magicDamage, physicalDamage, spellbladeDamage } from '.
 import type { BattleState } from '../../engine/types';
 import { damageBy, enemy, give, member, only, play, ROLL, scene, testContent } from './helpers';
 
+/** Every damaging Spell does 25% more finished damage (Rett, 2026-12-31). */
+const SPELL_BOOST = 1.25;
+
 const content = testContent();
 const { combat } = content;
 const empower = (rank: number) => ({ type: 'empower', rank, turns: 4 }) as const;
@@ -48,7 +51,13 @@ describe('Empower, Rage and Fury', () => {
     const state = scene(content);
     give(member(state, 'yellow'), empower(3), fury);
     const power = combat.spellTierPower['3']!;
-    expect(damageBy(play(content, state, { yellow: ['fire3'] }).events, 'yellow')).toEqual([magicDamage(member(state, 'yellow'), enemy(state), power, ROLL, combat)]);
+    expect(damageBy(play(content, state, { yellow: ['fire3'] }).events, 'yellow')).toEqual([Math.round(magicDamage(member(state, 'yellow'), enemy(state), power, ROLL, combat) * SPELL_BOOST)]);
+  });
+
+  it('the Spell boost covers every damaging Spell and no Spellblade', () => {
+    const boosts = (kind: string) => content.abilities.filter((a) => a.kind === kind).flatMap((a) => a.effects).flatMap((e) => (e.do === 'damage' ? [e.multiplier] : []));
+    expect(boosts('spell')).toEqual(Array(13).fill(SPELL_BOOST));
+    expect(boosts('spellblade')).toEqual(Array(4).fill(1));
   });
 
   it('Fury doubles Rapid and leaves Kick alone', () => {
@@ -101,7 +110,7 @@ describe('stat changes', () => {
     member(state, 'red').mp = 100;
     const { state: after, events } = play(content, state, { red: ['fire1'] });
     const boosted = { ...member(state, 'red'), int: Math.round(member(state, 'red').int * 1.1) };
-    expect(damageBy(events, 'red')).toEqual([magicDamage(boosted, enemy(state), combat.spellTierPower['1']!, ROLL, combat)]);
+    expect(damageBy(events, 'red')).toEqual([Math.round(magicDamage(boosted, enemy(state), combat.spellTierPower['1']!, ROLL, combat) * SPELL_BOOST)]);
     expect(member(after, 'red').mp).toBe(100 - 5 + Math.round(member(state, 'red').maxMp * 0.05));
     expect(only(events, 'mp').some((e) => e.target === 'yellow' || e.target === 'blue')).toBe(false);
   });

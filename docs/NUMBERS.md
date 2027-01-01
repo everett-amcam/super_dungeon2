@@ -235,6 +235,30 @@ Rett lowered the Monk's Zen from 27% to 17% of maximum HP, together with the ene
 
 Without gear, at 2,000 runs with the new enemy HP, Zen at 27% and then 17%: 62% and 61%, 40% and 40%, 2% and 2%. The simulator barely sees the change: every difference is within about 2 points. Its Monk uses Zen only below 45% HP and never stalls to heal (S-04), so a player who leans on Zen will feel it more than these numbers show.
 
+### Spells at +25% (Rett, 2026-12-31)
+
+Every damaging player Spell has a 1.25 multiplier on finished damage. Average damage to one Weakling, no gear or buffs, before and after:
+
+| Wave | Sorceress | Shaman | Ninja | Weakling HP |
+| --- | --- | --- | --- | --- |
+| 1 | 7 to 9 | 6 to 8 | 5 to 6 | 19 |
+| 30 | 106 to 133 | 64 to 80 | 44 to 55 | 149 |
+| 60 | 244 to 305 | 151 to 189 | 104 to 130 | 356 |
+| 90 | 550 to 688 | 220 to 275 | 151 to 189 | 734 |
+
+Share of runs clearing all waves with gear and Empower kept up (`sim/geared.ts`, 1,000 runs a party):
+
+| Party | Before | After |
+| --- | --- | --- |
+| Monk, Valkyrie, Sorceress, Bishop | 63% | 68% |
+| Paladin, Barbarian, Sorceress, Valkyrie | 80% | 81% |
+| Paladin, Monk, Shaman, Bishop | 78% | 78% |
+| Barbarian, Monk, Shaman, Bishop | 19% | 18% |
+| Ninja, Sylvan, Valkyrie, Shaman | 41% | 43% |
+| Barbarian, Ninja, Valkyrie, Bishop | 32% | 33% |
+
+Without gear, at 2,000 runs (`tables/simulation.md`): Barbarian, Valkyrie, Sorceress, Bishop 11% to 15%. Paladin, Barbarian, Sorceress, Bishop 29% to 36%. Paladin, Monk, Shaman, Bishop 61% to 62%. Ninja, Sylvan, Valkyrie, Shaman 18% both times. Differences of 2 to 3 points are noise. The Sorceress gains. Shaman and Ninja parties barely move, because Spells are a small part of what those classes do for the scripted player.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

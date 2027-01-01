@@ -32,7 +32,8 @@ export function bestSpell(classId: string, wave: number, target: Combatant): { n
   if (!best) return undefined;
   const power = combat.spellTierPower[String(best.tier)];
   if (power === undefined) throw new Error(`combat.json has no spellTierPower for tier ${best.tier}`);
-  return { name: best.name, damage: magicDamage(hero(classId, wave), target, power, averageRoll, combat) };
+  const scale = best.effects.reduce((most, e) => (e.do === 'damage' ? Math.max(most, e.multiplier) : most), 0);
+  return { name: best.name, damage: Math.round(magicDamage(hero(classId, wave), target, power, averageRoll, combat) * scale) };
 }
 
 /** The letters each archetype uses in the wave compositions. E and K are Elites built from a bruiser and a caster. Bosses have the last wave to themselves. */

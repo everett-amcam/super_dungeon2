@@ -69,6 +69,7 @@ Confirmed by Rett on 2026-12-31, after playing the published build:
 
 - **More HP for common enemies in worlds 4 to 6 (was P-31).** Every archetype but the boss has its HP multiplied by 1.25 in world 4, 1.5 in world 5 and 1.75 in world 6. Elites follow their base. It started from Rett's loss to the King in Yellow: "Not sure common enemies had enough health near the end. Old game assumed that the player had Empower X up on physical attacking characters." The numbers are `hpByWorld` in `data/enemies.json`, and the hits-to-kill targets for those worlds rose to match. Boss HP is unchanged. Effect: `docs/NUMBERS.md`, "Late common enemies".
 - **Zen heals 17% of maximum HP, was 27%.** In Rett's words: "nerfing Zen to only a 17% self heal is a good idea. This should be included in the common enemy HP buff we have planned." Effect: `docs/NUMBERS.md`, "Zen at 17%".
+- **Player Spells do 25% more damage.** In Rett's words: "I want all player Spell damage buffed by 25%. This should not touch Spellblade." It is `multiplier` 1.25 on the 13 damaging Spells in `data/abilities.json` (Fire, Frost, Shock and Hydro 1 to 3, and Omni), which scales finished damage, after MND is subtracted. The spell tier powers (P-05) are unchanged, because raising those would add more than 25% and would also move Meteor Storm, Elemental Fury and the Sylvan form moves. Our reading, not Rett's words: Specials and form moves that use the spell formula are not Spells and stay as they were. Enemy orisons are unchanged. Effect: `docs/NUMBERS.md`, "Spells at +25%".
 
 ## Provisional
 
