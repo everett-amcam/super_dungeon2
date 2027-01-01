@@ -294,6 +294,19 @@ Without gear, at 2,000 runs (`tables/simulation.md`), share clearing all waves: 
 - **Bruisers are held back.** At x4 a world 6 Bruiser had more HP than the King in Yellow (12,749 against 11,959 at the new size).
 - **A stronger version.** x1.75, x3 and x5 for everything but Bruisers gave 2.5 to 3.2 rounds in world 6, and the Ninja party fell further, to 32% of runs clearing all waves.
 
+### The Adventurer (2027-01-01)
+
+`docs/tables/adventurer.md`, from `npx tsx sim/adventurer.ts`: each class in the same seat of the same party, with gear and Empower kept up. Unlike the main simulator this one wears gear, because the class is nothing without it.
+
+- **Its Attack is 83 to 92% of a Barbarian's** in the best gear of the wave, and its best single hits, Vampire and Steam Jet, cost 20 MP to land a little below a free Rage.
+- **Bonk!, Exploit, Headbutt and Ambush do less than its own Attack.** They are worth it for what they add: a stat drop, going first, or double damage to a target with a condition.
+- **Smash with a stash axe at wave 1** does over half of a world 1 boss's HP, against a fifth for a plain Attack with the same axe. It fades by world 3.
+- **It fills the attacker and caster seats, and not the healer's.** At 600 runs it clears all waves in 35% of runs as the attacker (Barbarian 55%, Ninja 46%, Paladin 29%) and 45% as the caster (Sorceress 55%, Shaman 45%, Ninja 25%). As the only healer it clears 1%, or 10% when it gets gear first (Bishop 55%, Shaman 8%), because it cannot heal until it finds a circlet or light armor.
+- **The early waves are its weak spot.** It averages 73 to 75 waves, where the Barbarian and Sorceress average 80 to 83.
+- **More HP or MP hardly moved it.** HP at 20 a level or double the flat MP growth changed clear rates by less than the margin at 200 runs, so it kept the lower numbers.
+
+The scripted player picks gear by its plain numbers and does not plan a loadout, which is most of what a person would enjoy about the class. Read its results as a floor.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

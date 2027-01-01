@@ -3,7 +3,8 @@ import { content } from '../../data/index';
 import { find } from '../../engine/content';
 import { fitsSlot, gearBonuses, emptyEquipment, proficiencyOf, slotsFor } from '../../engine/gear';
 import { createParty } from '../../engine/party';
-import { act, stashOpen } from '../../engine/run';
+import { act, newGame, startRun, stashOpen } from '../../engine/run';
+import { decodeSave, encodeSave } from '../../save/format';
 import { begin, clearTo, easy, hero, ofType, runOf, steps } from './helpers';
 
 const item = (id: string) => find(content.items, id);
@@ -23,7 +24,7 @@ describe('who can wear what', () => {
 
   it('counts a weapon in the off hand for its share, rounded down', () => {
     const share = content.proficiency.offHandWeaponStatShare, sword = item('watchmans-sword').bonuses.str!;
-    expect(gearBonuses(content, { ...emptyEquipment(), mainHand: 'watchmans-sword', offHand: 'watchmans-sword' }).str).toBe(sword + Math.floor(sword * share));
+    expect(gearBonuses(content, { ...emptyEquipment(), mainHand: 'watchmans-sword', offHand: 'watchmans-sword' }, 'barbarian').str).toBe(sword + Math.floor(sword * share));
   });
 });
 
@@ -101,5 +102,35 @@ describe('equipping', () => {
     act(content, game, { type: 'equip', character: 'red', item: 'goblin-cleaver' });
     expect(() => act(content, game, { type: 'equip', character: 'green', item: 'goblin-cleaver' })).toThrow();
     expect(game).toEqual(before);
+  });
+});
+
+describe('a class that starts with gear', () => {
+  const start = (classIds: string[]) => startRun(content, newGame(), { classIds, seed: 1 }).game;
+  const worn = (game: ReturnType<typeof start>, id: string) => runOf(game).equipment[id]!.mainHand;
+  const change = (game: ReturnType<typeof start>, classId: string) => act(content, game, { type: 'change-class', character: 'red', classId }).game;
+
+  it('wears it from the first wave, at full HP, with its Skill and double the bonuses', () => {
+    const red = hero(start(['adventurer', 'monk', 'monk', 'monk']), 'red'), bare = createParty(content, ['adventurer', 'monk', 'monk', 'monk'])[0]!;
+    expect(red.kit?.skills).toEqual(['bonk']);
+    expect(red.str).toBe(bare.str + 2 * item('pilgrims-cudgel').bonuses.str!);
+    expect(red.hp).toBe(red.maxHp);
+  });
+
+  it('gives it back when the class is changed before the first wave', () => {
+    let game = start(['adventurer', 'monk', 'monk', 'monk']);
+    game = change(game, 'barbarian');
+    expect(worn(game, 'red')).toBeNull();
+    expect(hero(game, 'red')).toEqual(createParty(content, ['barbarian', 'monk', 'monk', 'monk'])[0]);
+    game = change(game, 'adventurer');
+    expect(worn(game, 'red')).toBe('pilgrims-cudgel');
+    expect(hero(game, 'red').kit?.skills).toEqual(['bonk']);
+    expect(game.stash).toEqual([]);
+  });
+
+  it('keeps its Skills through a level-up and a save', () => {
+    const game = clearTo(easy, start(['adventurer', 'monk', 'monk', 'monk']), 1).game;
+    expect(hero(game, 'red').kit).toEqual({ skills: ['bonk'], weaponStr: 2 * item('pilgrims-cudgel').bonuses.str! });
+    expect(decodeSave(content, encodeSave(content, game))).toEqual(game);
   });
 });

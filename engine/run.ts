@@ -7,7 +7,7 @@
  */
 import { resolveRound, startBattle } from './battle';
 import { find, type Content } from './content';
-import { emptyEquipment, gearBonuses, shed, wear, wornItems, type Equipment, type Slot } from './gear';
+import { emptyEquipment, gearBonuses, kitOf, shed, SLOTS, wear, wornItems, type Equipment, type Slot } from './gear';
 import { CHARACTERS, changeClass, createParty, levelUpParty, recoverParty, refit, restoreParty } from './party';
 import { Rng, type RngState } from './rng';
 import type { BattleEvent, BattleState, Command, PartyMember } from './types';
@@ -137,7 +137,9 @@ export function startRun(content: Content, before: Game, options: { classIds: re
     battle: null, battleRng: Rng.fromSeed(seed).state(), lootRng: Rng.fromSeed(`${seed}:loot`).state(),
     offers: [], result: null,
   };
-  return { game, events: [{ type: 'run-start', seed, classes: [...options.classIds] }] };
+  const events: RunEvent[] = [{ type: 'run-start', seed, classes: [...options.classIds] }];
+  for (const m of game.run.party) if (wearStarting(content, gearOf(game.run, m.id), m.classId)) refitMember({ content, game, run: game.run, events }, m.id);
+  return { game, events };
 }
 
 /** The wave whose size the party's HP is kept at: the one being fought, or from the level-up on, the next. */
@@ -155,6 +157,16 @@ function gearOf(run: RunState, character: string): Equipment {
   return equipment;
 }
 
+/** Puts a class's starting gear into its empty slots. Says whether there was any to put on. */
+function wearStarting(content: Content, equipment: Equipment, classId: string): boolean {
+  let any = false;
+  for (const id of find(content.classes, classId).gear?.starting ?? []) {
+    const { slot } = find(content.items, id);
+    if (equipment[slot] === null) { wear(content, equipment, classId, id, slot); any = true; }
+  }
+  return any;
+}
+
 /** Recomputes one character's stats from what they now wear. Outside a full rest this never heals. */
 function refitMember({ content, run, events }: Ctx, character: string): void {
   const equipment = gearOf(run, character);
@@ -162,7 +174,7 @@ function refitMember({ content, run, events }: Ctx, character: string): void {
   const rested = classChangeOpen(run);
   run.party = run.party.map((m) => {
     if (m.id !== character) return m;
-    const fitted = refit(content, m, gearBonuses(content, equipment), sizeWave(run));
+    const fitted = refit(content, m, gearBonuses(content, equipment, m.classId), sizeWave(run), kitOf(content, equipment, m.classId));
     return rested ? { ...fitted, hp: fitted.maxHp, mp: fitted.maxMp } : fitted;
   });
   events.push({ type: 'equipment', character, equipment: { ...equipment } });
@@ -230,7 +242,7 @@ function showOffer(ctx: Ctx): void {
 
 function waveWon(ctx: Ctx): void {
   const { content, game, run, events } = ctx;
-  const levelled = levelUpParty(content, run.party, run.wave + 1, (id) => gearBonuses(content, gearOf(run, id)));
+  const levelled = levelUpParty(content, run.party, run.wave + 1, (id) => gearBonuses(content, gearOf(run, id), find(run.party, id).classId));
   run.party = levelled.party;
   events.push(...levelled.events, { type: 'wave-cleared', wave: run.wave });
   const rng = Rng.fromState(run.lootRng);
@@ -334,10 +346,14 @@ export function act(content: Content, before: Game, action: RunAction): Step {
     case 'change-class': {
       need(run, classChangeOpen(run), 'change class');
       find(content.classes, action.classId);
-      const equipment = gearOf(run, action.character), off = shed(content, equipment, action.classId);
-      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment), sizeWave(run)) : m));
+      const equipment = gearOf(run, action.character), left = find(content.classes, find(run.party, action.character).classId).gear?.starting ?? [];
+      // Before the first wave, starting gear goes back with the class that came with it, so trying classes out hands out nothing.
+      const returned = run.phase === 'start' ? SLOTS.filter((slot) => equipment[slot] !== null && left.includes(equipment[slot])) : [];
+      for (const slot of returned) equipment[slot] = null;
+      const off = shed(content, equipment, action.classId), issued = wearStarting(content, equipment, action.classId);
+      run.party = run.party.map((m) => (m.id === action.character ? changeClass(content, m, action.classId, gearBonuses(content, equipment, action.classId), sizeWave(run), kitOf(content, equipment, action.classId)) : m));
       events.push({ type: 'class-change', character: action.character, classId: action.classId });
-      if (off.length) events.push({ type: 'equipment', character: action.character, equipment: { ...equipment } });
+      if (off.length || returned.length || issued) events.push({ type: 'equipment', character: action.character, equipment: { ...equipment } });
       settle(ctx, off, action.discard);
       break;
     }

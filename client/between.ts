@@ -10,7 +10,7 @@ import { colorOf, heroArt, worldStyle } from './art';
 import { bar, button, confirmDialog, drawing, h, openDialog } from './dom';
 import { gaugeText, levelNews } from './playback';
 import { openClassChange } from './select';
-import { bonusText, capital, className, itemKind, itemName, list, memberBadges, passiveText, plural, recoveryText, SLOT_NAMES, statChange, tentText, worldAt } from './text';
+import { bonusText, capital, className, itemKind, itemName, list, memberBadges, passiveText, plural, recoveryText, SLOT_NAMES, statChange, tentText, worldAt, skillNames } from './text';
 
 export function betweenScreen(app: App): HTMLElement {
   const { run } = app;
@@ -83,8 +83,9 @@ function equipButtons(app: App, id: string, action: (character: string, slot: Sl
   const { content, run } = app, item = find(content.items, id);
   return run.party.flatMap((m) => slotsFor(item, proficiencyOf(content, m.classId)).map((slot) => {
     const act = action(m.id, slot), after = app.preview(act).run!, now = run.equipment[m.id]!;
+    const had = m.kit?.skills ?? [], has = find(after.party, m.id).kit?.skills ?? [], gained = has.filter((s) => !had.includes(s)), lost = had.filter((s) => !has.includes(s));
     const off = SLOTS.filter((s) => now[s] !== null && now[s] !== after.equipment[m.id]![s]).map((s) => itemName(content, now[s]!));
-    return button([h('span.label', {}, `${capital(m.id)}, ${SLOT_NAMES[slot]}`), h('span.text', {}, statChange(m, find(after.party, m.id)), off.length > 0 && `. Replaces ${list(off)}`)],
+    return button([h('span.label', {}, `${capital(m.id)}, ${SLOT_NAMES[slot]}`), h('span.text', {}, statChange(m, find(after.party, m.id)), gained.length > 0 && `. Skill: ${skillNames(content, gained)}`, lost.length > 0 && `. Loses ${skillNames(content, lost)}`, off.length > 0 && `. Replaces ${list(off)}`)],
       () => { selected = null; app.perform(act); }, { style: `--color:${colorOf(m.id)}`, class: 'equip', 'data-equip': `${m.id}/${slot}` });
   }));
 }
@@ -99,6 +100,7 @@ function gearPanel(app: App): HTMLElement {
   const worn = h('div.strip', {}, run.party.map((m) => h('section.window.hero', { style: `--color:${colorOf(m.id)}` },
     h('strong', {}, `${capital(m.id)}, ${className(content, m.classId)}`),
     h('small', {}, `HP ${m.maxHp}, MP ${m.maxMp}, STR ${m.str}, DEF ${m.def}, INT ${m.int}, MND ${m.mnd}`),
+    m.kit && h('small', {}, `Skills: ${skillNames(content, m.kit.skills) || 'none'}`),
     SLOTS.map((slot) => {
       const id = run.equipment[m.id]![slot];
       if (id === null) return h('span.slot.empty', {}, h('small', {}, SLOT_NAMES[slot]), 'empty');

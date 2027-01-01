@@ -1,5 +1,5 @@
 {
-  "provisional": [{"path": "classes.*.hp", "decision": "P-02"}, {"path": "classes.*.mp", "decision": "P-13"}, {"path": "classes.8.baseStats", "decision": "P-06"}],
+  "provisional": [{"path": "classes.*.hp", "decision": "P-02"}, {"path": "classes.*.mp", "decision": "P-13"}, {"path": "classes.8.baseStats", "decision": "P-06"}, {"path": "classes.9", "decision": "P-34"}],
   "classes": [
     {
       "id": "barbarian",
@@ -177,6 +177,18 @@
       "hp": {"base": 28, "perLevel": 26},
       "mp": {"base": 0, "perLevel": 0, "compoundRate": 1.05, "cap": 999},
       "abilities": [{"id": "protection", "level": 1}, {"id": "wisdom", "level": 16}, {"id": "justice", "level": 28}, {"id": "life", "level": 50}]
+    },
+    {
+      "id": "adventurer",
+      "name": "Adventurer",
+      "commands": ["attack"],
+      "special": "kitchen-sink",
+      "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 6},
+      "statGain": {"str": [1], "def": [1], "int": [1], "mnd": [1]},
+      "hp": {"base": 20, "perLevel": 18},
+      "mp": {"base": 15, "perLevel": 1, "compoundRate": 1.05, "cap": 999},
+      "abilities": [],
+      "gear": {"bonusMultiplier": 2, "grantsSkills": true, "starting": ["pilgrims-cudgel"]}
     }
   ]
 }

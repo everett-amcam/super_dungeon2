@@ -21,6 +21,7 @@ const HATS: Named<string> = {
   antlers: '<path d="M22 14L16 3M19 8l-8-1M42 14l6-11M45 8l8-1" stroke="#8a6238" stroke-width="4" fill="none"/><path d="M18 21q2-12 14-12t14 12z" fill="#7a5638"/>',
   headband: '<path d="M18 18q2-11 14-11t14 11z" fill="#3c2a20"/><path d="M17 17h30v5H17z" fill="#f4f0e4"/><path d="M46 19l10 2-8 4z" fill="#f4f0e4"/>',
   leaves: '<path d="M17 23q-2-15 15-16t15 16l-6-6-4 5-5-6-5 6-4-5z" fill="#5a9a4a"/><path d="M32 8q-2-7 5-9q2 6-5 9z" fill="#8fd070"/>',
+  bandana: '<path d="M17 21q1-15 15-15t15 15z" fill="#a8743a"/><path d="M16 18q16-6 32 0v5q-16-6-32 0z" fill="#e8dcc0"/><path d="M47 20l10 1-7 3 4 5-8-5z" fill="#e8dcc0"/>',
   helm: '<path d="M16 33V20Q16 6 32 6t16 14v13H36V23h-8v10z" fill="#d4dae4"/><path d="M32 6q-1-7 9-7q-1 6-9 7z" fill="#e0b040"/>',
 };
 const WEAPONS: Named<string> = {
@@ -32,6 +33,7 @@ const WEAPONS: Named<string> = {
   totem: '<path d="M10 70V30" stroke-width="5" stroke="#7a5638"/><path d="M4 20h12v14H4z" fill="#c0693a"/><circle cx="10" cy="27" r="3" fill="#6ad0e0"/>',
   fists: '<circle cx="9" cy="48" r="6" fill="#f4f0e4"/>',
   claws: '<path d="M14 48l-10-6M14 51L3 50M14 54L5 58" stroke-width="2.5" stroke="#f4f0e4"/>',
+  pan: '<path d="M12 62V40" stroke-width="4.5" stroke="#7a5230"/><circle cx="12" cy="31" r="10" fill="#4a4e5c"/><circle cx="12" cy="31" r="6.5" fill="#6b7080" stroke="none"/>',
   shield: '<path d="M1 38l11-4 11 4v11q0 9-11 13Q1 58 1 49z" fill="#d4dae4"/><path d="M12 40v15M6 46h12" stroke="#d0a030" stroke-width="3"/>',
 };
 

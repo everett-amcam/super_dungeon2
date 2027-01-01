@@ -2,7 +2,9 @@
   "provisional": [
     {"path": "specials", "decision": "P-17"},
     {"path": "formMoves", "decision": "P-17"},
-    {"path": "forms", "decision": "P-17"}
+    {"path": "forms", "decision": "P-17"},
+    {"path": "skills", "decision": "P-34"},
+    {"path": "gearSkills", "decision": "P-34"}
   ],
   "commands": [
     {"id": "attack", "name": "Attack", "kind": "command", "mpCost": 0, "priority": "normal", "target": "enemy", "basicAttack": true, "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1, "empowered": true, "fury": "second-hit"}]},
@@ -64,7 +66,48 @@
     {"id": "elemental-fury", "name": "Elemental Fury", "kind": "special", "target": "all-enemies", "mpCost": 0, "priority": "special", "effects": [{"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 3, "multiplier": 1.5, "empowered": true, "statDown": {"stats": ["mnd"], "share": 0.25, "turns": 3}}, {"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 3, "multiplier": 1, "empowered": true, "statDown": {"stats": ["str"], "share": 0.25, "turns": 3}}, {"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 3, "multiplier": 1, "empowered": true, "statDown": {"stats": ["def"], "share": 0.25, "turns": 3}}, {"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 3, "multiplier": 1, "empowered": true, "statDown": {"stats": ["int"], "share": 0.25, "turns": 3}}]},
     {"id": "nirvana-fist", "name": "Nirvana Fist", "kind": "special", "target": "random-enemies", "mpCost": 0, "priority": "special", "effects": [{"do": "heal-share", "to": "self", "of": "target", "hpShare": 1}, {"do": "empower", "to": "self", "rank": 3, "turns": 4}, {"do": "fury", "to": "self", "turns": 4}, {"do": "lifelink", "to": "self", "turns": 4, "physicalDamageHealed": 0.5}, {"do": "damage", "to": "random-enemy", "formula": "physical", "multiplier": 3, "hits": 1, "empowered": true}]},
     {"id": "phoenix-form", "name": "Phoenix Form", "kind": "special", "target": "self", "mpCost": 0, "priority": "special", "effects": [{"do": "heal-share", "to": "self", "of": "target", "hpShare": 1}, {"do": "cleanse", "to": "self", "removes": ["poison", "slow", "stat-down"]}, {"do": "form", "form": "phoenix"}]},
-    {"id": "chivalrous-code", "name": "Chivalrous Code", "kind": "special", "target": "party", "mpCost": 0, "priority": "special", "effects": [{"do": "gauge", "to": "other-party", "amount": 50}]}
+    {"id": "chivalrous-code", "name": "Chivalrous Code", "kind": "special", "target": "party", "mpCost": 0, "priority": "special", "effects": [{"do": "gauge", "to": "other-party", "amount": 50}]},
+    {"id": "kitchen-sink", "name": "Kitchen Sink", "kind": "special", "target": "enemy", "mpCost": 0, "priority": "special", "effects": [{"do": "use-skills"}]}
+  ],
+  "skills": [
+    {"id": "bonk", "name": "Bonk!", "kind": "skill", "target": "enemy", "mpCost": 4, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.8, "empowered": true, "fury": "second-hit", "offense": "higher-of-str-int", "statDown": {"stats": ["int", "mnd"], "share": 0.2, "turns": 2}}]},
+    {"id": "exploit", "name": "Exploit", "kind": "skill", "target": "enemy", "mpCost": 5, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.8, "empowered": true, "fury": "second-hit", "afflictedMultiplier": 2}]},
+    {"id": "shred", "name": "Shred", "kind": "skill", "target": "enemy", "mpCost": 6, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.4, "empowered": true, "fury": "second-hit", "poison": {"chance": 0.25, "turns": 5, "maxHpShare": 0.05}}, {"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.4, "empowered": true, "fury": "second-hit", "poison": {"chance": 0.25, "turns": 5, "maxHpShare": 0.05}}, {"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.4, "empowered": true, "fury": "second-hit", "poison": {"chance": 0.25, "turns": 5, "maxHpShare": 0.05}}]},
+    {"id": "wound", "name": "Wound", "kind": "skill", "target": "enemy", "mpCost": 6, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.75, "empowered": true, "fury": "second-hit", "bleed": {"turns": 4, "damageShare": 0.25}}]},
+    {"id": "skewer", "name": "Skewer", "kind": "skill", "target": "enemy", "mpCost": 8, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1, "empowered": true, "fury": "second-hit", "defIgnored": 0.5}]},
+    {"id": "smash", "name": "Smash", "kind": "skill", "target": "enemy", "mpCost": 15, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1, "empowered": true, "fury": "second-hit", "weaponStrMultiplier": 3}]},
+    {"id": "cleave", "name": "Cleave", "kind": "skill", "target": "all-enemies", "mpCost": 12, "priority": "normal", "effects": [{"do": "damage", "to": "all-enemies", "formula": "physical", "multiplier": 0.8, "empowered": true}]},
+    {"id": "steam-jet", "name": "Steam Jet", "kind": "skill", "target": "enemy", "mpCost": 20, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "spell", "tier": 2, "multiplier": 1.25, "statDown": {"stats": ["str"], "share": 0.2, "turns": 2}}, {"do": "damage", "to": "chosen", "formula": "spell", "tier": 2, "multiplier": 1.25, "statDown": {"stats": ["mnd"], "share": 0.2, "turns": 2}}]},
+    {"id": "flurry", "name": "Flurry", "kind": "skill", "target": "enemy", "mpCost": 10, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.7, "empowered": true, "fury": "second-hit"}, {"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.7, "empowered": true, "fury": "second-hit"}]},
+    {"id": "shield-slam", "name": "Shield Slam", "kind": "skill", "target": "enemy", "mpCost": 10, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1.25, "empowered": true, "fury": "second-hit", "slow": {"chance": 1, "turns": 2, "bossImmune": true}}]},
+    {"id": "vampire", "name": "Vampire", "kind": "skill", "target": "enemy", "mpCost": 20, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1.25, "empowered": true, "fury": "second-hit", "offense": "str-plus-int", "healShare": 1}]},
+    {"id": "second-wind", "name": "Second Wind", "kind": "skill", "target": "self", "mpCost": 10, "priority": "normal", "effects": [{"do": "heal-share", "to": "self", "of": "target", "hpShare": 0.15}]},
+    {"id": "brace", "name": "Brace", "kind": "skill", "target": "self", "mpCost": 5, "priority": "normal", "stance": "guard", "effects": []},
+    {"id": "headbutt", "name": "Headbutt", "kind": "skill", "target": "enemy", "mpCost": 5, "priority": "normal", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.8, "empowered": true, "fury": "second-hit", "statDown": {"stats": ["str"], "share": 0.2, "turns": 2}}]},
+    {"id": "ambush", "name": "Ambush", "kind": "skill", "target": "enemy", "mpCost": 6, "priority": "always-first", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 0.9, "empowered": true, "fury": "second-hit"}]},
+    {"id": "winter-wind", "name": "Winter Wind", "kind": "skill", "target": "ally", "mpCost": 25, "priority": "normal", "effects": [{"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 2, "multiplier": 1.25, "statDown": {"stats": ["def"], "share": 0.2, "turns": 2}}, {"do": "heal", "to": "chosen", "base": 40, "intPower": 0.95, "perLevel": 3.75, "rollMin": 1, "rollMax": 1}]},
+    {"id": "cure", "name": "Cure", "kind": "skill", "target": "ally", "mpCost": 40, "priority": "normal", "effects": [{"do": "heal", "to": "chosen", "base": 100, "intPower": 1.5, "perLevel": 6, "rollMin": 1, "rollMax": 1}, {"do": "cleanse", "to": "chosen", "removes": ["poison", "slow", "stat-down"]}]},
+    {"id": "thunderfury", "name": "Thunderfury", "kind": "skill", "target": "party", "mpCost": 60, "priority": "normal", "effects": [{"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 2, "multiplier": 1.25, "statDown": {"stats": ["int"], "share": 0.2, "turns": 2}}, {"do": "fury", "to": "party", "turns": 4}]}
+  ],
+  "gearSkills": [
+    {"skill": "bonk", "worn": [{"slot": "mainHand", "family": "mace"}]},
+    {"skill": "exploit", "worn": [{"slot": "mainHand", "family": "dagger"}]},
+    {"skill": "shred", "worn": [{"slot": "mainHand", "family": "claws"}]},
+    {"skill": "wound", "worn": [{"slot": "mainHand", "family": "sword", "twoHanded": false}]},
+    {"skill": "cleave", "worn": [{"slot": "mainHand", "family": "sword", "twoHanded": true}]},
+    {"skill": "skewer", "worn": [{"slot": "mainHand", "family": "spear"}]},
+    {"skill": "smash", "worn": [{"slot": "mainHand", "family": "axe"}]},
+    {"skill": "steam-jet", "worn": [{"slot": "mainHand", "family": "staff"}]},
+    {"skill": "flurry", "worn": [{"slot": "offHand", "twoHanded": false}]},
+    {"skill": "shield-slam", "worn": [{"slot": "offHand", "category": "shield"}]},
+    {"skill": "vampire", "worn": [{"slot": "mainHand", "twoHanded": false}, {"slot": "offHand", "category": "focus"}]},
+    {"skill": "cure", "worn": [{"slot": "armor", "category": "light"}]},
+    {"skill": "second-wind", "worn": [{"slot": "armor", "category": "medium"}]},
+    {"skill": "brace", "worn": [{"slot": "armor", "category": "heavy"}]},
+    {"skill": "winter-wind", "worn": [{"slot": "head", "category": "circlet"}]},
+    {"skill": "ambush", "worn": [{"slot": "head", "category": "hood"}]},
+    {"skill": "headbutt", "worn": [{"slot": "head", "category": "helm"}]},
+    {"skill": "thunderfury", "worn": [{"slot": "mainHand", "family": "staff"}, {"slot": "head", "category": "circlet"}]}
   ],
   "formMoves": [
     {"id": "bite", "name": "Bite", "kind": "form-move", "target": "random-enemies", "mpCost": 0, "priority": "normal", "effects": [{"do": "damage", "to": "random-enemy", "formula": "physical", "multiplier": 1.3, "hits": 1, "empowered": true, "fury": "second-hit"}]},

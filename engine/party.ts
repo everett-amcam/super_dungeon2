@@ -2,7 +2,7 @@ import type { Recovery } from '../data/schema';
 import { find, roundClean, type Content } from './content';
 import { noBonuses, type Bonuses } from './gear';
 import { characterAtLevel, numberScale, sized, type Combatant } from './stats';
-import type { BattleEvent, PartyMember } from './types';
+import type { BattleEvent, Kit, PartyMember } from './types';
 
 /**
  * A class at a level, with what its gear adds. Maximum HP never falls below 1, and is at the size `wave` uses (numberScale in
@@ -16,16 +16,19 @@ export function statsWith(content: Content, classId: string, level: number, bonu
   }, numberScale(content.combat, wave));
 }
 
+/** The same character with this kit, or with none. */
+const withKit = ({ kit: _, ...member }: PartyMember, kit: Kit | undefined): PartyMember => (kit ? { ...member, kit } : member);
+
 /** Recomputes a character's stats after a change of gear. It never heals: current HP and MP are only capped by the new maximum. */
-export function refit(content: Content, member: PartyMember, bonuses: Bonuses, wave: number): PartyMember {
+export function refit(content: Content, member: PartyMember, bonuses: Bonuses, wave: number, kit?: Kit): PartyMember {
   const stats = statsWith(content, member.classId, member.level, bonuses, wave);
-  return { ...member, ...stats, hp: Math.min(member.hp, stats.maxHp), mp: Math.min(member.mp, stats.maxMp) };
+  return withKit({ ...member, ...stats, hp: Math.min(member.hp, stats.maxHp), mp: Math.min(member.mp, stats.maxMp) }, kit);
 }
 
 /** The same character in another class at the same level, fully restored, as the Tavern leaves them. */
-export function changeClass(content: Content, member: PartyMember, classId: string, bonuses: Bonuses, wave: number): PartyMember {
+export function changeClass(content: Content, member: PartyMember, classId: string, bonuses: Bonuses, wave: number, kit?: Kit): PartyMember {
   const stats = statsWith(content, classId, member.level, bonuses, wave);
-  return { ...member, classId, ...stats, hp: stats.maxHp, mp: stats.maxMp, statuses: [], gauge: 0, stance: null, aura: null, challenge: null, form: null };
+  return withKit({ ...member, classId, ...stats, hp: stats.maxHp, mp: stats.maxMp, statuses: [], gauge: 0, stance: null, aura: null, challenge: null, form: null }, kit);
 }
 
 export const CHARACTERS = ['red', 'blue', 'green', 'yellow'] as const;

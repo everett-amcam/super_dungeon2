@@ -42,11 +42,11 @@ export function logLine(content: Content, names: Record<string, string>, e: RunE
     case 'round-start': return `Round ${e.round}`;
     case 'action': return `${name(e.actor)}: ${e.name}${e.targets.length === 1 && e.targets[0] !== e.actor ? ` on ${name(e.targets[0]!)}` : ''}`;
     case 'action-lost': return `${name(e.actor)} cannot use ${e.name}: ${e.reason === 'no-mp' ? 'not enough MP' : 'nobody to use it on'}`;
-    case 'damage': return `${name(e.target)} takes ${e.amount}${e.kind === 'poison' ? ' from poison' : ''}`;
+    case 'damage': return `${name(e.target)} takes ${e.amount}${e.kind === 'poison' ? ' from poison' : e.kind === 'bleed' ? ' from bleeding' : ''}`;
     case 'heal': return e.revived ? `${name(e.target)} is back with ${e.hp} HP` : `${name(e.target)} recovers ${e.amount} HP`;
     case 'mp': return e.change > 0 ? `${name(e.target)} recovers ${e.change} MP` : null;
     case 'status': return `${name(e.target)}: ${statusBadge(content, e.status).text.split(/[:.] /)[0]}`;
-    case 'resisted': return `${name(e.target)} is not affected by ${{ poison: 'Poison', slow: 'Slow', 'stat-down': 'another stat drop', empower: 'a weaker Empower', fury: 'Fury', lifelink: 'Lifelink' }[e.status]}`;
+    case 'resisted': return `${name(e.target)} is not affected by ${{ poison: 'Poison', slow: 'Slow', bleed: 'bleeding', 'stat-down': 'another stat drop', empower: 'a weaker Empower', fury: 'Fury', lifelink: 'Lifelink' }[e.status]}`;
     case 'status-end': return `${name(e.target)}: ${e.stat ? `${statName(e.stat)} drop` : capital(e.status)} ends`;
     case 'aura': return e.aura ? null : `${name(e.actor)}'s Aura ends`;
     case 'form': return e.form ? null : `${name(e.actor)} changes back`;

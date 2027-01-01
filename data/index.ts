@@ -27,9 +27,12 @@ export const content = {
   abilities: abilities.abilities,
   commands: abilities.commands,
   specials: abilities.specials,
+  skills: abilities.skills,
+  /** Which gear grants which Skill. */
+  gearSkills: abilities.gearSkills,
   forms: abilities.forms,
   /** Everything an actor can do, whichever list it comes from. */
-  actions: [...abilities.commands, ...abilities.abilities, ...abilities.specials, ...abilities.formMoves],
+  actions: [...abilities.commands, ...abilities.abilities, ...abilities.specials, ...abilities.skills, ...abilities.formMoves],
   classes: classes.classes,
   combat: check('combat', schema.combatRules, combatJson),
   archetypes: enemies.archetypes,

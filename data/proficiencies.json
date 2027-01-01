@@ -77,6 +77,15 @@
       "offHand": ["shield"],
       "armor": ["medium", "heavy"],
       "head": ["helm"]
+    },
+    {
+      "class": "adventurer",
+      "weapons": ["simple", "martial"],
+      "twoHanded": true,
+      "dualWield": true,
+      "offHand": ["shield", "focus"],
+      "armor": ["light", "medium", "heavy"],
+      "head": ["circlet", "hood", "helm"]
     }
   ],
   "offHandWeaponStatShare": 0.5

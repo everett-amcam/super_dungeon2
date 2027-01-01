@@ -61,7 +61,7 @@ A run is six worlds of 15 waves, 90 in total, and a full party wipe ends it. The
 
 ## Characters and classes
 
-The party is always Red, Blue, Green and Yellow, and each wears one of nine classes. A character is a colour; a class is a model, a command set, stat growth and gear proficiencies. Two characters may wear the same class.
+The party is always Red, Blue, Green and Yellow, and each wears one of ten classes. A character is a colour; a class is a model, a command set, stat growth and gear proficiencies. Two characters may wear the same class.
 
 | Class | Commands and traits | Special |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ The party is always Red, Blue, Green and Yellow, and each wears one of nine clas
 | Monk | Arts: Rapid, Zen, Focus, Kick; no MP | Nirvana Fist |
 | Sylvan | Shift into Bear, Unicorn or Cobra for 3 actions, including the Shift turn | Phoenix Form |
 | Paladin | Challenge, Aura, Guard; no MP | Chivalrous Code |
+| Adventurer | Skills, granted by the gear it wears | Kitchen Sink |
 
 **Systems carried over, with numbers retuned**
 
@@ -130,6 +131,19 @@ The Paladin is a tank and party buffer with four commands: Attack, Challenge, Au
 **Presentation:** a marker and outline on the Challenged enemy, status text on the Paladin, and clear animations for Challenge, Guard and each Aura. Damage numbers are not tagged or altered.
 
 The Aura percentages are starting values to adjust in playtesting.
+
+## Adventurer
+
+The Adventurer is an all-rounder whose role is its loadout. Confirmed by Rett on 2027-01-01. Every number not given here is provisional.
+
+- **Stats:** all-around, with weaker growth than any other class.
+- **Gear:** it can equip any item, and gets twice the stat bonus from each.
+- **Skills:** one command list, paid for in MP. Each item worn grants one Skill, and a weapon's family decides which. Worn gear is the only source of Skills.
+- **Smash** (axes) counts the weapon's own STR six times in all, the doubling included.
+- **Vampire** (a one-handed weapon and a focus) hits for 1.25 times attack damage with INT and STR together, and heals for all of it.
+- **Special: Kitchen Sink.** Uses every equipped Skill at once.
+
+The full Skill list is in `data/abilities.json`.
 
 ## Stat math and combat
 
@@ -256,7 +270,7 @@ The target look is the DS remake of Final Fantasy III: chibi, low-poly 3D charac
 
 - Each class has one model. Its tint regions are painted pink in Blender.
 - The export step turns the pink regions into a mask, and the game recolours the mask red, blue, green or yellow for the character wearing the class.
-- This needs 9 class models, not 36.
+- This needs 10 class models, not 40.
 
 **Model list**
 

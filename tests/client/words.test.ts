@@ -55,6 +55,7 @@ describe('playback', () => {
     for (let game = 0; game < 200; game++) {
       const rng = Rng.fromSeed(`picture-${game}`), wave = 1 + rng.int(90);
       const party = createParty(content, Array.from({ length: 4 }, () => rng.pick(content.classes).id), wave);
+      for (const p of party) if (find(content.classes, p.classId).gear) p.kit = { skills: content.skills.filter(() => rng.chance(0.3)).map((s) => s.id), weaponStr: rng.int(40) };
       for (const p of party) if (rng.chance(0.4)) p.gauge = 100;
       let state = startBattle(content, party, wave, rng.state());
       const policy = randomPolicy(rng);

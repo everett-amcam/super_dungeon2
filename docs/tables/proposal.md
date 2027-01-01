@@ -80,6 +80,7 @@ A Bruiser or Caster with stats x1.1 and 2 actions a round. The ability rows are 
 | Monk | 25% | 27% | 27% | 27% | 27% | 27% | 27% |
 | Sylvan | 34% | 38% | 38% | 38% | 38% | 38% | 38% |
 | Paladin | 20% | 26% | 27% | 27% | 27% | 27% | 27% |
+| Adventurer | 45% | 50% | 50% | 50% | 50% | 50% | 50% |
 
 ## Damage to a Weakling: plain Attack / best elemental spell
 
@@ -94,6 +95,7 @@ A Bruiser or Caster with stats x1.1 and 2 actions a round. The ability rows are 
 | Monk | 11 | 57 | 102 | 146 | 191 | 235 | 280 |
 | Sylvan | 9 | 43 | 76 | 107 | 139 | 170 | 202 |
 | Paladin | 11 | 57 | 102 | 146 | 191 | 235 | 280 |
+| Adventurer | 9 | 31 | 50 | 69 | 87 | 106 | 125 |
 
 ## Maximum HP
 
@@ -108,6 +110,7 @@ A Bruiser or Caster with stats x1.1 and 2 actions a round. The ability rows are 
 | Monk | 51 | 415 | 805 | 1195 | 1585 | 1975 | 2365 |
 | Sylvan | 44 | 338 | 653 | 968 | 1283 | 1598 | 1913 |
 | Paladin | 54 | 418 | 808 | 1198 | 1588 | 1978 | 2368 |
+| Adventurer | 38 | 290 | 560 | 830 | 1100 | 1370 | 1640 |
 
 | Enemy | Wave 1 | Wave 15 | Wave 30 | Wave 45 | Wave 60 | Wave 75 | Wave 90 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -144,6 +147,7 @@ Every other table on this page leaves out `numberScale` in `data/combat.json`, w
 | Monk | 8/9/6/9 | 96/97/50/97 | 186/187/95/187 |
 | Sylvan | 7/8/7/7 | 73/74/73/73 | 141/141/141/140 |
 | Paladin | 8/10/5/7 | 96/98/49/51 | 186/188/94/96 |
+| Adventurer | 7/7/7/7 | 51/51/51/51 | 96/96/96/96 |
 
 | Enemy | Wave 1 | Wave 45 | Wave 90 |
 | --- | --- | --- | --- |

@@ -39,6 +39,7 @@ export function guide(content: Content): { title: string; body: HTMLElement[] }[
       `Fury: single-target physical attacks hit ${plural(combat.furyAttacks, 'time')}. The second hit does not get Rage. ${named((a) => a.effects.some((e) => e.do === 'damage' && e.fury === 'double-hits'))} gets ${times(combat.furyAttacks)} as many hits.`,
       'Buffs and conditions do not count down on the round that wins a wave, and they carry over to the next one.')] },
     { title: 'Conditions', body: [items(
+      'Bleeding takes a set amount of HP at the end of each round. A new wound replaces the old one and keeps the larger amount.',
       `Fire, Frost, Shock, Hydro and Darkness lower stats: ${list(Object.entries(combat.elementStats).map(([e, stats]) => `${capital(e)} lowers ${stats.length === 4 ? 'all four' : list(stats.map(statName))}`))}.`,
       `Poison: ${abilityText(content, find(content.actions, 'poison'))}`, `Slow: ${abilityText(content, find(content.actions, 'slow'))}`,
       `Restore ends conditions. ${content.actions.filter((a) => a.kind === 'prayer' && a.effects.every((e) => e.do === 'cleanse')).map((a) => `${a.name}: ${abilityText(content, a)}`).join(' ')}`)] },
@@ -47,6 +48,7 @@ export function guide(content: Content): { title: string; body: HTMLElement[] }[
       `At ${gauge.max}% the Attack command becomes the class's Special.`, 'The gauge empties when the Special is used, when the character is KO\'d, and in the Tavern.')] },
     { title: 'Classes', body: content.classes.map((c) => h('details', {}, h('summary', {}, c.name), classDetail(content, c.id, 1))) },
     { title: 'Spells, Prayers and Arts', body: content.abilities.map((a) => h('p', {}, h('strong', {}, a.name), h('small', {}, ` ${[GROUP_NAMES[a.kind], a.mpCost ? `${a.mpCost} MP` : ''].filter(Boolean).join(', ')} `), abilityText(content, a))) },
+    { title: 'Skills', body: content.skills.map((a) => h('p', {}, h('strong', {}, a.name), h('small', {}, ` ${a.mpCost} MP `), abilityText(content, a))) },
     { title: 'Enemies', body: [items(
       ...content.archetypes.map((a) => `${a.name}: ${a.role}.`),
       `Elite: a stronger ${list(elite.baseArchetypes, 'or')} with ${percent(elite.statMultiplier - 1)} better stats and ${plural(elite.actions, 'action')} a round. It wears a crown.`,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../data/index';
 import { resolveRound, startBattle } from '../../engine/battle';
+import { find } from '../../engine/content';
 import type { Spawn } from '../../engine/enemies';
 import { spawnsForWave } from '../../engine/enemies';
 import { createParty, levelUpParty, restoreParty } from '../../engine/party';
@@ -105,6 +106,7 @@ describe('random play', () => {
       const pool: Spawn[] = [...wild.enemies.filter((e) => e.archetype !== 'boss').flatMap((e) => (wild.elite.baseArchetypes.includes(e.archetype) ? [{ enemy: e.id }, { enemy: e.id, elite: true }] : [{ enemy: e.id }]))];
       const spawns = rng.chance(0.2) ? spawnsForWave(wild, 15 * (1 + rng.int(6))) : Array.from({ length: 1 + rng.int(4) }, () => rng.pick(pool));
       const party = createParty(wild, Array.from({ length: 4 }, () => rng.pick(wild.classes).id), level);
+      for (const p of party) if (find(wild.classes, p.classId).gear) p.kit = { skills: wild.skills.filter(() => rng.chance(0.3)).map((s) => s.id), weaponStr: rng.int(40) };
       for (const p of party) if (rng.chance(0.4)) p.gauge = 100;
       // Sometimes start with characters already down, as after a hard wave.
       if (rng.chance(0.3)) party.slice(1).forEach((p) => { if (rng.chance(0.5)) Object.assign(p, { hp: 0, gauge: 0 }); });
