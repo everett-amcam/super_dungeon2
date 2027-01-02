@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '../../data/index';
 import { find } from '../../engine/content';
 import { createParty } from '../../engine/party';
+import { itemOf } from '../../engine/items';
 import { Rng } from '../../engine/rng';
 import { act, classChangeOpen, itemsInBand, offersFor, stashOpen, type Game } from '../../engine/run';
 import { begin, clearTo, easy, fight, hero, ofType, play, runOf, steps, variant } from './helpers';
@@ -19,7 +20,7 @@ describe('rewards', () => {
         expect(new Set(offer.options).size).toBe(offer.options.length);
         if (offer.kind === 'gear') {
           expect(offer.options).toHaveLength(rewards.offers);
-          for (const id of offer.options) expect(itemsInBand(content, from), `wave ${wave}`).toContain(id);
+          for (const id of offer.options) expect(itemsInBand(content, from), `wave ${wave}`).toContain(id.split('+')[0]);
         } else {
           for (const c of content.run.consumables) if (c.offerChance === undefined) expect(offer.options).toContain(c.id);
           for (const id of offer.options) find(content.run.consumables, id);
@@ -37,7 +38,8 @@ describe('rewards', () => {
   it('reaches every item in a band sooner or later', () => {
     const seen = new Set<string>(), rng = Rng.fromSeed('spread');
     for (let i = 0; i < 300; i++) for (const id of offersFor(content, 3, rng)[0]!.options) seen.add(id);
-    expect([...seen].sort()).toEqual(itemsInBand(content, 3).sort());
+    expect([...new Set([...seen].map((id) => id.split('+')[0]))].sort()).toEqual(itemsInBand(content, 3).sort());
+    expect(new Set([...seen].flatMap((id) => id.match(/\+([a-z]+)@/)?.[1] ?? [])).size).toBe(content.aspects.length);
   });
 
   it('offers a revive on some normal waves only, about as often as run.json says', () => {
@@ -55,7 +57,7 @@ describe('rewards', () => {
     expect(runOf(game).offers[0]!.kind).toBe('consumable');
     runOf(game).party.forEach((m, i) => { m.hp = i === 0 ? 0 : 1; m.mp = 0; });
     const scroll = content.run.consumables.find((c) => c.restores.reviveHpShare !== undefined)!;
-    expect(() => act(easy, game, { type: 'take-reward', option: 'watchmans-sword' })).toThrow(/not on offer/);
+    expect(() => act(easy, game, { type: 'take-reward', option: 'shortsword' })).toThrow(/not on offer/);
     expect(() => act(easy, game, { type: 'next-wave' })).toThrow(/Cannot start a wave/);
     game = act(easy, game, { type: 'take-reward', option: scroll.id }).game;
     expect(hero(game, 'red').hp).toBe(Math.round(hero(game, 'red').maxHp * scroll.restores.reviveHpShare!));
@@ -72,15 +74,15 @@ describe('rewards', () => {
     // Find an option someone can wear, and wear it on the spot.
     const worn = options.flatMap((option) => runOf(game).party.map((m) => { try { return act(easy, game, { type: 'take-reward', option, equip: { character: m.id } }).game; } catch { return undefined; } })).find((g) => g !== undefined)!;
     expect(worn.stash).toEqual([]);
-    expect(Object.values(runOf(worn).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null && !find(content.items, id).starter)).toHaveLength(1);
+    expect(Object.values(runOf(worn).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null && !itemOf(content, id).starter)).toHaveLength(1);
     expect(runOf(worn).phase).toBe('camp');
   });
 
   it('with a full stash, something has to be discarded', () => {
-    const full = Array(SLOTS).fill('kitchen-shiv') as string[], game = atGearOffer(full), option = runOf(game).offers[0]!.options[0]!;
+    const full = Array(SLOTS).fill('dagger') as string[], game = atGearOffer(full), option = runOf(game).offers[0]!.options[0]!;
     expect(() => act(easy, game, { type: 'take-reward', option })).toThrow(/Choose 1 more to discard/);
     expect(() => act(easy, game, { type: 'take-reward', option, discard: ['bone-flute'] })).toThrow(/not in the stash/);
-    const swapped = act(easy, game, { type: 'take-reward', option, discard: ['kitchen-shiv'] }).game;
+    const swapped = act(easy, game, { type: 'take-reward', option, discard: ['dagger'] }).game;
     expect(swapped.stash).toHaveLength(SLOTS);
     expect(swapped.stash).toContain(option);
     expect(act(easy, game, { type: 'take-reward', option, discard: [option] }).game.stash).toEqual(full);
@@ -114,7 +116,7 @@ describe('the Tent', () => {
   });
 
   it('restores half of HP and MP, leaves the KO\'d down, and opens the stash but not class changes', () => {
-    let game = camp(['kitchen-shiv']);
+    let game = camp(['dagger']);
     runOf(game).party.forEach((m, i) => { m.hp = i === 0 ? 0 : 1; m.mp = 0; });
     expect(stashOpen(runOf(game))).toBe(false);
     game = act(content, game, { type: 'pitch-tent' }).game;
@@ -126,7 +128,7 @@ describe('the Tent', () => {
     expect(runOf(game).tents).toBe(0);
     expect(stashOpen(runOf(game))).toBe(true);
     expect(classChangeOpen(runOf(game))).toBe(false);
-    game = act(content, game, { type: 'equip', character: 'yellow', item: 'kitchen-shiv' }).game;
+    game = act(content, game, { type: 'equip', character: 'yellow', item: 'dagger' }).game;
     expect(() => act(content, game, { type: 'change-class', character: 'red', classId: 'monk' })).toThrow(/Cannot change class/);
     expect(() => act(content, game, { type: 'pitch-tent' })).toThrow(/Cannot pitch a Tent/);
     // The stash closes again when the next wave starts and the Tent is gone at the next camp.
@@ -161,14 +163,14 @@ describe('the Tavern', () => {
   });
 
   it('gear the new class cannot use goes back to the stash', () => {
-    let { game } = steps(content, tavern(['goblin-cleaver', 'kitchen-shiv', 'kitchen-shiv']),
-      { type: 'equip', character: 'red', item: 'goblin-cleaver' }, { type: 'equip', character: 'yellow', item: 'kitchen-shiv' }, { type: 'equip', character: 'yellow', item: 'kitchen-shiv', slot: 'offHand' });
+    let { game } = steps(content, tavern(['woodaxe', 'dagger', 'dagger']),
+      { type: 'equip', character: 'red', item: 'woodaxe' }, { type: 'equip', character: 'yellow', item: 'dagger' }, { type: 'equip', character: 'yellow', item: 'dagger', slot: 'offHand' });
     const before = game.stash.length;
     game = steps(content, game, { type: 'change-class', character: 'red', classId: 'sorceress' }, { type: 'change-class', character: 'yellow', classId: 'sorceress' }).game;
     expect(runOf(game).equipment['red']!.mainHand).toBeNull();
-    expect(runOf(game).equipment['yellow']).toMatchObject({ mainHand: 'kitchen-shiv', offHand: null });
+    expect(runOf(game).equipment['yellow']).toMatchObject({ mainHand: 'dagger', offHand: null });
     expect(game.stash.length).toBe(before + 2);
-    expect(hero(game, 'yellow').str).toBe(createParty(content, ['sorceress'].concat(['monk', 'monk', 'monk']), hero(game, 'yellow').level)[0]!.str + find(content.items, 'kitchen-shiv').bonuses.str!);
+    expect(hero(game, 'yellow').str).toBe(createParty(content, ['sorceress'].concat(['monk', 'monk', 'monk']), hero(game, 'yellow').level)[0]!.str + find(content.items, 'dagger').bonuses.str!);
   });
 
   it('two characters may wear the same class', () => {

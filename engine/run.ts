@@ -5,11 +5,14 @@
  * A wave goes: battle, level-up, recovery of a fallen party's gear if it lies here, the reward
  * offers one at a time, then a camp, or the Tavern after a boss.
  */
+import type { Rarity } from '../data/schema';
 import { resolveRound, startBattle } from './battle';
 import { find, type Content } from './content';
+import { greenId, itemOf } from './items';
 import { emptyEquipment, gearBonuses, kitOf, isStarter, shed, startersFor, wear, wornItems, type Equipment, type Slot } from './gear';
 import { CHARACTERS, changeClass, createParty, levelUpParty, recoverParty, refit, restoreParty } from './party';
 import { Rng, type RngState } from './rng';
+import { worldOfWave } from './stats';
 import type { BattleEvent, BattleState, Command, PartyMember } from './types';
 
 export type Phase = 'start' | 'battle' | 'recovery' | 'reward' | 'camp' | 'tavern' | 'victory' | 'over';
@@ -38,6 +41,8 @@ export interface RunState {
   lootRng: RngState;
   /** Offers still to be answered for the wave just cleared. The first is the current one. */
   offers: Offer[];
+  /** How many orange items this run has offered. Left out while it is none. */
+  orangeOffered?: number;
   result: RunResult | null;
 }
 
@@ -105,20 +110,45 @@ export function isCheckpoint(content: Content, game: Game): boolean {
 
 // --- Offers ---
 
-function draw<T>(rng: Rng, pool: readonly T[], count: number): T[] {
-  if (pool.length <= count) return [...pool];
-  const left = [...pool], out: T[] = [];
-  while (out.length < count) out.push(...left.splice(rng.int(left.length), 1));
+/** The items in the data file a gear offer at this wave draws from: those whose band includes it. Green items are made from the white ones. */
+export const itemsInBand = (content: Content, wave: number, rarity?: Rarity): string[] =>
+  content.items.filter((i) => !i.starter && i.band[0] <= wave && wave <= i.band[1] && (rarity === undefined || i.rarity === rarity)).map((i) => i.id);
+
+/** What to draw when nothing of a tier is left to offer. */
+const BELOW: Record<Rarity, Rarity> = { orange: 'purple', purple: 'blue', blue: 'green', green: 'white', white: 'white' };
+
+/** A few different items. The tier of each is rolled first, then the item, and for a green one its aspect. */
+function drawGear(content: Content, rng: Rng, weights: Record<Rarity, number>, at: number, oranges: number): string[] {
+  const bases = new Set<string>(), out: string[] = [];
+  const total = Object.values(weights).reduce((a, b) => a + b, 0);
+  while (out.length < content.waves.rewards.offers) {
+    let roll = rng.float() * total;
+    let rarity = (Object.keys(weights) as Rarity[]).find((r) => (roll -= weights[r]) < 0) ?? 'white';
+    if (rarity === 'orange' && oranges <= 0) rarity = BELOW.orange;
+    const poolOf = (r: Rarity): string[] => itemsInBand(content, at, r === 'green' ? 'white' : r).filter((id) => !bases.has(id));
+    while (poolOf(rarity).length === 0 && rarity !== 'white') rarity = BELOW[rarity];
+    const pool = poolOf(rarity);
+    if (pool.length === 0) throw new Error(`Not enough items for an offer at wave ${at}`);
+    const base = rng.pick(pool);
+    bases.add(base);
+    if (rarity === 'orange') oranges--;
+    out.push(rarity === 'green' ? greenId(base, rng.pick(content.aspects).id, at) : base);
+  }
   return out;
 }
 
-/** The items a gear offer at this wave draws from: those whose band includes it. */
-export const itemsInBand = (content: Content, wave: number): string[] => content.items.filter((i) => !i.starter && i.band[0] <= wave && wave <= i.band[1]).map((i) => i.id);
+const orangesIn = (content: Content, ids: readonly string[]): number => ids.filter((id) => itemOf(content, id).rarity === 'orange').length;
 
-/** What clearing a wave offers: the consumables that come up this time, gear on a gear wave, and several gear offers from further ahead after a boss. */
-export function offersFor(content: Content, wave: number, rng: Rng): Offer[] {
+/** What clearing a wave offers: the consumables that come up this time, gear on a gear wave, and several gear offers from further ahead after a boss. `orangeOffered` is how many orange items the run has offered. */
+export function offersFor(content: Content, wave: number, rng: Rng, orangeOffered = 0): Offer[] {
   const { wavesPerWorld, rewards } = content.waves, inWorld = wave % wavesPerWorld;
-  const gear = (at: number): Offer => ({ kind: 'gear', options: draw(rng, itemsInBand(content, at), rewards.offers) });
+  const { itemDrops } = content, rows = inWorld === 0 ? itemDrops.boss : itemDrops.normal, weights = rows[worldOfWave(wave, wavesPerWorld)]!;
+  let left = itemDrops.orangePerRun - orangeOffered;
+  const gear = (at: number): Offer => {
+    const options = drawGear(content, rng, weights, at, left);
+    left -= orangesIn(content, options);
+    return { kind: 'gear', options };
+  };
   if (inWorld === 0) return Array.from({ length: rewards.bossGearPicks }, () => gear(wave + rewards.bossLookaheadWaves));
   if (rewards.gearWaves.includes(inWorld)) return [gear(wave)];
   return [{ kind: 'consumable', options: content.run.consumables.filter((c) => c.offerChance === undefined || rng.chance(c.offerChance)).map((c) => c.id) }];
@@ -245,7 +275,9 @@ function waveWon(ctx: Ctx): void {
   run.party = levelled.party;
   events.push(...levelled.events, { type: 'wave-cleared', wave: run.wave });
   const rng = Rng.fromState(run.lootRng);
-  run.offers = offersFor(content, run.wave, rng);
+  run.offers = offersFor(content, run.wave, rng, run.orangeOffered);
+  const oranges = run.offers.reduce((n, o) => n + (o.kind === 'gear' ? orangesIn(content, o.options) : 0), 0);
+  if (oranges > 0) run.orangeOffered = (run.orangeOffered ?? 0) + oranges;
   run.lootRng = rng.state();
   if (game.fallen?.wave === run.wave) {
     run.phase = 'recovery';
@@ -301,7 +333,7 @@ export function act(content: Content, before: Game, action: RunAction): Step {
         run.party = recoverParty(run.party, find(content.run.consumables, action.option).restores);
       } else if (action.equip) {
         const { character } = action.equip, member = find(run.party, character);
-        const off = wear(content, gearOf(run, character), member.classId, action.option, action.equip.slot ?? find(content.items, action.option).slot);
+        const off = wear(content, gearOf(run, character), member.classId, action.option, action.equip.slot ?? itemOf(content, action.option).slot);
         refitMember(ctx, character);
         settle(ctx, off, action.discard);
       } else settle(ctx, [action.option], action.discard);
@@ -324,7 +356,7 @@ export function act(content: Content, before: Game, action: RunAction): Step {
       const at = game.stash.indexOf(action.item);
       if (at < 0) throw new Error(`${action.item} is not in the stash`);
       game.stash.splice(at, 1);
-      const off = wear(content, gearOf(run, action.character), find(run.party, action.character).classId, action.item, action.slot ?? find(content.items, action.item).slot);
+      const off = wear(content, gearOf(run, action.character), find(run.party, action.character).classId, action.item, action.slot ?? itemOf(content, action.item).slot);
       refitMember(ctx, action.character);
       settle(ctx, off, action.discard);
       break;

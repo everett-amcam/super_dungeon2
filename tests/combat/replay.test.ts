@@ -98,6 +98,7 @@ function mirror(start: BattleState) {
 describe('random play', () => {
   // Every class, every enemy, Elites and Supports, with any legal command. This finds what the scripted player never does.
   const wild = testContent((c) => { c.combat.roll = content.combat.roll; });
+  const passives = wild.items.flatMap((i) => i.passives ?? []);
   const used = new Set<string>(), enemyActions = new Set<string>(), kinds = new Set<string>();
 
   it('keeps every state legal, and its events tell the whole story', () => {
@@ -108,6 +109,7 @@ describe('random play', () => {
       const spawns = rng.chance(0.2) ? spawnsForWave(wild, 15 * (1 + rng.int(6))) : Array.from({ length: 1 + rng.int(4) }, () => rng.pick(pool));
       const party = createParty(wild, Array.from({ length: 4 }, () => rng.pick(wild.classes).id), level);
       for (const p of party) if (find(wild.classes, p.classId).gear) p.kit = { skills: wild.skills.filter(() => rng.chance(0.3)).map((s) => s.id), weaponStr: rng.int(40) };
+      for (const p of party) if (rng.chance(0.6)) p.kit = { skills: [], weaponStr: 0, ...p.kit, passives: Array.from({ length: 3 }, () => rng.pick(passives)) };
       for (const p of party) if (rng.chance(0.4)) p.gauge = 100;
       // Sometimes start with characters already down, as after a hard wave.
       if (rng.chance(0.3)) party.slice(1).forEach((p) => { if (rng.chance(0.5)) Object.assign(p, { hp: 0, gauge: 0 }); });

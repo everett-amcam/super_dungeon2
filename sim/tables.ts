@@ -7,6 +7,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { byId, content } from '../data/index';
 import { heavyHitDamage } from '../engine/damage';
 import { numberScale, type Combatant } from '../engine/stats';
+import { bonusText, passiveText } from '../client/text';
+import { greenId, itemOf } from '../engine/items';
+import type { Rarity } from '../data/schema';
 import { bestLoadout, equip } from './gear';
 import * as old from './legacy/model';
 import { averageRoll, bestSpell, eliteFoe, eliteWavesFor, enemyHit, foe, hero, plainHit, wavesFor } from './measure';
@@ -125,15 +128,15 @@ function proposalDoc(): string {
     return [w, up(1), up(5), down(1), down(5)];
   });
 
-  const gear = [10, 32, 50, 65, 80, 90].map((w) => {
+  const gear = ([['White', ['white']], ['Green', ['green']], ['Blue and Purple', ['blue', 'purple', 'white']]] as [string, Rarity[]][]).flatMap(([tier, rarities]) => [10, 32, 50, 65, 80, 90].map((w) => {
     const barb = hero('barbarian', w), pal = hero('paladin', w), sorc = hero('sorceress', w);
-    const g = (c: string, h: Combatant, want: Parameters<typeof bestLoadout>[2]) => equip(h, bestLoadout(c, w, want));
+    const g = (c: string, h: Combatant, want: Parameters<typeof bestLoadout>[2]) => equip(h, bestLoadout(c, w, want, rarities));
     const barbG = g('barbarian', barb, { str: 1, def: 0.5 }), palG = g('paladin', pal, { def: 1, maxHp: 0.1, str: 0.5 }), sorcG = g('sorceress', sorc, { int: 1, mnd: 0.5 });
     const W = foe('weakling', w), B = foe('bruiser', w);
     const heavyShare = (h: Combatant) => pct(heavyHitDamage(B, h, combat) / h.maxHp);
     const cast = (h: Combatant) => { const t = Math.max(...byId(content.classes, 'sorceress').abilities.filter((a) => a.level <= w).map((a) => byId(content.abilities, a.id)).filter((a) => a.element).map((a) => a.tier ?? 0)); return (h.level + h.int) * (combat.spellTierPower[String(t)] ?? 0) * averageRoll - (W.level + W.mnd); };
-    return [w, `${plainHit(barb, W)} to ${plainHit(barbG, W)}`, `${one(W.maxHp / plainHit(barb, W))} to ${one(W.maxHp / plainHit(barbG, W))}`, `+${pct(cast(sorcG) / cast(sorc) - 1)}`, `${heavyShare(pal)} to ${heavyShare(palG)}`];
-  });
+    return [tier, w, `${plainHit(barb, W)} to ${plainHit(barbG, W)}`, `${one(W.maxHp / plainHit(barb, W))} to ${one(W.maxHp / plainHit(barbG, W))}`, `+${pct(cast(sorcG) / cast(sorc) - 1)}`, `${heavyShare(pal)} to ${heavyShare(palG)}`];
+  }));
 
   const shown = SAMPLE_WAVES.map((w) => {
     const by = numberScale(combat, w), size = (n: number): number => Math.round(n * by), barb = hero('barbarian', w), sorc = hero('sorceress', w), weak = foe('weakling', w), spell = bestSpell('sorceress', w, weak);
@@ -238,11 +241,11 @@ Barbarian: plain Attack on a Weakling with extra STR, and a bruiser heavy hit ta
 
 ${table(['Wave', '+1 STR', '+5 STR', '+1 DEF', '+5 DEF'], swing)}
 
-## What a full set of draft gear does
+## What a full set of gear does
 
-The best on-band item in all four slots, which is the ceiling: a run fills its 16 slots only gradually. Passives are not counted.
+The best on-band item in all four slots, which is the ceiling: a run fills its 16 slots only gradually. Green items have the best aspect and dropped at that wave. Blue and Purple is filled up with White where there is none. Passives are not counted, and Orange is left out.
 
-${table(['Wave', 'Barbarian damage', 'Hits to kill a Weakling', "Sorceress's best spell", 'Heavy hit on a Paladin'], gear)}
+${table(['Tier', 'Wave', 'Barbarian damage', 'Hits to kill a Weakling', "Sorceress's best spell", 'Heavy hit on a Paladin'], gear)}
 
 ## Pressure per wave: rounds to clear / average HP share each member loses per round
 
@@ -252,7 +255,59 @@ ${table(['Wave in world', 'Enemies', ...worldHead], pressure)}
 `;
 }
 
-const files = { 'legacy.md': legacyDoc(), 'proposal.md': proposalDoc() };
+/** The whole item list, for reading through. */
+function itemsDoc(): string {
+  const of = (rarity: Rarity) => content.items.filter((i) => i.rarity === rarity && !i.starter), worlds = content.waves.worlds;
+  const kind = (i: (typeof content.items)[number]): string => (i.slot === 'mainHand' ? `${i.family}${i.twoHanded ? ', two-handed' : ''}` : i.slot === 'armor' ? `${i.category} armor` : i.category);
+  const special = (rarity: Rarity): string => table(['Item', 'Kind', 'Waves', 'Stats', 'Effect'], of(rarity).map((i) => [i.name, kind(i), i.band.join(' to '), bonusText(i.bonuses), (i.passives ?? []).map(passiveText).join('. ')]));
+  const chances = (rows: typeof content.itemDrops.normal): string => table(['World', 'White', 'Green', 'Blue', 'Purple', 'Orange'], rows.map((r, w) => { const all = Object.values(r).reduce((a, b) => a + b, 0); return [worlds[w]!.name, ...[r.white, r.green, r.blue, r.purple, r.orange].map((n) => pct(n / all))]; }));
+  const examples = ([['shortsword', 3], ['shortsword', 18], ['rapier', 30], ['longsword', 60], ['broadsword', 90], ['tower-shield', 90]] as const).flatMap(([base, wave]) => ['bears', 'strength'].map((a) => itemOf(content, greenId(base, a, wave))).map((g) => [g.name, wave, bonusText(itemOf(content, base).bonuses), bonusText(g.bonuses)]));
+  const waves = Object.keys(content.itemDrops.normal).length * content.waves.wavesPerWorld;
+  return `# Items
+
+Generated by \`npm run tables\` from \`data/items.json\`. Do not edit. HP from gear also grows with the wave, like all HP (\`numberScale\`), so the game shows more of it late: x${two(numberScale(combat, waves))} at wave ${waves}.
+
+## White
+
+Each line has four tiers, at waves ${of('white').slice(0, 4).map((i) => i.band.join(' to ')).join(', ')}.
+
+${table(['Kind', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4'], of('white').flatMap((i, n, all) => (n % 4 ? [] : [[kind(i), ...all.slice(n, n + 4).map((t) => `${t.name} (${bonusText(t.bonuses)})`)]])))}
+
+## Green
+
+Any White item can drop with any of these: ${content.aspects.map((a) => `${a.name} (${a.stats.map((s) => ({ maxHp: 'HP', maxMp: 'MP' } as Record<string, string>)[s] ?? s.toUpperCase()).join(', ')})`).join(', ')}.
+
+The bonus grows with the wave it drops at:
+
+${table(['Item', 'Dropped at wave', 'The White item', 'The Green item'], examples)}
+
+## Blue
+
+${special('blue')}
+
+## Purple
+
+${special('purple')}
+
+## Orange
+
+${special('orange')}
+
+## How often each tier is offered
+
+On gear waves:
+
+${chances(content.itemDrops.normal)}
+
+After a boss:
+
+${chances(content.itemDrops.boss)}
+
+A run offers at most ${content.itemDrops.orangePerRun} Orange item.
+`;
+}
+
+const files = { 'legacy.md': legacyDoc(), 'proposal.md': proposalDoc(), 'items.md': itemsDoc() };
 const dir = new URL('../docs/tables/', import.meta.url);
 const checking = process.argv.includes('--check');
 mkdirSync(dir, { recursive: true });

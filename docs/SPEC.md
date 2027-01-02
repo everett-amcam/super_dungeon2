@@ -9,7 +9,7 @@ The rebuild replaces the single-file vanilla JS game with a TypeScript game whos
 **What changes**
 
 - Stat progression is derived from hits-to-kill targets, keeping the current four stats and formulas.
-- A four-slot equipment system with hand-authored loot.
+- A four-slot equipment system with five tiers of loot.
 - A persistent 16-slot stash, with gear lost on a wipe and recoverable by a later party.
 - Characters (Red, Blue, Green, Yellow) are separate from classes and keep their identity through class changes.
 - Paladin joins as the ninth class, replacing the Knight design.
@@ -211,7 +211,7 @@ Enemies come in five archetypes plus bosses, and the main late-game threat is a 
 
 ## Equipment and loot
 
-Each character has four slots (Main Hand, Off Hand, Armor, Head) filled with hand-authored named items, and class proficiencies decide who can use what.
+Each character has four slots (Main Hand, Off Hand, Armor, Head) filled with items, and class proficiencies decide who can use what.
 
 **Slots and categories**
 
@@ -223,10 +223,20 @@ Each character has four slots (Main Hand, Off Hand, Armor, Head) filled with han
 
 **Items**
 
-- Every item is authored by hand with a fixed name and stats. There are no random affixes.
-- Most items are stat bonuses. Rarer ones add a passive effect.
+- An item's tier is the color of its name, and each offer rolls the tier first.
+
+| Color | Tier | What it is |
+| --- | --- | --- |
+| White | Basic | Plain stats and a plain name. Every line of items has four, from early game to late: Shortsword, Rapier, Longsword, Broadsword |
+| Green | Enhanced | A White item with one random aspect, which adds to one or two stats: Shortsword of Bears adds HP and STR. Drops all game, and the bonus grows with the wave it drops at |
+| Blue | Rare | A unique name and one special effect |
+| Purple | Epic | A unique name and a stronger special effect, or two |
+| Orange | Legendary | A handful of exceptional items that change how a class plays. Only in the last world, and a run offers at most one |
+
+- The aspects are Strength, Defense, Intellect, Mind, Power (MP), Stamina (HP), Bears (HP, STR), Whales (INT, HP), Turtles (HP, DEF), Seals (HP, MND), Eels (HP, MP), Oxen (STR, DEF), Apes (STR, INT), Boars (STR, MND), Panthers (STR, MP), Stags (DEF, MND), Condors (DEF, INT), Lobsters (DEF, MP), Owls (INT, MP), Raptors (INT, MND) and Scarabs (MND, MP).
+- Blue items and above are exceptional and specialized next to Green ones, and their effects work in battle.
+- Maces give STR. Scepters are their INT counterpart, and both grant Bonk!.
 - Main Hand and Off Hand items show on the 3D model. Armor and Head do not.
-- Expected size of the item list: 60 to 80 items.
 
 **Starting gear**
 

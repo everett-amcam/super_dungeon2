@@ -1,10 +1,11 @@
 import type { Ability } from '../data/schema';
 import { find, type Content } from './content';
 import {
-  actorById, alive, applyEffect, changeMp, enemyAttack, enemyBreath, enemyHex, enemyOrison, formOf, heal, isSlowed,
+  actorById, alive, applyEffect, changeMp, enemyAttack, enemyBreath, enemyHex, enemyOrison, formOf, heal, isSlowed, mpCostFor, worn,
   livingEnemies, livingParty, setAura, setForm, setStance, tickChallenge, tickStatuses, type Round,
 } from './effects';
 import { createEnemies, planEnemy, spawnsForWave, type EnemyPlan, type Spawn } from './enemies';
+import { roundClean } from './content';
 import { Rng, type RngState } from './rng';
 import type { Actor, BattleEvent, BattleState, Command, Enemy, PartyMember } from './types';
 
@@ -13,7 +14,9 @@ import type { Actor, BattleEvent, BattleState, Command, Enemy, PartyMember } fro
 /** The party comes in as it left the last wave. Without `spawns`, the wave table decides the enemies. */
 export function startBattle(content: Content, party: readonly PartyMember[], wave: number, rng: RngState, spawns: readonly Spawn[] = spawnsForWave(content, wave)): BattleState {
   if (!party.some(alive)) throw new Error('A battle needs a living character');
-  return copy({ wave, round: 0, outcome: 'ongoing', party: [...party], enemies: createEnemies(content, wave, spawns), rng });
+  const { max } = content.combat.limitGauge;
+  const ready = party.map(({ survived: _, ...m }): PartyMember => (alive(m) && worn(m, 'start-wave-gauge') > 0 ? { ...m, gauge: Math.min(max, m.gauge + max * worn(m, 'start-wave-gauge')) } : m));
+  return copy({ wave, round: 0, outcome: 'ongoing', party: ready, enemies: createEnemies(content, wave, spawns), rng });
 }
 
 const copy = (state: BattleState): BattleState => JSON.parse(JSON.stringify(state)) as BattleState;
@@ -56,6 +59,8 @@ export function choicesFor(content: Content, state: BattleState, actorId: string
     ...skills,
   ];
   return abilities
+    // Gear can make abilities cheaper, so a choice carries what it costs this character.
+    .map((a) => { const mpCost = mpCostFor(member, a); return mpCost === a.mpCost ? a : { ...a, mpCost }; })
     .filter((a) => a.mpCost <= member.mp && !(a.kind === 'aura' && member.aura === a.id))
     .map((ability) => ({ ability, targets: selectable(state, ability) }))
     // A boss that has already shaken off a Challenge cannot be Challenged again.
@@ -117,8 +122,9 @@ function resolveTarget(r: Round, actor: PartyMember, ability: Ability, targetId:
 
 function useAbility(r: Round, actor: PartyMember, ability: Ability, targetId: string | undefined): void {
   // MP is paid when the action comes up, so it can be gone by then.
-  if (actor.mp < ability.mpCost) { r.events.push({ type: 'action-lost', actor: actor.id, name: ability.name, reason: 'no-mp' }); return; }
-  changeMp(r, actor, -ability.mpCost);
+  const cost = mpCostFor(actor, ability);
+  if (actor.mp < cost) { r.events.push({ type: 'action-lost', actor: actor.id, name: ability.name, reason: 'no-mp' }); return; }
+  changeMp(r, actor, -cost);
   const picks = ability.target === 'enemy' || ability.target === 'ally' || ability.target === 'ko-ally' || ability.target === 'any-ally';
   const chosen = picks ? resolveTarget(r, actor, ability, targetId) : undefined;
   if (picks && !chosen) { r.events.push({ type: 'action-lost', actor: actor.id, name: ability.name, reason: 'no-target' }); return; }
@@ -168,6 +174,8 @@ function useFormMove(r: Round, actor: PartyMember): void {
 
 // --- Enemy actions ---
 
+/** Whoever Guards with gear that draws attacks. A Challenge comes before it. */
+const guardianOf = (r: Round): PartyMember | undefined => livingParty(r).find((p) => p.stance === 'guard' && worn(p, 'guard-draws-attacks') > 0);
 const challengerOf = (r: Round, enemy: Enemy): PartyMember | undefined => livingParty(r).find((p) => p.challenge === enemy.id);
 
 function useEnemyAction(r: Round, enemy: Enemy, plan: EnemyPlan): void {
@@ -177,7 +185,7 @@ function useEnemyAction(r: Round, enemy: Enemy, plan: EnemyPlan): void {
   const attack = (heavy: boolean): void => {
     // Challenge redirects basic attacks and heavy hits, including those already waiting.
     const aimed = state.party.find((p) => p.id === plan.target && alive(p));
-    const target = challengerOf(r, enemy) ?? aimed ?? r.rng.pick(livingParty(r));
+    const target = challengerOf(r, enemy) ?? guardianOf(r) ?? aimed ?? r.rng.pick(livingParty(r));
     announce(heavy ? def.ability?.name ?? 'Heavy hit' : find(content.actions, 'attack').name, [target], heavy ? 'heavy-hit' : 'attack');
     enemyAttack(r, enemy, target, heavy);
   };
@@ -218,6 +226,11 @@ function endOfRound(r: Round): void {
   for (const enemy of r.state.enemies) if (alive(enemy)) tickStatuses(r, enemy);
   const reviveHp = Math.max(0, ...livingParty(r).map((p) => formOf(r.content, p)?.revivesAtRoundEndHp ?? 0));
   if (reviveHp > 0) for (const member of r.state.party) if (!alive(member)) heal(r, null, member, reviveHp, true);
+  for (const member of livingParty(r)) {
+    const hp = worn(member, 'end-of-round-hp'), mp = worn(member, 'end-of-round-mp');
+    if (hp > 0) heal(r, null, member, roundClean(member.maxHp * hp));
+    if (mp > 0) changeMp(r, member, roundClean(member.maxMp * mp));
+  }
   const auras = new Set(livingParty(r).flatMap((p) => p.aura ?? []));
   for (const id of auras) {
     const share = find(r.content.actions, id).aura?.mpShare;
