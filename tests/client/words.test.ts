@@ -27,7 +27,7 @@ describe('placeholder art', () => {
 describe('help text', () => {
   it('describes every ability without a gap', () => {
     for (const a of content.actions) { const text = abilityText(content, a); expect(text, a.id).toMatch(/\.$/); expect(text, a.id).not.toMatch(/undefined|NaN|\[object/); }
-    for (const i of content.items) if (i.passive) expect(passiveText(i), i.id).toBeTruthy();
+    for (const i of content.items) for (const p of i.passives ?? []) expect(passiveText(p), i.id).toBeTruthy();
   });
 
   it('says what Rage does, and nothing about losing HP', () => {

@@ -1,8 +1,10 @@
 # Status
 
+**2027-01-02:** Items have five color tiers, and their passives work. Published to `main` with Rett's yes on 2027-01-02; Rett likes where the Adventurer lands with them, so leave it and Smash alone. The rules are in `docs/SPEC.md`, the open details are P-10, P-36 and P-37, the full list is `docs/tables/items.md`, and the effect is in `docs/NUMBERS.md`, "Item tiers and working passives". Look items up with `itemOf` in `engine/items.ts`, never in `content.items`: a Green item is only an id, such as `shortsword+bears@18`. Passives reach battle in `kit.passives`, and `worn` in `engine/effects.ts` adds them up. Saves are version 2, and version 1 is converted on loading.
+
 **2027-01-01 (latest):** Every class has starting gear (`starting` in `data/classes.json`), on the same branch. The run layer puts it on in `outfit`, before a wave that follows a full rest, and the simulator's party wears it too. Details are P-35.
 
-**2027-01-01 (later):** The Adventurer, the tenth class, is built on branch `adventurer-class` and **not merged**. Rett has not seen it play yet. Its rules are in `docs/SPEC.md`, its open numbers are P-34, and its simulation is `docs/tables/adventurer.md` (`npx tsx sim/adventurer.ts`). Gear reaches battle as `kit` on a party member: the Skills it grants and the weapon's STR. To add a Skill, add it to `skills` and say what grants it in `gearSkills`, both in `data/abilities.json`.
+**2027-01-01 (later):** The Adventurer, the tenth class, is published to `main` (merged 2027-01-01). Its rules are in `docs/SPEC.md`, its open numbers are P-34, and its simulation is `docs/tables/adventurer.md` (`npx tsx sim/adventurer.ts`). Gear reaches battle as `kit` on a party member: the Skills it grants and the weapon's STR. To add a Skill, add it to `skills` and say what grants it in `gearSkills`, both in `data/abilities.json`.
 
 **2027-01-01:** Published to `main` with Rett's yes, together with Spells at +25%: HP, damage and healing grow to x3 by wave 90, and common enemies in worlds 4 to 6 last longer (`docs/DECISIONS.md`, Confirmed). Formulas and curves in `engine/damage.ts` and `engine/stats.ts` stay unscaled. `numberScale` is applied where a combatant is made (`statsWith`, `createEnemies`) and where a formula's result becomes HP (`effects.ts`). A save records its scale and is converted on loading.
 
@@ -46,7 +48,7 @@ npm run build      # the site, in dist/
 | `engine/party.ts` | Creating the party, levelling up, the Tavern's restore |
 | `engine/types.ts` | The battle state, commands and events |
 | `engine/rng.ts`, `stats.ts`, `damage.ts` | Seeded generator, stats at a level or wave, damage formulas |
-| `data/*.json` | Classes, abilities, Specials, Sylvan forms, combat rules, enemies, waves, targets, proficiencies, 75 items |
+| `data/*.json` | Classes, abilities, Specials, Sylvan forms, combat rules, enemies, waves, targets, proficiencies, items and their tiers |
 | `data/schema.ts`, `data/index.ts` | Zod schemas, and the loader that checks every file |
 | `data/run.json` | Consumables, the Tent, the level-up rule, the stash size, the end of a run and the autosave rule |
 | `engine/run.ts` | The run layer: `startRun`, `act`. Rewards, stash, Tent, Tavern, class change, wipe, recovery, the end of a run |
@@ -124,8 +126,7 @@ Try it first with `npm run sim -- --runs 400 --set path=value`. Then edit the da
 - The phase 3 exit test. See `docs/NUMBERS.md`, "Phase 3", and S-04 and S-05 in `DECISIONS.md`.
 - The simulator wears starter items only and still uses its own loop in `sim/run.ts`. It follows the Tent and Scroll rules and rolls its offers exactly as the run layer does, but takes no gear. When tuning resumes, move it onto `engine/run.ts` with a player that wears gear. The scripted player in `tests/run/helpers.ts` is a start.
 - The scripted player uses a Special as soon as it is ready, never Guards, and never stalls to heal (S-04).
-- Item passives are named with amounts only. Nothing reads them. Stat bonuses do reach combat.
-- Offers are not weighted by rarity or filtered by party (P-26).
+- Offers are not filtered by what the party can wear (P-26).
 - A save does not survive a change to the data files in the middle of a run (P-28).
 - There is no lint setup: `typescript-eslint` does not support TypeScript 7 yet. The engine guard is a test instead.
 - `three` is not installed. Add it in phase 6.

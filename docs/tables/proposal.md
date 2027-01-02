@@ -185,18 +185,30 @@ Barbarian: plain Attack on a Weakling with extra STR, and a bruiser heavy hit ta
 | 75 | 1% | 4% | 0% | -2% |
 | 90 | 1% | 3% | 0% | -2% |
 
-## What a full set of draft gear does
+## What a full set of gear does
 
-The best on-band item in all four slots, which is the ceiling: a run fills its 16 slots only gradually. Passives are not counted.
+The best on-band item in all four slots, which is the ceiling: a run fills its 16 slots only gradually. Green items have the best aspect and dropped at that wave. Blue and Purple is filled up with White where there is none. Passives are not counted, and Orange is left out.
 
-| Wave | Barbarian damage | Hits to kill a Weakling | Sorceress's best spell | Heavy hit on a Paladin |
-| --- | --- | --- | --- | --- |
-| 10 | 42 to 54 | 1.4 to 1.1 | +17% | 26% to 21% |
-| 32 | 105 to 150 | 1.5 to 1.1 | +32% | 27% to 22% |
-| 50 | 160 to 231 | 2.6 to 1.8 | +19% | 27% to 22% |
-| 65 | 204 to 282 | 4.1 to 3.0 | +23% | 27% to 23% |
-| 80 | 249 to 358 | 6.0 to 4.2 | +22% | 27% to 22% |
-| 90 | 282 to 378 | 6.0 to 4.4 | +15% | 27% to 23% |
+| Tier | Wave | Barbarian damage | Hits to kill a Weakling | Sorceress's best spell | Heavy hit on a Paladin |
+| --- | --- | --- | --- | --- | --- |
+| White | 10 | 42 to 52 | 1.4 to 1.1 | +17% | 26% to 20% |
+| White | 32 | 105 to 134 | 1.5 to 1.2 | +19% | 27% to 22% |
+| White | 50 | 160 to 208 | 2.6 to 2.0 | +20% | 27% to 22% |
+| White | 65 | 204 to 253 | 4.1 to 3.3 | +14% | 27% to 23% |
+| White | 80 | 249 to 322 | 6.0 to 4.7 | +17% | 27% to 22% |
+| White | 90 | 282 to 354 | 6.0 to 4.7 | +15% | 27% to 22% |
+| Green | 10 | 42 to 61 | 1.4 to 1.0 | +41% | 26% to 16% |
+| Green | 32 | 105 to 156 | 1.5 to 1.0 | +38% | 27% to 18% |
+| Green | 50 | 160 to 237 | 2.6 to 1.8 | +34% | 27% to 19% |
+| Green | 65 | 204 to 292 | 4.1 to 2.9 | +26% | 27% to 20% |
+| Green | 80 | 249 to 370 | 6.0 to 4.0 | +28% | 27% to 19% |
+| Green | 90 | 282 to 404 | 6.0 to 4.2 | +26% | 27% to 20% |
+| Blue and Purple | 10 | 42 to 52 | 1.4 to 1.1 | +20% | 26% to 20% |
+| Blue and Purple | 32 | 105 to 150 | 1.5 to 1.1 | +46% | 27% to 21% |
+| Blue and Purple | 50 | 160 to 232 | 2.6 to 1.8 | +28% | 27% to 22% |
+| Blue and Purple | 65 | 204 to 315 | 4.1 to 2.7 | +20% | 27% to 22% |
+| Blue and Purple | 80 | 249 to 399 | 6.0 to 3.8 | +26% | 27% to 21% |
+| Blue and Purple | 90 | 282 to 415 | 6.0 to 4.0 | +23% | 27% to 22% |
 
 ## Pressure per wave: rounds to clear / average HP share each member loses per round
 

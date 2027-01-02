@@ -1,7 +1,8 @@
 /** Equipment sums, for measuring what draft items do to the tables. Not the run layer. */
 import { content } from '../data/index';
-import type { Item } from '../data/schema';
+import type { Item, Rarity } from '../data/schema';
 import { canEquip } from '../engine/gear';
+import { greenId, itemOf, slotShare } from '../engine/items';
 import type { Combatant } from '../engine/stats';
 
 export { canEquip };
@@ -15,19 +16,28 @@ export function pointsOf(item: Item): number {
 }
 
 export function budgetOf(item: Item): number {
-  const { base, perWave, slotShare, passiveCost } = content.itemBudget;
-  const share = item.slot === 'mainHand' ? slotShare[item.twoHanded ? 'twoHanded' : 'mainHand'] : item.slot === 'head' ? slotShare.head : slotShare[item.category];
-  return (base + (perWave * (item.band[0] + item.band[1])) / 2) * share * (item.passive ? 1 - passiveCost : 1);
+  const { base, perWave, rarityShare } = content.itemBudget;
+  if (item.rarity === 'green') throw new Error('A green item has no budget of its own');
+  return (base + (perWave * (item.band[0] + item.band[1])) / 2) * slotShare(content, item) * rarityShare[item.rarity];
 }
 
 export interface Loadout { items: Item[]; bonuses: Record<BonusKey, number> }
 
-/** The on-band set that adds most of the wanted stats: one item in each slot the class can fill. */
-export function bestLoadout(classId: string, wave: number, want: Partial<Record<BonusKey, number>>): Loadout {
+/** Every item of these tiers that can drop at this wave, green ones with each aspect. */
+export function itemsAt(wave: number, rarities: readonly Rarity[]): Item[] {
+  const inBand = content.items.filter((i) => !i.starter && i.band[0] <= wave && wave <= i.band[1]);
+  return [
+    ...inBand.filter((i) => rarities.includes(i.rarity)),
+    ...(rarities.includes('green') ? inBand.filter((i) => i.rarity === 'white').flatMap((i) => content.aspects.map((a) => itemOf(content, greenId(i.id, a.id, wave)))) : []),
+  ];
+}
+
+/** The on-band set of these tiers that adds most of the wanted stats: one item in each slot the class can fill. */
+export function bestLoadout(classId: string, wave: number, want: Partial<Record<BonusKey, number>>, rarities: readonly Rarity[] = ['white']): Loadout {
   const p = content.proficiency.classes.find((c) => c.class === classId);
   if (!p) throw new Error(`No proficiency entry for "${classId}"`);
   const share = content.proficiency.offHandWeaponStatShare;
-  const inBand = content.items.filter((i) => i.band[0] <= wave && wave <= i.band[1] && canEquip(i, p));
+  const inBand = itemsAt(wave, rarities).filter((i) => canEquip(i, p));
   const worth = (i: Item, scale = 1): number => Object.entries(i.bonuses).reduce((s, [k, v]) => s + Math.floor((v ?? 0) * scale) * (want[k as BonusKey] ?? 0), 0);
   const best = (list: Item[], scale = 1): Item[] => list.sort((a, b) => worth(b, scale) - worth(a, scale) || a.id.localeCompare(b.id)).slice(0, 1);
 

@@ -296,7 +296,7 @@ Without gear, at 2,000 runs (`tables/simulation.md`), share clearing all waves: 
 
 ### The Adventurer (2027-01-01)
 
-`docs/tables/adventurer.md`, from `npx tsx sim/adventurer.ts`: each class in the same seat of the same party, with gear and Empower kept up. Unlike the main simulator this one wears gear, because the class is nothing without it.
+`docs/tables/adventurer.md`, from `npx tsx sim/adventurer.ts`: each class in the same seat of the same party, with gear and Empower kept up. Unlike the main simulator this one wears gear, because the class is nothing without it. The numbers below are from before the item tiers of 2027-01-02, which lifted every class in that table.
 
 - **Its Attack is 83 to 92% of a Barbarian's** in the best gear of the wave, and its best single hits, Vampire and Steam Jet, cost 20 MP to land a little below a free Rage.
 - **Bonk!, Exploit, Headbutt and Ambush do less than its own Attack.** They are worth it for what they add: a stat drop, going first, or double damage to a target with a condition.
@@ -319,6 +319,23 @@ A Simple Rod and Robe for the Sorceress, Bishop and Shaman, and a Simple Club or
 | Ninja, Sylvan, Valkyrie, Shaman | 80% to 84% | 80% to 82% | 82% to 85% | 17% to 20% |
 
 A small help in the early worlds, and next to nothing later. In play the items are replaced after the first few gear waves.
+
+### Item tiers and working passives (Rett, 2027-01-02)
+
+Five tiers of items, and passives that do something. `sim/geared.ts`, 1,000 runs a party, before and after. The player in it wears what it is offered and keeps Empower up:
+
+| Party | Clear world 1 | 2 | 3 | 4 | 5 | 6 | Clear all waves |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Barbarian, Valkyrie, Sorceress, Bishop | 85% to 86% | 79% to 80% | 79% to 87% | 84% to 91% | 92% to 96% | 81% to 93% | 34% to 49% |
+| Paladin, Barbarian, Sorceress, Bishop | 99% to 99% | 97% to 99% | 91% to 93% | 95% to 98% | 98% to 98% | 71% to 88% | 58% to 76% |
+| Paladin, Monk, Shaman, Bishop | 99% to 98% | 100% to 100% | 100% to 100% | 99% to 99% | 97% to 99% | 76% to 93% | 72% to 89% |
+| Ninja, Sylvan, Valkyrie, Shaman | 86% to 88% | 89% to 93% | 91% to 94% | 95% to 96% | 89% to 97% | 70% to 90% | 41% to 65% |
+
+- **It is the effects, not the stats.** With the new items and every passive switched off, the four parties clear 39%, 60%, 79% and 43% of 300 runs, close to before.
+- **No single effect is to blame.** At 200 runs, leaving out Orange items, the healing effects, the limit gauge effects or poison each moved a party by 9 points at most, where the margin is 7.
+- **Smaller items did not undo it.** Blue, Purple and Orange at 1.05, 1.2 and 1.4 with a smaller Green bonus gave 47%, 80%, 88% and 60% of 300 runs.
+- **Nothing was made harder to match**, because balance changes wait for playtests.
+- **`docs/tables/adventurer.md`** was run again with the new items.
 
 ### What is left for the exit test
 

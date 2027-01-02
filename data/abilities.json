@@ -91,6 +91,7 @@
   ],
   "gearSkills": [
     {"skill": "bonk", "worn": [{"slot": "mainHand", "family": "mace"}]},
+    {"skill": "bonk", "worn": [{"slot": "mainHand", "family": "scepter"}]},
     {"skill": "exploit", "worn": [{"slot": "mainHand", "family": "dagger"}]},
     {"skill": "shred", "worn": [{"slot": "mainHand", "family": "claws"}]},
     {"skill": "wound", "worn": [{"slot": "mainHand", "family": "sword", "twoHanded": false}]},

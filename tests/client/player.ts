@@ -2,6 +2,7 @@
 import type { Content } from '../../engine/content';
 import { find } from '../../engine/content';
 import { proficiencyOf, slotsFor } from '../../engine/gear';
+import { itemOf } from '../../engine/items';
 import type { Game } from '../../engine/run';
 import { steadyCamp } from '../../sim/camp';
 import { steadyPolicy } from '../../sim/policy';
@@ -29,7 +30,7 @@ export function clicksFor(content: Content, game: Game): string[] {
       }
       // Wear it if someone has room, or keep it, or leave it when the stash is full.
       for (const id of offer.options) for (const m of run.party) {
-        const item = find(content.items, id), slot = slotsFor(item, proficiencyOf(content, m.classId))[0];
+        const item = itemOf(content, id), slot = slotsFor(item, proficiencyOf(content, m.classId))[0];
         if (slot && run.equipment[m.id]![slot] === null && !(item.slot === 'mainHand' && item.twoHanded && run.equipment[m.id]!.offHand)) return [`[data-option="${id}"] [data-equip="${m.id}/${slot}"]`];
       }
       return game.stash.length < content.run.stash.slots ? [`[data-option="${offer.options[0]!}"] [data-stash]`] : ['.actions button', 'dialog .primary'];

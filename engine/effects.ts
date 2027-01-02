@@ -1,5 +1,6 @@
-import type { DamageEffect, Effect, EffectTarget, Form, StatKey } from '../data/schema';
+import type { Ability, DamageEffect, Effect, EffectTarget, Form, Passive, StatKey } from '../data/schema';
 import { find, roundClean, type Content } from './content';
+import { passiveSum } from './items';
 import { numberScale, worldOfWave } from './stats';
 import { heavyHitDamage, magicDamage, physicalDamage, spellbladeDamage } from './damage';
 import type { Rng } from './rng';
@@ -21,10 +22,21 @@ export const actorById = (state: BattleState, id: string): Actor | undefined => 
 const statusOf = <T extends Status['type']>(actor: Actor, type: T): Extract<Status, { type: T }> | undefined =>
   actor.statuses.find((s): s is Extract<Status, { type: T }> => s.type === type);
 export const isSlowed = (actor: Actor): boolean => statusOf(actor, 'slow') !== undefined;
+const HARMFUL: ReadonlySet<Status['type']> = new Set(['poison', 'slow', 'bleed', 'stat-down']);
 /** Whether anything harmful is on the actor. */
-const afflicted = (actor: Actor): boolean => actor.statuses.some((s) => s.type === 'poison' || s.type === 'slow' || s.type === 'bleed' || s.type === 'stat-down');
+const afflicted = (actor: Actor): boolean => actor.statuses.some((s) => HARMFUL.has(s.type));
 export const formOf = (content: Content, actor: Actor): Form | undefined =>
   actor.side === 'party' && actor.form ? find(content.forms, actor.form.id) : undefined;
+
+/** What an actor's worn gear adds up to for one kind of passive. Enemies wear nothing. */
+export const worn = (actor: Actor | null, kind: Passive['kind'], element?: string): number =>
+  actor?.side === 'party' ? passiveSum(actor.kit?.passives, kind, element) : 0;
+/** What gear leaves of a kind of damage taken, never less than nothing. */
+const wornShield = (actor: Actor, kind: Passive['kind'], element?: string): number => Math.max(0, 1 + worn(actor, kind, element));
+const isBoss = (r: Round, actor: Actor): boolean => actor.side === 'enemy' && find(r.content.enemies, actor.enemyId).archetype === 'boss';
+/** What an ability costs this character, with what they wear. Anything that costs MP costs at least 1. */
+export const mpCostFor = (member: PartyMember, ability: Ability): number =>
+  ability.mpCost > 0 ? Math.max(1, roundClean(ability.mpCost * Math.max(0, 1 + worn(member, 'mp-cost')))) : 0;
 
 // --- Stats ---
 
@@ -51,7 +63,7 @@ const sizeNow = (r: Round): number => numberScale(r.content.combat, r.state.wave
 // --- Gauge, MP, HP ---
 
 function addGauge(r: Round, member: PartyMember, amount: number): void {
-  const gauge = Math.min(r.content.combat.limitGauge.max, member.gauge + amount);
+  const gauge = Math.min(r.content.combat.limitGauge.max, member.gauge + amount * (1 + worn(member, 'limit-gauge-gain')));
   if (!alive(member) || gauge === member.gauge) return;
   member.gauge = gauge;
   r.events.push({ type: 'gauge', target: member.id, gauge });
@@ -118,6 +130,11 @@ function knockOut(r: Round, target: Actor, killer: Actor | null): void {
   for (const member of r.state.party) if (member.challenge === target.id) setChallenge(r, member, null);
   if (killer?.side !== 'party') return;
   const { limitGauge } = r.content.combat;
+  if (alive(killer)) {
+    const hp = worn(killer, 'heal-on-kill'), mp = worn(killer, 'mp-on-kill');
+    if (hp > 0) heal(r, killer, killer, roundClean(killer.maxHp * hp));
+    if (mp > 0) changeMp(r, killer, roundClean(killer.maxMp * mp));
+  }
   for (const member of livingParty(r)) addGauge(r, member, member === killer ? limitGauge.killer : limitGauge.otherLivingMembers);
 }
 
@@ -125,7 +142,7 @@ function knockOut(r: Round, target: Actor, killer: Actor | null): void {
 function damageTaken(r: Round, target: Actor): number {
   if (target.side === 'enemy') return 1;
   const { rage, guardDamageTaken } = r.content.combat;
-  const stance = target.stance === 'rage' ? rage.damageTakenMultiplier : target.stance === 'guard' ? guardDamageTaken : 1;
+  const stance = target.stance === 'rage' ? (worn(target, 'safe-rage') > 0 ? 1 : rage.damageTakenMultiplier) : target.stance === 'guard' ? guardDamageTaken : 1;
   return activeAuras(r).reduce((product, a) => product * (a.damageTaken ?? 1), stance * (formOf(r.content, target)?.damageTaken ?? 1));
 }
 
@@ -137,7 +154,11 @@ function hurt(r: Round, source: Actor | null, target: Actor, base: number, scale
   const amount = Math.max(r.content.combat.minDamage, roundClean(base * scale * damageTaken(r, target)));
   target.hp = Math.max(0, target.hp - amount);
   r.events.push({ type: 'damage', source: source?.id ?? null, target: target.id, amount, kind, hp: target.hp });
-  if (!alive(target)) knockOut(r, target, source);
+  const rescue = alive(target) || target.side !== 'party' || target.survived ? 0 : worn(target, 'survive-once');
+  if (rescue > 0 && target.side === 'party') {
+    target.survived = true;
+    heal(r, null, target, roundClean(target.maxHp * rescue), true);
+  } else if (!alive(target)) knockOut(r, target, source);
   else if (target.side === 'party') addGauge(r, target, (amount / target.maxHp) * 100 * r.content.combat.limitGauge.perPercentHpLost);
   return amount;
 }
@@ -149,6 +170,7 @@ const poisonTick = (r: Round, target: Actor, maxHpShare: number): number => hurt
 /** Poison and Slow do not stack or refresh. A new bleed replaces the old one and keeps the larger amount. Empower keeps the higher rank. Fury and Lifelink refresh. */
 function addStatus(r: Round, target: Actor, status: Status): void {
   if (!alive(target)) return;
+  if (HARMFUL.has(status.type) && worn(target, 'debuff-immunity') > 0) { r.events.push({ type: 'resisted', target: target.id, status: status.type }); return; }
   const same = target.statuses.find((s) => s.type === status.type && (s.type !== 'stat-down' || status.type !== 'stat-down' || s.stat === status.stat));
   if (same) {
     const refused = status.type === 'poison' || status.type === 'slow'
@@ -191,7 +213,10 @@ function offense(r: Round, attacker: PartyMember, target: Actor, effect: DamageE
   const rage = attacker.stance === 'rage' && !furyHit ? combat.rage.damageMultiplier : 1;
   const challenge = basicAttack && attacker.challenge === target.id ? combat.challenge.attackDamage : 1;
   const opening = effect.afflictedMultiplier !== undefined && afflicted(target) ? effect.afflictedMultiplier : 1;
-  return sizeNow(r) * effect.multiplier * opening * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
+  // Bonuses from gear add up with each other, and sit outside the cap.
+  const lone = effect.formula === 'spell' && livingEnemies(r).length === 1 ? worn(attacker, 'lone-target-spells') : 0;
+  const gear = 1 + worn(attacker, effect.formula === 'spell' ? 'spell-damage' : 'physical-damage') + (isBoss(r, target) ? worn(attacker, 'boss-damage') : 0) + lone;
+  return sizeNow(r) * gear * effect.multiplier * opening * Math.min(combat.damageMultiplierCap, empower * rage) * challenge * (formOf(r.content, attacker)?.damageDealt ?? 1);
 }
 
 function formulaDamage(r: Round, attacker: PartyMember, target: Actor, effect: DamageEffect): number {
@@ -217,9 +242,11 @@ function strike(r: Round, attacker: PartyMember, target: Actor, effect: DamageEf
   const amount = hurt(r, attacker, target, formulaDamage(r, attacker, target, effect), offense(r, attacker, target, effect, furyHit, basicAttack), kind);
   if (effect.statDown) for (const stat of effect.statDown.stats) addStatus(r, target, { type: 'stat-down', stat, share: effect.statDown.share, turns: effect.statDown.turns });
   if (effect.poison) tryStatus(r, target, effect.poison.chance, { type: 'poison', turns: effect.poison.turns, maxHpShare: effect.poison.maxHpShare });
+  const venom = kind === 'physical' ? Math.min(1, worn(attacker, 'poison-on-hit')) : 0;
+  if (venom > 0 && alive(target) && r.rng.chance(venom)) addStatus(r, target, { type: 'poison', ...r.content.combat.gearPoison });
   if (effect.bleed) addStatus(r, target, { type: 'bleed', turns: effect.bleed.turns, amount: Math.max(r.content.combat.minDamage, roundClean(amount * effect.bleed.damageShare)) });
   if (effect.slow) {
-    const immune = effect.slow.bossImmune && target.side === 'enemy' && find(r.content.enemies, target.enemyId).archetype === 'boss';
+    const immune = effect.slow.bossImmune && isBoss(r, target);
     tryStatus(r, target, immune ? 0 : effect.slow.chance, { type: 'slow', turns: effect.slow.turns });
   }
   const lifelink = kind === 'physical' ? statusOf(attacker, 'lifelink')?.share ?? 0 : 0;
@@ -228,7 +255,7 @@ function strike(r: Round, attacker: PartyMember, target: Actor, effect: DamageEf
 }
 
 function damage(r: Round, attacker: PartyMember, effect: DamageEffect, chosen: Actor | undefined, basicAttack: boolean): void {
-  const fury = effect.fury !== undefined && statusOf(attacker, 'fury') !== undefined;
+  const fury = effect.fury !== undefined && (statusOf(attacker, 'fury') !== undefined || worn(attacker, 'always-fury') > 0);
   const attacks = r.content.combat.furyAttacks;
   const hitWithFury = (target: Actor): void => {
     strike(r, attacker, target, effect, basicAttack);
@@ -272,7 +299,9 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
         const roll = r.rng.range(effect.rollMin, effect.rollMax);
         const plain = effect.base + (actor.level + currentStat(r, actor, 'int')) * effect.intPower * roll + actor.level * effect.perLevel;
         const boost = use.isPrayer ? livingParty(r).reduce((best, p) => (p === target ? best : Math.max(best, formOf(r.content, p)?.otherAlliesHealPrayers ?? 1)), 1) : 1;
-        heal(r, actor, target, roundClean(plain * boost * sizeNow(r)));
+        const amount = plain * boost * sizeNow(r) * (1 + worn(actor, 'healing-done')), shared = effect.to === 'chosen' ? worn(actor, 'shared-healing') : 0;
+        heal(r, actor, target, roundClean(amount));
+        if (shared > 0) for (const other of livingParty(r)) if (other !== target) heal(r, actor, other, roundClean(amount * shared));
         break;
       }
       case 'heal-share': heal(r, actor, target, roundClean((effect.of === 'caster' ? actor : target).maxHp * effect.hpShare), effect.revives); break;
@@ -290,7 +319,7 @@ export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, {
         setChallenge(r, actor, target.id);
         const { bossRounds } = r.content.combat.challenge;
         delete actor.challengeRounds;
-        if (bossRounds !== null && target.side === 'enemy' && find(r.content.enemies, target.enemyId).archetype === 'boss') actor.challengeRounds = bossRounds;
+        if (bossRounds !== null && isBoss(r, target)) actor.challengeRounds = bossRounds;
         break;
       }
     }
@@ -314,7 +343,7 @@ export function enemyAttack(r: Round, enemy: Enemy, target: PartyMember, heavy: 
   const { combat } = r.content;
   const a = fighting(r, enemy), t = fighting(r, target);
   const base = heavy ? heavyHitDamage(a, t, combat) : physicalDamage(a, t, damageRoll(r), combat);
-  hurt(r, enemy, target, base, enemyScale(r, enemy) * challengeScale(r, enemy, target), 'physical');
+  hurt(r, enemy, target, base, enemyScale(r, enemy) * challengeScale(r, enemy, target) * (heavy ? wornShield(target, 'heavy-hit-taken') : 1), 'physical');
 }
 
 /** An orison lowers stats before its damage is worked out, so the drop already counts. */
@@ -325,7 +354,7 @@ export function enemyOrison(r: Round, enemy: Enemy): void {
   const share = orison.baseStatDownShare + orison.statDownSharePerRank * (rank - 1);
   for (const target of livingParty(r)) {
     if (element) for (const stat of combat.elementStats[element]) addStatus(r, target, { type: 'stat-down', stat, share, turns: rank });
-    hurt(r, enemy, target, magicDamage(fighting(r, enemy), fighting(r, target), combat.orisonPower, damageRoll(r), combat), enemyScale(r, enemy), 'magic');
+    hurt(r, enemy, target, magicDamage(fighting(r, enemy), fighting(r, target), combat.orisonPower, damageRoll(r), combat), enemyScale(r, enemy) * (element ? wornShield(target, 'element-damage-taken', element) : 1), 'magic');
   }
 }
 

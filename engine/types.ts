@@ -1,4 +1,4 @@
-import type { StatKey } from '../data/schema';
+import type { Passive, StatKey } from '../data/schema';
 import type { RngState } from './rng';
 
 /**
@@ -36,8 +36,8 @@ interface ActorBase {
   statuses: Status[];
 }
 
-/** `weaponStr` is the part of STR that comes from the weapon in the main hand. */
-export interface Kit { skills: string[]; weaponStr: number }
+/** `skills` and `weaponStr`, the part of STR that comes from the weapon in the main hand, are only for a class whose gear grants Skills. */
+export interface Kit { skills: string[]; weaponStr: number; passives?: Passive[] }
 
 export interface PartyMember extends ActorBase {
   side: 'party';
@@ -53,8 +53,10 @@ export interface PartyMember extends ActorBase {
   challengeRounds?: number;
   /** While in a form the player gives no commands. */
   form: { id: string; actionsLeft: number } | null;
-  /** What worn gear gives beyond stats. Only for a class whose gear grants Skills. */
+  /** What worn gear gives beyond stats. */
   kit?: Kit;
+  /** Gear has already saved this character from a KO in this battle. */
+  survived?: true;
 }
 
 export interface Enemy extends ActorBase {

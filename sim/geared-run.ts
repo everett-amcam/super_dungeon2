@@ -1,6 +1,7 @@
 /** One run through the real run layer by a party that wears the gear it is offered and keeps Empower up. */
 import { act, newGame, startRun, type Game, type RunAction, type RunEvent } from '../engine/run';
 import { choicesFor } from '../engine/battle';
+import { itemOf, slotShare } from '../engine/items';
 import type { Content } from '../engine/content';
 import type { BattleState, PartyMember } from '../engine/types';
 import { steadyCamp } from './camp';
@@ -30,11 +31,14 @@ export const plainTaste: Tastes = (m) => (m.int > m.str ? { str: 0, int: 2 } : {
 function pickGear(c: Content, game: Game, options: string[], tastes: Tastes): Game {
   const run = game.run!;
   const worth = (id: string | null, t: Taste): number => {
-    const b = id === null ? {} : c.items.find((i) => i.id === id)!.bonuses;
-    return ((b.str ?? 0) * t.str + (b.int ?? 0) * t.int + (b.def ?? 0) + (b.mnd ?? 0) + (b.maxHp ?? 0) / c.itemBudget.hpPerPoint) * (t.pull ?? 1);
+    if (id === null) return 0;
+    const item = itemOf(c, id), b = item.bonuses;
+    // An effect is worth about a quarter of its item's points, and each goes up with the wave like they do.
+    const effects = (item.passives ?? []).length * 0.25 * c.itemBudget.perWave * ((item.band[0] + item.band[1]) / 2) * slotShare(c, item);
+    return ((b.str ?? 0) * t.str + (b.int ?? 0) * t.int + (b.def ?? 0) + (b.mnd ?? 0) + (b.maxHp ?? 0) / c.itemBudget.hpPerPoint + effects) * (t.pull ?? 1);
   };
   const ideas = options.flatMap((option) => run.party.map((m) => {
-    const slot = c.items.find((i) => i.id === option)!.slot, taste = tastes(m);
+    const slot = itemOf(c, option).slot, taste = tastes(m);
     return { option, id: m.id, gain: worth(option, taste) - worth(run.equipment[m.id]![slot], taste) };
   })).filter((i) => i.gain > 0).sort((a, b) => b.gain - a.gain);
   for (const { option, id } of ideas) {

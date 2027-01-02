@@ -1,7 +1,8 @@
 /** Every sentence that names a number. All of it is built from the game data, so it cannot disagree with the engine. */
-import type { Ability, DamageEffect, Effect, Form, GearSkill, Item, StatKey } from '../data/schema';
+import type { Ability, DamageEffect, Effect, Form, GearSkill, Item, Passive, Rarity, StatKey } from '../data/schema';
 import { find, type Content } from '../engine/content';
 import type { Bonuses, Slot } from '../engine/gear';
+import { itemOf } from '../engine/items';
 import { worldOfWave } from '../engine/stats';
 import type { Enemy, PartyMember, Status } from '../engine/types';
 
@@ -23,7 +24,7 @@ export const GROUP_NAMES: Partial<Record<Ability['kind'], string>> = { spell: 'S
 export const worldAt = (content: Content, wave: number) => content.waves.worlds[worldOfWave(Math.max(1, wave), content.waves.wavesPerWorld)] ?? content.waves.worlds[0]!;
 export const waveInWorld = (content: Content, wave: number): number => ((wave - 1) % content.waves.wavesPerWorld) + 1;
 export const className = (content: Content, classId: string): string => find(content.classes, classId).name;
-export const itemName = (content: Content, id: string): string => find(content.items, id).name;
+export const itemName = (content: Content, id: string): string => itemOf(content, id).name;
 /** Gives each enemy a name of its own: two Rats become Rat A and Rat B. */
 export function enemyNames(content: Content, enemies: readonly Enemy[]): Record<string, string> {
   const plain = (e: Enemy): string => { const def = find(content.enemies, e.enemyId); return e.elite ? def.eliteName ?? `Elite ${def.name}` : def.name; };
@@ -184,25 +185,34 @@ export function wornText(g: GearSkill): string {
 /** The names of these Skills. */
 export const skillNames = (content: Content, ids: readonly string[]): string => list(ids.map((id) => find(content.actions, id).name));
 
-export function passiveText(item: Item): string | null {
-  const p = item.passive;
-  if (!p) return null;
+export function passiveText(p: Passive): string {
   const n = percent(Math.abs(p.amount));
   switch (p.kind) {
     case 'limit-gauge-gain': return `Limit gauge fills ${n} faster`;
     case 'start-wave-gauge': return `Limit gauge gains ${n} at the start of a wave`;
-    case 'poison-on-hit': return `${n} chance to poison on a hit`;
+    case 'poison-on-hit': return `${n} chance to poison with each physical hit`;
     case 'heal-on-kill': return `Restores ${n} HP on a kill`;
     case 'mp-on-kill': return `Restores ${n} MP on a kill`;
     case 'end-of-round-hp': return `Restores ${n} HP each round`;
     case 'end-of-round-mp': return `Restores ${n} MP each round`;
     case 'element-damage-taken': return `Takes ${n} less ${p.element ?? 'elemental'} damage`;
-    case 'healing-done': return `Healing is ${n} stronger`;
+    case 'healing-done': return `Heal Prayers and healing Skills are ${n} stronger`;
     case 'heavy-hit-taken': return `Takes ${n} less damage from heavy hits`;
     case 'debuff-immunity': return 'Immune to conditions';
     case 'mp-cost': return `Abilities cost ${n} less MP`;
+    case 'physical-damage': return `Physical attacks and Spellblades do ${n} more damage`;
+    case 'spell-damage': return `Spells do ${n} more damage`;
+    case 'boss-damage': return `Does ${n} more damage to bosses`;
+    case 'safe-rage': return 'Rage no longer makes you take more damage';
+    case 'always-fury': return 'You always have Fury: single-target physical attacks hit twice';
+    case 'lone-target-spells': return `Spells do ${n} more damage while only one enemy is standing`;
+    case 'guard-draws-attacks': return 'While you Guard, every enemy attack and heavy hit turns to you, unless that enemy is Challenged';
+    case 'survive-once': return `Once a wave, a blow that would KO you leaves you with ${n} HP instead`;
+    case 'shared-healing': return `When you heal one ally, every other ally gets ${n} of it too`;
   }
 }
+
+export const TIER_NAMES: Record<Rarity, string> = { white: 'Basic', green: 'Enhanced', blue: 'Rare', purple: 'Epic', orange: 'Legendary' };
 
 export function recoveryText(r: Content['run']['tent']['restores']): string {
   const parts: string[] = [];

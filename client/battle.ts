@@ -9,7 +9,9 @@ import type { App } from './app';
 import { colorOf, enemyArt, heroArt, worldStyle } from './art';
 import { bar, button, drawing, h, openDialog } from './dom';
 import { applyEvent, gaugeText, logLine, pause, SPEEDS } from './playback';
-import { abilityText, capital, className, enemyNames, GROUP_NAMES, itemName, list, memberBadges, statusBadge, worldAt, type Badge } from './text';
+import { mpCostFor } from '../engine/effects';
+import { itemTags } from './items';
+import { abilityText, capital, className, enemyNames, GROUP_NAMES, memberBadges, statusBadge, worldAt, type Badge } from './text';
 
 type Menu = { at: 'main' } | { at: 'group'; kind: Ability['kind'] } | { at: 'target'; choice: Choice; from: Menu };
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -119,7 +121,7 @@ export class BattleScreen {
       ...this.shown.party.map((m) => h('section.detail', { style: `--color:${colorOf(m.id)}` },
         h('h3', {}, `${capital(m.id)}, ${className(content, m.classId)} level ${m.level}`),
         h('p', {}, `STR ${m.str}, DEF ${m.def}, INT ${m.int}, MND ${m.mnd} before Auras and drops`),
-        h('p.quiet', {}, `Wearing ${list(wornItems(equipment[m.id] ?? emptyEquipment()).map((id) => itemName(content, id))) || 'nothing'}`),
+        h('p.quiet', {}, 'Wearing ', wornItems(equipment[m.id] ?? emptyEquipment()).length > 0 ? itemTags(content, wornItems(equipment[m.id]!)) : 'nothing'),
         notes(memberBadges(content, m)))),
       ...this.shown.enemies.filter((e) => e.hp > 0).map((e) => h('section.detail', {}, h('h3', {}, this.names[e.id]), h('p', {}, `${e.hp} of ${e.maxHp} HP`), notes(e.statuses.map((s) => statusBadge(content, s))))),
     ], { wide: true });
@@ -157,8 +159,8 @@ export class BattleScreen {
     const learned = [...find(content.classes, member.classId).abilities.filter((a) => a.level <= member.level).map((a) => a.id), ...(member.kit?.skills ?? [])].map((id) => find(content.actions, id));
     const entry = (ability: Ability): HTMLElement => {
       const choice = choices.find((c) => c.ability.id === ability.id);
-      const why = choice ? null : member.aura === ability.id ? 'already up' : ability.mpCost > member.mp ? 'not enough MP' : 'nobody to use it on';
-      return button([h('span.label', {}, ability.name, ability.mpCost > 0 && h('small', {}, `${ability.mpCost} MP`)), h('span.text', {}, why ? `(${capital(why)}) ` : '', abilityText(content, ability))],
+      const why = choice ? null : member.aura === ability.id ? 'already up' : mpCostFor(member, ability) > member.mp ? 'not enough MP' : 'nobody to use it on';
+      return button([h('span.label', {}, ability.name, ability.mpCost > 0 && h('small', {}, `${mpCostFor(member, ability)} MP`)), h('span.text', {}, why ? `(${capital(why)}) ` : '', abilityText(content, ability))],
         () => { if (choice) this.choose(choice); }, { disabled: !choice, class: ability.kind === 'special' ? 'special' : undefined, 'data-ability': ability.id });
     };
     let entries: HTMLElement[];

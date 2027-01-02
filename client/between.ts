@@ -2,15 +2,17 @@
 import type { Item } from '../data/schema';
 import { find } from '../engine/content';
 import { isStarter, startersFor, proficiencyOf, SLOTS, slotsFor, wornItems, type Slot } from '../engine/gear';
+import { itemOf } from '../engine/items';
 import { classChangeOpen, lastWave, sizeWave, stashOpen, type Offer } from '../engine/run';
 import { numberScale } from '../engine/stats';
 import type { PartyMember } from '../engine/types';
 import type { App } from './app';
 import { colorOf, heroArt, worldStyle } from './art';
+import { itemTag, itemTags } from './items';
 import { bar, button, confirmDialog, drawing, h, openDialog } from './dom';
 import { gaugeText, levelNews } from './playback';
 import { openClassChange } from './select';
-import { bonusText, capital, className, itemKind, itemName, list, memberBadges, passiveText, plural, recoveryText, SLOT_NAMES, statChange, tentText, worldAt, skillNames } from './text';
+import { bonusText, capital, className, itemKind, itemName, list, memberBadges, passiveText, plural, recoveryText, SLOT_NAMES, statChange, tentText, TIER_NAMES, worldAt, skillNames } from './text';
 
 export function betweenScreen(app: App): HTMLElement {
   const { run } = app;
@@ -20,14 +22,14 @@ export function betweenScreen(app: App): HTMLElement {
 
 // --- Pieces ---
 
-/** One item: what it is, what it adds, and whether its passive does anything yet. */
+/** One item: what it is, what it adds, and what its passives do. */
 function itemCard(app: App, id: string): HTMLElement[] {
-  const item = find(app.content.items, id), passive = passiveText(item), { maxHp } = item.bonuses;
+  const item = itemOf(app.content, id), { maxHp } = item.bonuses;
   // HP from gear grows with the wave like all HP, so show what it adds now.
   const bonuses = { ...item.bonuses, ...(maxHp !== undefined && { maxHp: Math.round(maxHp * numberScale(app.content.combat, sizeWave(app.run))) }) };
   return [
-    h(`strong.item.${item.rarity}`, {}, item.name), h('small', {}, itemKind(item)), h('span.bonus', {}, bonusText(bonuses)),
-    ...(passive ? [h('small.quiet', {}, `${passive}. Not working in this build yet.`)] : []),
+    itemTag(app.content, id, 'strong'), h('small', {}, `${TIER_NAMES[item.rarity]}. ${itemKind(item)}`), h('span.bonus', {}, bonusText(bonuses)),
+    ...(item.passives ?? []).map((p) => h('small.effect', {}, `${passiveText(p)}.`)),
   ];
 }
 
@@ -80,7 +82,7 @@ let selected: Selected | null = null;
 
 /** Buttons for every place the item could go, each with what it would change. */
 function equipButtons(app: App, id: string, action: (character: string, slot: Slot) => Parameters<App['preview']>[0]): HTMLElement[] {
-  const { content, run } = app, item = find(content.items, id);
+  const { content, run } = app, item = itemOf(content, id);
   return run.party.flatMap((m) => slotsFor(item, proficiencyOf(content, m.classId)).map((slot) => {
     const act = action(m.id, slot), after = app.preview(act).run!, now = run.equipment[m.id]!;
     const had = m.kit?.skills ?? [], has = find(after.party, m.id).kit?.skills ?? [], gained = has.filter((s) => !had.includes(s)), lost = had.filter((s) => !has.includes(s));
@@ -100,17 +102,17 @@ function gearPanel(app: App): HTMLElement {
   const worn = h('div.strip', {}, run.party.map((m) => h('section.window.hero', { style: `--color:${colorOf(m.id)}` },
     h('strong', {}, `${capital(m.id)}, ${className(content, m.classId)}`),
     h('small', {}, `HP ${m.maxHp}, MP ${m.maxMp}, STR ${m.str}, DEF ${m.def}, INT ${m.int}, MND ${m.mnd}`),
-    m.kit && h('small', {}, `Skills: ${skillNames(content, m.kit.skills) || 'none'}`),
+    find(content.classes, m.classId).gear?.grantsSkills && h('small', {}, `Skills: ${skillNames(content, m.kit?.skills ?? []) || 'none'}`),
     SLOTS.map((slot) => {
       const id = run.equipment[m.id]![slot];
       const starter = classChangeOpen(run) ? startersFor(content, run.equipment[m.id]!, m.classId).find((s) => s.slot === slot) : undefined;
       if (id === null) return h('span.slot.empty', {}, h('small', {}, SLOT_NAMES[slot]), starter ? `empty: sets out with a ${itemName(content, starter.item)}` : 'empty');
       const at: Selected = { from: 'worn', id, character: m.id, slot };
-      return button([h('small', {}, SLOT_NAMES[slot]), itemName(content, id)], () => pick(at), { class: 'slot', 'aria-pressed': isOn(at) });
+      return button([h('small', {}, SLOT_NAMES[slot]), itemTag(content, id)], () => pick(at), { class: 'slot', 'aria-pressed': isOn(at) });
     }))));
 
   const stash = h('div.stash', {}, game.stash.map((id) => {
-    const at: Selected = { from: 'stash', id }, who = wearers(app, find(content.items, id));
+    const at: Selected = { from: 'stash', id }, who = wearers(app, itemOf(content, id));
     return button([...itemCard(app, id), h('small', {}, who ? `For ${who}` : 'Nobody here can use it')], () => pick(at), { 'aria-pressed': isOn(at), class: who ? undefined : 'unusable', 'data-item': id });
   }));
 
@@ -196,19 +198,19 @@ function victory(app: App): HTMLElement[] {
   const { run, content } = app, worn = Object.values(run.equipment).flatMap(wornItems).filter((id) => !isStarter(content, id));
   const finish = (): void => app.perform({ type: 'finish' });
   return [h('h1', {}, 'Victory'), h('p', {}, `The party has cleared all ${lastWave(content)} waves. Move what you want to keep into the stash. Anything still worn is gone when the run ends.`),
-    h('footer.actions', {}, button('Finish the run', () => (worn.length ? confirmDialog('Finish the run?', [`Still worn, and lost for good: ${list(worn.map((id) => itemName(content, id)))}.`], 'Finish', finish, true) : finish()), { class: 'primary big', 'data-first': true })),
+    h('footer.actions', {}, button('Finish the run', () => (worn.length ? confirmDialog('Finish the run?', [['Still worn, and lost for good: ', itemTags(content, worn), '.']], 'Finish', finish, true) : finish()), { class: 'primary big', 'data-first': true })),
     gearPanel(app)];
 }
 
 function over(app: App): HTMLElement[] {
-  const { run, game, content } = app, won = run.result === 'won', names = (ids: readonly string[]): string => list(ids.map((id) => itemName(content, id)));
+  const { run, game, content } = app, won = run.result === 'won', names = (ids: readonly string[]) => itemTags(content, ids);
   const lost = app.events.flatMap((e) => (e.type === 'fallen-dropped' ? e.lost : e.type === 'gear-lost' ? e.items : []));
   return [h('h1', {}, won ? 'The dungeon is beaten' : 'Game over'),
     h('p.lead', {}, won ? `${list(run.party.map((m) => className(content, m.classId)))} cleared all ${lastWave(content)} waves.`
       : run.result === 'lost' ? `The party fell at wave ${run.wave}, in the ${worldAt(content, run.wave).name}.` : run.wave === 0 ? 'The run was given up before the first wave.' : `The run was given up at wave ${run.wave}, in the ${worldAt(content, run.wave).name}.`),
-    ...(!won && game.fallen ? [h('p', {}, `Lying at wave ${game.fallen.wave}: ${names(game.fallen.items)}. Clear that wave with a later party to get it back. If that party falls first, it is lost.`)] : []),
+    ...(!won && game.fallen ? [h('p', {}, `Lying at wave ${game.fallen.wave}: `, names(game.fallen.items), '. Clear that wave with a later party to get it back. If that party falls first, it is lost.')] : []),
     ...(!won && !game.fallen ? [h('p', {}, 'Nobody was wearing anything found in the dungeon, so no gear was dropped.')] : []),
-    ...(lost.length ? [h('p.warn', {}, `Lost for good: ${names(lost)}.`)] : []),
-    h('p', {}, `The stash holds ${plural(game.stash.length, 'item')}${game.stash.length ? `: ${names(game.stash)}` : ''}.`),
+    ...(lost.length ? [h('p.warn', {}, 'Lost for good: ', names(lost), '.')] : []),
+    h('p', {}, `The stash holds ${plural(game.stash.length, 'item')}`, game.stash.length > 0 && [': ', names(game.stash)], '.'),
     h('footer.actions', {}, button('New run', () => { app.screen = 'select'; app.render(); }, { class: 'primary big', 'data-first': true }), button('Battle log', () => app.openLog()), button('Title', () => app.toTitle(), {}))];
 }

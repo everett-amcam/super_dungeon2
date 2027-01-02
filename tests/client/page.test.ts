@@ -40,7 +40,7 @@ const step = (app: App): void => clicksFor(app.content, app.game).forEach(click)
 describe('a full run on the page', () => {
   it('can be played from the title to the last boss, leaving and coming back on the way', () => {
     const store = memoryStore();
-    let app = open(store, content, 'full-run-3');
+    let app = open(store, content, 'full-run-4');
     press('New run');
     press('Start the run');
     const phases = new Set<string>();
@@ -95,17 +95,17 @@ describe('leaving and coming back', () => {
 
 describe('game over', () => {
   it('shows what was dropped and where, survives a reload, and starts a new run', () => {
-    const at = begin(['goblin-cleaver']);
+    const at = begin(['woodaxe']);
     const store = holding(at);
     let app = open(store, doom);
     press('Continue');
-    click('[data-item="goblin-cleaver"]'); click('[data-equip="red/mainHand"]');
+    click('[data-item="woodaxe"]'); click('[data-equip="red/mainHand"]');
     press('Start wave 1');
     while (runOf(app.game).phase !== 'over') step(app);
     for (const visit of ['first', 'after a reload']) {
       if (visit !== 'first') { app = open(store); app.screen = 'play'; app.render(); }
       expect(root.textContent).toContain('Game over');
-      expect(root.textContent).toContain('Lying at wave 1: Goblin Cleaver');
+      expect(root.textContent).toContain('Lying at wave 1: Woodaxe');
     }
     press('New run'); press('Start the run');
     expect(runOf(app.game)).toMatchObject({ phase: 'battle', wave: 1 });
@@ -114,7 +114,7 @@ describe('game over', () => {
 
   it('a later party finds the gear, and is asked what to throw away if it does not fit', () => {
     const fallen = wipeAt({ ...begin([]), stash: [] }, 1).game;
-    const store = holding({ ...fallen, stash: Array.from({ length: content.run.stash.slots }, () => 'copper-circlet'), fallen: { wave: 1, items: ['goblin-cleaver'] }, run: null });
+    const store = holding({ ...fallen, stash: Array.from({ length: content.run.stash.slots }, () => 'copper-circlet'), fallen: { wave: 1, items: ['woodaxe'] }, run: null });
     const app = open(store, easy);
     press('New run'); press('Start the run'); press('Start wave 1');
     while (runOf(app.game).phase === 'battle') step(app);
@@ -122,7 +122,7 @@ describe('game over', () => {
     press('Take the gear');
     expect(document.querySelector('dialog')!.textContent).toContain('Choose 1 item to throw away');
     click('dialog .stash button'); click('dialog .danger');
-    expect(app.game.stash).toContain('goblin-cleaver');
+    expect(app.game.stash).toContain('woodaxe');
     expect(app.game.stash.length).toBe(content.run.stash.slots);
     expect(app.game.fallen).toBeNull();
   });

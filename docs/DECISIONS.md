@@ -88,6 +88,15 @@ Confirmed by Rett on 2027-01-01, for every class:
 
 - **Starting gear.** Shaman, Sorceress and Bishop start with a Simple Robe (+1 MND) and a Simple Rod, a two-handed staff (+1 INT). Everyone else starts with a Simple Tunic (+1 DEF) and a Simple Club or Simple Knife (+1 STR each). Gear from the stash goes on first: "Main Hand and Armor slots left empty get filled with the defaults I outlined." Effect: `docs/NUMBERS.md`, "Starting gear". Details are P-35.
 
+Confirmed by Rett on 2027-01-02. They set the colors, the aspects and the four White tiers, and accepted five recommendations ("I like all of your suggestions"):
+
+- **Item tiers.** White, Green, Blue, Purple and Orange, as in `docs/SPEC.md`. This replaces "no random affixes" and the common and rare items.
+- **A Green's bonus grows with the wave it drops at.** The White item's own stats are fixed.
+- **Passives work in battle.** Blue has one, Purple a stronger one or two, and Orange changes how a class plays.
+- **The old items.** The 18 with passives are Blue, the best names of the rest are Purple, and the others are retired. A saved one turns into the closest new item.
+- **Orange is limited**: about six, only in the last world, at most one offered a run. They can be stashed.
+- **Maces give STR, and a separate line of scepters gives INT.** Both grant Bonk!.
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.
@@ -128,8 +137,13 @@ Of the first nine, only the Valkyrie and Paladin wear heavy armor, so plate stay
 ### P-08 Dual wield
 Barbarian, Ninja, Monk and Adventurer. An off-hand weapon adds half its stats, rounded down, and never an extra attack. A second attack would double damage and stack with Fury. Half stats make two one-handed weapons about equal to one two-handed weapon.
 
-### P-10 Item list and stat budget
-75 items in six overlapping wave bands, in `data/items.json`. An item's points scale with the middle of its band and its slot. Rare items give up a quarter of their points for a passive. The names, the passives and the 12 passive kinds are all drafts, and no passive is implemented.
+### P-10 Item names, stats and effects
+In `data/items.json`, listed in `docs/tables/items.md`. The tiers and what they mean are confirmed above. These are not:
+
+- **The White names**, 17 lines of four, apart from Rett's four swords. Their waves are 1 to 22, 18 to 46, 42 to 70 and 66 to 100.
+- **Budget.** An item's points scale with the middle of its waves and its slot, times 0.9 for White, 1.2 Blue, 1.4 Purple and 1.6 Orange. A passive no longer costs points.
+- **The 22 Purples.** Rett asked for the best names among the 57 plain items. Which ones, and their effects, are Claude's picks.
+- **The Oranges.** The World's End (Rage does not raise damage taken), The Thousand Hands (always Fury), The Black Star (Spells +50% against a lone enemy), The Last Wall (Guard draws every attack), The Undying Coat (survives one KO a wave) and The First Dawn (healing one ally heals the others for half). Names, effects and numbers are all drafts.
 
 ### P-11 Support and Elite details
 What they do is confirmed above. These values are not:
@@ -141,7 +155,7 @@ What they do is confirmed above. These values are not:
 - **Elite Caster:** it may cast its orison with both actions. Rett limited only the Elite Bruiser. The setting is `elite.maxAbilityUses` in `data/enemies.json`.
 
 ### P-12 Zod for schemas
-One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "rare items have a passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
+One definition gives both the runtime check and the TypeScript type, so the two cannot drift. It reports the exact path of a bad value and can express cross-field rules, such as "blue items have one passive". Valibot is smaller, but size is not a concern next to Three.js. Ajv would need separate type definitions.
 
 ### P-13 MP growth
 Player MP is carried over exactly, compounding included, because the spec only changes HP. Enemy MP becomes linear. Caster MP reaches the 999 cap before level 60, so late spell costs barely matter. Recommended: make player MP linear in phase 3, once the simulator can show MP running out.
@@ -194,7 +208,7 @@ It pulls down the Paladin party that was already inside the target and leaves th
 ### P-25 Equipment rules the run layer had to settle
 Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-07 and P-08 give who can use what.
 
-- **Stat bonuses reach combat. Passives do not.** A character's STR, DEF, INT, MND, maximum HP and maximum MP include what they wear. The 18 passives are still names with amounts, and the roadmap puts them in phase 8.
+- **Stat bonuses reach combat.** A character's STR, DEF, INT, MND, maximum HP and maximum MP include what they wear. Passives do too: see P-37.
 - **Changing gear never heals.** Current HP and MP stay as they are and are only capped by the new maximum. Otherwise taking armor off and on at a Tent would heal. At the start of a run and in the Tavern the party is fully rested, so it stays full.
 - **Hands.** A two-handed weapon empties the off hand, and putting something in the off hand puts a two-handed weapon away. A dual wielder may carry a weapon in the off hand with the main hand empty.
 - **Whatever comes off goes to the stash.** If the stash is full the action is refused until the player names something to discard.
@@ -203,7 +217,7 @@ Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-0
 
 ### P-26 Reward rules the run layer had to settle
 - **A boss gives two offers of three, one after the other.** The spec says "two gear picks". The other reading is two picks from one offer of three.
-- **A gear offer draws evenly from every item in band.** It does not favour common items, and it does not leave out items the current party cannot wear, since a class change or a later party might use them.
+- **A gear offer rolls a tier for each item (P-36), then draws evenly from that tier's items in band.** It does not leave out items the current party cannot wear, since a class change or a later party might use them.
 - **A normal wave offers Potion and Serum every time**, and a Scroll on some waves (P-29). The current game offers Potion and one of the other two.
 - **The final boss still gives its two picks**, drawn from waves 74 to 100, for the stash.
 - **A picked item may be thrown away at once**, which is how an offer is declined.
@@ -222,7 +236,7 @@ Built in `engine/gear.ts` and `engine/run.ts`. The spec gives the slots, and P-0
 
 - **One save.** The stash, the fallen party's drop and the run are one JSON document, so they cannot disagree. The export file is the same text.
 - **When.** After every action: confirmed, see above. This also closes a gap in the first rule, under which a player could close the page in a losing fight and retry the wave with other commands.
-- **Reading a save checks it** against the game data, and a file that does not fit is refused with a reason. Nothing yet carries a save across a change to the data files: a run saved before a balance change continues with its old stats.
+- **Reading a save checks it** against the game data, and a file that does not fit is refused with a reason. Nothing yet carries a save across a change to the data files: a run saved before a balance change continues with its old stats. The exception is a save from before the item tiers (version 1): its retired items become their successors in `retired`, in `data/items.json`, and the party's stats are worked out again.
 
 ### P-29 How often a Scroll is offered
 `offerChance` on the Scroll in `data/run.json`: 0.33. After each normal wave a Scroll joins the offer with that chance, rolled with the offer rolls, so a reload cannot change it. Rett asked for "the chance to revive every 3ish waves". This reads it as one normal wave in three. A world has 10 normal waves, so that is 3 or 4 Scrolls a world on average. Being a chance, it can leave long gaps: any 8 normal waves in a row have a 4% chance of holding no Scroll. The other way is a fixed rhythm, such as every third normal wave, which never has a long gap but can be planned around. The simulator's before and after is in `docs/NUMBERS.md`, "Phase 4".
@@ -233,7 +247,6 @@ In `client/`. None of it changes a rule or a number, and each is a small change 
 - **Leaving in the middle of giving orders.** The fight comes back at the same round, but orders already picked for that round are asked for again. The engine sees a round only once everyone has orders, so the save cannot hold half of one.
 - **Enemy HP is a bar.** The current game shows it only as a number when the mouse rests on an enemy. Here a bar is always visible, and the number is in the tooltip and the Details window.
 - **A run with an empty stash starts at once.** The preparation screen appears only when there is gear to put on.
-- **Rare items say their passive does not work yet.** They give up a quarter of their stats for it (P-10), so until phase 8 they are worse than they look.
 - **Playing in two tabs.** The older tab stops and asks for a reload, so neither overwrites the other.
 - **Battle speed** is normal, fast or instant, and a round can be skipped while it plays.
 - **Class titles** come from the current game's help. The Paladin's, "The Protector", is new.
@@ -264,6 +277,26 @@ Who starts with what is confirmed above. `starting` in `data/classes.json`, `eng
 - **A full off hand.** The Rod needs both hands. A caster who sets out with a shield or focus and no weapon gets a Simple Club, and keeps what the off hand holds.
 - **Starter items vanish when taken off**, and are never stashed, dropped by a fallen party or offered. Otherwise every run would push up to eight of them into a 16-slot stash.
 - **The Tavern does the same.** Leaving it with an empty Main Hand or Armor slot fills that slot, so a character who changed class is not left bare.
+
+### P-36 Green bonuses and how often each tier drops
+`greens` and `drops` in `data/items.json`.
+
+- **Bonus.** 1 + 0.1 x the wave, in points, times the slot's share, split evenly between the aspect's stats. A stat rounds up. At wave 3 that makes Rett's example exactly: Shortsword +3 STR, Shortsword of Bears +4 STR and +5 HP.
+- **Any aspect on any item.** A Quarterstaff of Strength can drop. Nothing is weighted towards the party.
+- **Chances.** On gear waves White falls from 50% to 14% over the six worlds and Green stays near half. A boss never offers White. Orange is 2% an item on the last world's gear waves and 8% from the King in Yellow.
+- **Bosses.** The tier follows the world just cleared, and the item comes from 10 waves ahead. So the boss of world 5 cannot offer Orange.
+- **Ids.** A Green item is stored as `shortsword+bears@18`, so a save needs nothing but the id.
+
+### P-37 How passives work
+In `engine/effects.ts` and `engine/battle.ts`. The amounts are P-10.
+
+- **They add up**, when two items have the same one, and count in full for a weapon in the off hand. The Adventurer's double bonus does not apply to them.
+- **Damage bonuses** sit outside the x4 cap of Empower and Rage. "Physical" includes Spellblades. "Spell" is everything with the spell formula, Specials and form moves included.
+- **Poison from gear** is 5% of maximum HP for 5 turns, the same as the Poison spell, and bosses are not immune to it, as they are not to the spell.
+- **Healing** passives strengthen Heal Prayers, Winter Wind and Cure, not effects that restore a share of maximum HP.
+- **Elemental** passives soften orisons of that element, not boss breath.
+- **Immunity** covers Poison, Slow, bleeding and stat drops.
+- **The Last Wall** comes after a Challenge, and does not draw orisons or breath.
 
 ## Open
 

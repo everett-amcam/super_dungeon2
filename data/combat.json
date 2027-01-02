@@ -1,5 +1,6 @@
 {
   "provisional": [
+    {"path": "gearPoison", "decision": "P-37"},
     {"path": "spellTierPower", "decision": "P-05"},
     {"path": "empowerMultiplier", "decision": "P-16"},
     {"path": "bossAttacksShareTarget", "decision": "P-18"},
@@ -10,6 +11,7 @@
   "numberScale": {"base": 1, "perWave": 0.0225},
   "spellTierPower": {"1": 0.7, "2": 0.8, "3": 0.9, "5": 1.2},
   "orisonPower": 1.25,
+  "gearPoison": {"turns": 5, "maxHpShare": 0.05},
   "orison": {"mpCost": 5, "levelsPerRank": 5, "maxRank": 3, "baseStatDownShare": 0.15, "statDownSharePerRank": 0.05},
   "heavyHit": {"offenseMultiplier": 3, "defenseMultiplier": 2},
   "empowerMultiplier": [1.25, 1.5, 2],

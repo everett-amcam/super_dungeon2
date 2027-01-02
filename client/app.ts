@@ -12,7 +12,8 @@ import { betweenScreen, chooseDiscards } from './between';
 import { arrowKeys, button, closeDialogs, confirmDialog, h, openDialog } from './dom';
 import { openHelp } from './help';
 import { selectScreen } from './select';
-import { capital, className, itemName, list, plural, waveInWorld, worldAt } from './text';
+import { itemTags } from './items';
+import { capital, className, list, plural, waveInWorld, worldAt } from './text';
 import { worldStyle } from './art';
 import { SPEEDS, type Speed } from './playback';
 
@@ -172,8 +173,8 @@ export class App {
     const { run } = this, worn = Object.values(run.equipment).flatMap(wornItems), wave = frontWave(this.content, run), old = this.game.fallen;
     confirmDialog('Give up this run?', [
       'This ends the run for good and counts as a wipe. To take a break, use Save & exit instead.',
-      worn.length ? `Everything worn falls at wave ${wave}: ${list(worn.map((id) => itemName(this.content, id)))}. A later party that clears that wave gets it back.` : 'Nobody is wearing anything, so no gear is dropped.',
-      old && `The gear lying at wave ${old.wave} will be lost for good: ${list(old.items.map((id) => itemName(this.content, id)))}.`,
+      worn.length ? [`Everything worn falls at wave ${wave}: `, itemTags(this.content, worn), '. A later party that clears that wave gets it back.'] : 'Nobody is wearing anything, so no gear is dropped.',
+      old && [`The gear lying at wave ${old.wave} will be lost for good: `, itemTags(this.content, old.items), '.'],
       'The stash is kept.',
     ], 'Give up the run', () => { this.battle?.stop(); this.battle = null; this.screen = 'play'; this.perform({ type: 'abandon' }); }, true);
   }

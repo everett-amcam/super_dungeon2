@@ -12,7 +12,7 @@ const file = <T extends z.ZodRawShape>(shape: T) => z.strictObject({ provisional
 
 // --- Equipment categories ---
 export const weaponCategory = z.enum(['simple', 'martial']);
-export const weaponFamily = z.enum(['dagger', 'mace', 'staff', 'claws', 'sword', 'axe', 'spear']);
+export const weaponFamily = z.enum(['dagger', 'mace', 'scepter', 'staff', 'claws', 'sword', 'axe', 'spear']);
 export const armorCategory = z.enum(['light', 'medium', 'heavy']);
 export const headCategory = z.enum(['circlet', 'hood', 'helm']);
 export const offHandCategory = z.enum(['shield', 'focus']);
@@ -183,6 +183,8 @@ export const combatRules = file({
   /** Multiplies (level + INT) before the roll, by spell tier. */
   spellTierPower: z.record(z.string().regex(/^\d$/), positive),
   orisonPower: positive,
+  /** The poison that worn gear puts on an enemy. */
+  gearPoison: z.strictObject({ turns: z.number().int().positive(), maxHpShare: share }),
   /** An orison also lowers stats. Its rank is the caster's level / levelsPerRank, from 1 to maxRank, and is also the turns it lasts. */
   orison: z.strictObject({ mpCost: nonNegative, levelsPerRank: positive, maxRank: z.number().int().positive(), baseStatDownShare: share, statDownSharePerRank: share }),
   heavyHit: z.strictObject({ offenseMultiplier: positive, defenseMultiplier: positive }),
@@ -336,17 +338,24 @@ const bonuses = z.strictObject({
 export const passive = z.strictObject({
   kind: z.enum([
     'limit-gauge-gain', 'start-wave-gauge', 'poison-on-hit', 'heal-on-kill', 'mp-on-kill', 'end-of-round-hp', 'end-of-round-mp',
-    'element-damage-taken', 'healing-done', 'heavy-hit-taken', 'debuff-immunity', 'mp-cost',
+    'element-damage-taken', 'healing-done', 'heavy-hit-taken', 'debuff-immunity', 'mp-cost', 'physical-damage', 'spell-damage', 'boss-damage',
+    // These change a rule instead of a number, and belong to orange items.
+    'safe-rage', 'always-fury', 'lone-target-spells', 'guard-draws-attacks', 'survive-once', 'shared-healing',
   ]),
   amount: z.number(),
   element: element.optional(),
 });
+export type Passive = z.infer<typeof passive>;
+/** Item tiers, worst to best, named for the color of the item's name. Green items are not in the data file: they are made from a white item and an aspect. */
+export const RARITIES = ['white', 'green', 'blue', 'purple', 'orange'] as const;
+export const rarity = z.enum(RARITIES);
+export type Rarity = z.infer<typeof rarity>;
 const common = {
   id, name: z.string().min(3),
-  rarity: z.enum(['common', 'rare']),
+  rarity,
   band: z.tuple([wave, wave]).refine(([a, b]) => a < b, 'band must run from low to high'),
   bonuses: bonuses.refine((b) => Object.keys(b).length > 0, 'an item needs at least one bonus'),
-  passive: passive.optional(),
+  passives: z.array(passive).min(1).optional(),
   /** Given out to fill an empty slot. Never offered, stashed or dropped: it is gone once taken off. */
   starter: z.literal(true).optional(),
 };
@@ -355,8 +364,12 @@ export const item = z.discriminatedUnion('slot', [
   z.strictObject({ slot: z.literal('offHand'), category: offHandCategory, ...common }),
   z.strictObject({ slot: z.literal('armor'), category: armorCategory, ...common }),
   z.strictObject({ slot: z.literal('head'), category: headCategory, ...common }),
-]).refine((i) => (i.rarity === 'rare') === (i.passive !== undefined), 'rare items have a passive and common items do not');
+]).refine((i) => { const n = i.passives?.length ?? 0; return { white: n === 0, green: n === 0, blue: n === 1, purple: n === 1 || n === 2, orange: n > 0 }[i.rarity]; }, 'white and green items have no passive, blue items have one, purple items one or two, and orange items at least one');
 export type Item = z.infer<typeof item>;
+export const aspect = z.strictObject({ id, name: z.string().startsWith('of '), stats: z.array(z.enum(['str', 'def', 'int', 'mnd', 'maxHp', 'maxMp'])).min(1).max(2) });
+export type Aspect = z.infer<typeof aspect>;
+/** How likely each tier is, against the others in the row. */
+const tierWeights = z.strictObject({ white: nonNegative, green: nonNegative, blue: nonNegative, purple: nonNegative, orange: nonNegative });
 export const itemsFile = file({
   /** Bonus points an item may spend: base + perWave x middle of its band, times the slot's share. */
   budget: z.strictObject({
@@ -364,8 +377,15 @@ export const itemsFile = file({
     slotShare: z.strictObject({ mainHand: positive, twoHanded: positive, shield: positive, focus: positive, light: positive, medium: positive, heavy: positive, head: positive }),
     /** How much maximum HP or MP costs one point. */
     hpPerPoint: positive, mpPerPoint: positive,
-    /** Rare items give up this share of their points for the passive. */
-    passiveCost: share,
+    /** Multiplies the points, by tier. Green items get theirs from `greens`. */
+    rarityShare: z.strictObject({ white: positive, blue: positive, purple: positive, orange: positive }),
   }),
-  items: z.array(item),
+  /** An aspect is worth base + perWave x the wave it drops at, times the slot's share, split evenly between its stats. */
+  greens: z.strictObject({ base: nonNegative, perWave: nonNegative }),
+  aspects: z.array(aspect).min(1),
+  /** The tier of each item offered, one row per world: on gear waves, and after a boss. `orangePerRun` is how many orange items a run may offer. */
+  drops: z.strictObject({ normal: z.array(tierWeights), boss: z.array(tierWeights), orangePerRun: z.number().int().nonnegative() }),
+  items: z.array(item.refine((i) => i.rarity !== 'green', 'green items are made from aspects')),
+  /** Items that no longer exist, and what a save holding one gets instead. */
+  retired: z.record(id, id),
 });

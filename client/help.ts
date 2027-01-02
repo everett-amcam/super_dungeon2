@@ -1,14 +1,15 @@
 /** The guide. Every number and rule in it comes from the data files. */
+import { RARITIES } from '../data/schema';
 import { find, type Content } from '../engine/content';
 import { h, openDialog } from './dom';
 import { classDetail } from './select';
-import { abilityText, capital, GROUP_NAMES, list, percent, plural, recoveryText, statName, tentText, times } from './text';
+import { abilityText, capital, GROUP_NAMES, list, percent, plural, recoveryText, statName, tentText, TIER_NAMES, times } from './text';
 
 export function openHelp(content: Content): void {
   openDialog('Guide', () => guide(content).map(({ title, body }, i) => h('details.guide', { open: i === 0 }, h('summary', {}, title), body)), { wide: true });
 }
 
-const items = (...lines: (string | false)[]): HTMLElement => h('ul', {}, lines.filter((l): l is string => l !== false).map((l) => h('li', {}, l)));
+const items = (...lines: (string | HTMLElement | false)[]): HTMLElement => h('ul', {}, lines.filter((l) => l !== false).map((l) => h('li', {}, l)));
 
 export function guide(content: Content): { title: string; body: HTMLElement[] }[] {
   const { combat, waves, run, elite, support } = content, gauge = combat.limitGauge, tiers = combat.priorityTiers;
@@ -64,6 +65,7 @@ export function guide(content: Content): { title: string; body: HTMLElement[] }[
       `The stash holds ${run.stash.slots} items and carries over from run to run. It is open at the start of a run, in the Tavern and at a Tent.`,
       'If the party falls, everything it wears drops at that wave. A later party that clears the wave gets it back. If that party falls first, the old gear is lost for good.',
       'Items in the stash are always safe.', 'Anyone who sets out with an empty Main Hand or Armor slot, at the start or from the Tavern, gets simple starting gear for it. It is gone once taken off, and is never stashed or dropped.', 'A two-handed weapon fills both hands. A second weapon in the off hand adds '.concat(percent(content.proficiency.offHandWeaponStatShare), ' of its stats and no extra attack.'),
-      'Rare items also have a passive effect. Passives are listed but do nothing in this build yet.')] },
+      h('span', {}, 'The color of an item\'s name is its tier: ', RARITIES.flatMap((r, i) => [i ? ', ' : '', h(`span.item.${r}`, {}, `${capital(r)} (${TIER_NAMES[r].toLowerCase()})`)]), '.'),
+      'Green items are White items with a bonus, which is larger the later they drop. Blue, Purple and Orange items have special effects that work in battle. Orange items are found only in the last world, and a run offers one at most.')] },
   ];
 }

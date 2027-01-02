@@ -134,13 +134,13 @@ ${sections.join('\n\n')}
 
 ## One hit in the best gear of the wave
 
-Damage to one Bruiser, before \`numberScale\`, with no buffs and an average roll. Each line wears whatever in band hits hardest with it. Wound counts its bleeding, and Exploit a target with no condition.
+Damage to one Bruiser, before \`numberScale\`, with no buffs and an average roll. Green items and passives are left out. Each line wears whatever in band hits hardest with it. Wound counts its bleeding, and Exploit a target with no condition.
 
 ${table(['Hit', ...[10, 32, 50, 65, 80, 90].map((w) => `Wave ${w}`)], hitRows(content))}
 
 ## A late axe brought from the stash
 
-The Last Argument (STR 31) on a character whose level is the wave. Share of a boss's maximum HP per hit, no buffs, at the average roll.
+The Last Argument (STR ${content.items.find((i) => i.id === 'the-last-argument')!.bonuses.str}) on a character whose level is the wave. Share of a boss's maximum HP per hit, no buffs, at the average roll.
 
 ${table(['Wave', 'Barbarian Attack', 'Barbarian Rage', 'Adventurer Attack', 'Smash'], axeRows(content))}
 `;

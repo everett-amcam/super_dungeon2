@@ -1,4 +1,5 @@
 /** The exit test for phase 4: a wipe, a recovery, an overwrite and a save reload, all without a screen. */
+import { itemOf } from '../../engine/items';
 import { describe, expect, it } from 'vitest';
 import { content } from '../../data/index';
 import { act, frontWave, isCheckpoint, lastWave, newGame, startRun, type Game, type RunEvent } from '../../engine/run';
@@ -10,11 +11,11 @@ import { playRun } from '../../sim/run';
 import { begin, between, clearTo, doom, easy, fight, ofType, play, runOf, steps, variant, wipeAt, type Player } from './helpers';
 
 const SLOTS = content.run.stash.slots;
-const GEAR = ['goblin-cleaver', 'dented-breastplate', 'barrel-lid-shield', 'kitchen-shiv'];
+const GEAR = ['woodaxe', 'chainmail', 'buckler', 'dagger'];
 /** A run whose party wears four items and keeps one spare in the stash. */
 const geared = (from: Game = newGame(), seed = 'exit'): Game => steps(content, begin([...GEAR, 'copper-circlet'], undefined, seed, from),
-  { type: 'equip', character: 'red', item: 'goblin-cleaver' }, { type: 'equip', character: 'blue', item: 'dented-breastplate' },
-  { type: 'equip', character: 'blue', item: 'barrel-lid-shield' }, { type: 'equip', character: 'yellow', item: 'kitchen-shiv' }).game;
+  { type: 'equip', character: 'red', item: 'woodaxe' }, { type: 'equip', character: 'blue', item: 'chainmail' },
+  { type: 'equip', character: 'blue', item: 'buckler' }, { type: 'equip', character: 'yellow', item: 'dagger' }).game;
 const again = (from: Game, seed = 'later'): Game => startRun(content, from, { classIds: ['barbarian', 'paladin', 'sorceress', 'ninja'], seed }).game;
 
 describe('a wipe', () => {
@@ -69,43 +70,43 @@ describe('a recovery', () => {
   });
 
   it('if it does not all fit, the player chooses what to keep', () => {
-    const filler = Array(SLOTS - 2).fill('poachers-hood') as string[];
+    const filler = Array(SLOTS - 2).fill('wool-hood') as string[];
     const found = fight(easy, act(easy, clearTo(easy, again({ ...lost, stash: filler }), 3, { gear: (_c, _g, options) => ({ type: 'take-reward', option: options[0]!, discard: [options[0]!] }) }).game, { type: 'next-wave' }).game).game;
     expect(found.stash.length).toBe(SLOTS - 2);
     expect(() => act(easy, found, { type: 'recover' })).toThrow(/Choose 2 more to discard/);
-    const kept = act(easy, found, { type: 'recover', discard: ['kitchen-shiv', 'poachers-hood'] }).game;
+    const kept = act(easy, found, { type: 'recover', discard: ['dagger', 'wool-hood'] }).game;
     expect(kept.stash).toHaveLength(SLOTS);
-    expect(kept.stash).toContain('goblin-cleaver');
-    expect(kept.stash).not.toContain('kitchen-shiv');
+    expect(kept.stash).toContain('woodaxe');
+    expect(kept.stash).not.toContain('dagger');
     expect(kept.fallen).toBeNull();
   });
 
   it('gear recovered and worn again is at risk again', () => {
     let game = act(easy, fight(easy, act(easy, clearTo(easy, again(lost), 3).game, { type: 'next-wave' }).game).game, { type: 'recover' }).game;
     game = play(easy, game, (run) => run.phase === 'tavern').game;
-    game = act(content, game, { type: 'equip', character: 'red', item: 'goblin-cleaver' }).game;
-    expect(wipeAt(game, 20).game.fallen).toEqual({ wave: 20, items: ['goblin-cleaver'] });
+    game = act(content, game, { type: 'equip', character: 'red', item: 'woodaxe' }).game;
+    expect(wipeAt(game, 20).game.fallen).toEqual({ wave: 20, items: ['woodaxe'] });
   });
 });
 
 describe('an overwrite', () => {
   const lost = wipeAt(geared(), 6).game;
-  const second = (): Game => steps(content, again({ ...lost, stash: ['watchmans-sword', 'poachers-hood'] }),
-    { type: 'equip', character: 'red', item: 'watchmans-sword' }, { type: 'equip', character: 'yellow', item: 'poachers-hood' }).game;
+  const second = (): Game => steps(content, again({ ...lost, stash: ['shortsword', 'wool-hood'] }),
+    { type: 'equip', character: 'red', item: 'shortsword' }, { type: 'equip', character: 'yellow', item: 'wool-hood' }).game;
 
   it('a later party that wipes before that wave loses the old drop for good, and its own gear takes its place', () => {
     const { game, events } = wipeAt(second(), 2);
-    expect(game.fallen).toEqual({ wave: 2, items: ['watchmans-sword', 'poachers-hood'] });
+    expect(game.fallen).toEqual({ wave: 2, items: ['shortsword', 'wool-hood'] });
     expect(ofType(events, 'fallen-dropped')[0]!.lost).toEqual(lost.fallen!.items);
     for (const id of GEAR) expect(game.stash).not.toContain(id);
     // A third party finds only the second party's gear, and nothing at the old wave.
     const third = play(easy, again(game, 'third'), (run) => run.wave === 7 && run.phase === 'camp');
-    expect(ofType(third.events, 'fallen-found')).toEqual([{ type: 'fallen-found', wave: 2, items: ['watchmans-sword', 'poachers-hood'] }]);
+    expect(ofType(third.events, 'fallen-found')).toEqual([{ type: 'fallen-found', wave: 2, items: ['shortsword', 'wool-hood'] }]);
   });
 
   it('wiping on the fallen party\'s own wave also overwrites', () => {
     const { game } = wipeAt(second(), 6);
-    expect(game.fallen).toEqual({ wave: 6, items: ['watchmans-sword', 'poachers-hood'] });
+    expect(game.fallen).toEqual({ wave: 6, items: ['shortsword', 'wool-hood'] });
   });
 
   it('a party wearing nothing still loses the old drop', () => {
@@ -114,7 +115,7 @@ describe('an overwrite', () => {
 
   it('a party that gets past the wave and wipes later leaves a new drop, with the old one safe in the stash', () => {
     const { game } = wipeAt(second(), 9);
-    expect(game.fallen).toEqual({ wave: 9, items: ['watchmans-sword', 'poachers-hood'] });
+    expect(game.fallen).toEqual({ wave: 9, items: ['shortsword', 'wool-hood'] });
     for (const id of GEAR) expect(game.stash).toContain(id);
   });
 });
@@ -237,11 +238,11 @@ describe('a save reload', () => {
     for (const [text, why] of [
       ['not json', /not JSON/],
       ['{"format":"something-else","version":1,"game":{}}', /cannot|not a Superdungeon save/],
-      [encodeSave(content, good).replace('"version":1', '"version":2'), /version/],
+      [encodeSave(content, good).replace('"version":2', '"version":3'), /version/],
       [broken((g) => { g.stash.push('sword-of-cheating'); }), /unknown item/],
-      [broken((g) => { g.stash = Array(SLOTS + 1).fill('kitchen-shiv'); }), /limit is/],
+      [broken((g) => { g.stash = Array(SLOTS + 1).fill('dagger'); }), /limit is/],
       [broken((g) => { g.run!.party[0]!.classId = 'knight'; }), /unknown class/],
-      [broken((g) => { g.run!.equipment['green']!.mainHand = 'goblin-cleaver'; }), /cannot wear/],
+      [broken((g) => { g.run!.equipment['green']!.mainHand = 'woodaxe'; }), /cannot wear/],
       [broken((g) => { g.run!.battle = null; }), /disagree/],
       [broken((g) => { g.run!.battleRng = [1, 2, 3] as never; }), /battleRng/],
       [broken((g) => { g.run!.tents = 5; }), /Tents/],
@@ -254,9 +255,9 @@ describe('a whole run', () => {
   /** Wears a new item if someone can and it adds more than what they have there. Otherwise keeps it while there is room. */
   const dresser: Player = {
     gear: (c, game, options) => {
-      const worth = (id: string | null): number => (id === null ? 0 : (Object.values(c.items.find((i) => i.id === id)!.bonuses) as number[]).reduce((a, b) => a + b, 0));
+      const worth = (id: string | null): number => (id === null ? 0 : (Object.values(itemOf(c, id).bonuses) as number[]).reduce((a, b) => a + b, 0));
       for (const option of options) for (const m of runOf(game).party) {
-        const slot = c.items.find((i) => i.id === option)!.slot;
+        const slot = itemOf(c, option).slot;
         if (worth(option) <= worth(runOf(game).equipment[m.id]![slot])) continue;
         const action = { type: 'take-reward', option, equip: { character: m.id }, discard: game.stash.slice(SLOTS - 2) } as const;
         try { act(c, game, action); return action; } catch { /* this class cannot wear it */ }
@@ -293,7 +294,7 @@ describe('a whole run', () => {
     expect(runOf(first.game)).toMatchObject({ phase: 'victory', wave: 90 });
     expect(first.saves).toBeGreaterThan(250);
     expect(ofType(first.events, 'reward').filter((e) => e.kind === 'gear')).toHaveLength(36);
-    const worn = Object.values(runOf(first.game).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null);
+    const worn = Object.values(runOf(first.game).equipment).flatMap((e) => Object.values(e)).filter((id) => id !== null && !itemOf(content, id).starter);
     expect(worn.length).toBeGreaterThanOrEqual(12);
     expect(first.game.stash.length).toBeLessThanOrEqual(SLOTS);
     const second = whole();

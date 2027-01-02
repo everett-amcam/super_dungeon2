@@ -1,5 +1,6 @@
 import type { GearSkill, Item, Proficiency } from '../data/schema';
 import { find, type Content } from './content';
+import { itemOf } from './items';
 import type { Kit } from './types';
 
 export const SLOTS = ['mainHand', 'offHand', 'armor', 'head'] as const;
@@ -44,7 +45,7 @@ export function gearBonuses(content: Content, equipment: Equipment, classId: str
   for (const slot of SLOTS) {
     const id = equipment[slot];
     if (id === null) continue;
-    const item = find(content.items, id);
+    const item = itemOf(content, id);
     const scale = slot === 'offHand' && item.slot === 'mainHand' ? content.proficiency.offHandWeaponStatShare : 1;
     for (const key of Object.keys(total) as (keyof Bonuses)[]) total[key] += Math.floor((item.bonuses[key] ?? 0) * scale) * times;
   }
@@ -56,19 +57,20 @@ export function skillsFrom(content: Content, equipment: Equipment): string[] {
   const fits = (want: GearSkill['worn'][number]): boolean => {
     const id = equipment[want.slot];
     if (id === null) return false;
-    const item = find(content.items, id), weapon = item.slot === 'mainHand' ? item : undefined;
+    const item = itemOf(content, id), weapon = item.slot === 'mainHand' ? item : undefined;
     return (want.category === undefined || item.category === want.category) && (want.family === undefined || weapon?.family === want.family)
       && (want.twoHanded === undefined || weapon?.twoHanded === want.twoHanded);
   };
   return [...new Set(content.gearSkills.filter((g) => g.worn.every(fits)).map((g) => g.skill))];
 }
 
-/** What battle needs to know about the gear besides stats, or undefined for a class whose gear grants no Skills. */
+/** What battle needs to know about the gear besides stats, or undefined when that is nothing. A passive counts in full in either hand. */
 export function kitOf(content: Content, equipment: Equipment, classId: string): Kit | undefined {
   const rule = find(content.classes, classId).gear;
-  if (!rule?.grantsSkills) return undefined;
-  const weapon = equipment.mainHand === null ? undefined : find(content.items, equipment.mainHand);
-  return { skills: skillsFrom(content, equipment), weaponStr: (weapon?.bonuses.str ?? 0) * rule.bonusMultiplier };
+  const passives = wornItems(equipment).flatMap((id) => itemOf(content, id).passives ?? []), extra = passives.length ? { passives } : {};
+  if (!rule?.grantsSkills) return passives.length ? { skills: [], weaponStr: 0, ...extra } : undefined;
+  const weapon = equipment.mainHand === null ? undefined : itemOf(content, equipment.mainHand);
+  return { skills: skillsFrom(content, equipment), weaponStr: (weapon?.bonuses.str ?? 0) * rule.bonusMultiplier, ...extra };
 }
 
 /**
@@ -76,24 +78,24 @@ export function kitOf(content: Content, equipment: Equipment, classId: string): 
  * other hand's item when a two-handed weapon is involved. Changes `equipment`.
  */
 export function wear(content: Content, equipment: Equipment, classId: string, itemId: string, slot: Slot): string[] {
-  const item = find(content.items, itemId);
+  const item = itemOf(content, itemId);
   if (!fitsSlot(item, slot, proficiencyOf(content, classId))) throw new Error(`A ${find(content.classes, classId).name} cannot put ${item.name} in ${slot}`);
   const off: string[] = [];
   const clear = (s: Slot): void => { const id = equipment[s]; if (id !== null) { off.push(id); equipment[s] = null; } };
   clear(slot);
   if (slot === 'mainHand' && item.slot === 'mainHand' && item.twoHanded) clear('offHand');
-  const main = equipment.mainHand === null ? undefined : find(content.items, equipment.mainHand);
+  const main = equipment.mainHand === null ? undefined : itemOf(content, equipment.mainHand);
   if (slot === 'offHand' && main?.slot === 'mainHand' && main.twoHanded) clear('mainHand');
   equipment[slot] = itemId;
   return off;
 }
 
-export const isStarter = (content: Content, itemId: string): boolean => find(content.items, itemId).starter === true;
+export const isStarter = (content: Content, itemId: string): boolean => itemOf(content, itemId).starter === true;
 
 /** The starter items that would fill this character's empty main hand and armor slots. A two-handed one never pushes out what the off hand holds. */
 export function startersFor(content: Content, equipment: Equipment, classId: string): { slot: Slot; item: string }[] {
   const { mainHand, armor } = find(content.classes, classId).starting, out: { slot: Slot; item: string }[] = [];
-  const weapon = mainHand.find((id) => { const item = find(content.items, id); return equipment.offHand === null || (item.slot === 'mainHand' && !item.twoHanded); });
+  const weapon = mainHand.find((id) => { const item = itemOf(content, id); return equipment.offHand === null || (item.slot === 'mainHand' && !item.twoHanded); });
   if (equipment.mainHand === null && weapon !== undefined) out.push({ slot: 'mainHand', item: weapon });
   if (equipment.armor === null) out.push({ slot: 'armor', item: armor });
   return out;
@@ -104,7 +106,7 @@ export function shed(content: Content, equipment: Equipment, classId: string): s
   const p = proficiencyOf(content, classId), off: string[] = [];
   for (const slot of SLOTS) {
     const id = equipment[slot];
-    if (id !== null && !fitsSlot(find(content.items, id), slot, p)) { off.push(id); equipment[slot] = null; }
+    if (id !== null && !fitsSlot(itemOf(content, id), slot, p)) { off.push(id); equipment[slot] = null; }
   }
   return off;
 }

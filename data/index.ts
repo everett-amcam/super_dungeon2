@@ -45,6 +45,10 @@ export const content = {
   proficiency: check('proficiencies', schema.proficiencyFile, proficienciesJson),
   items: items.items,
   itemBudget: items.budget,
+  greens: items.greens,
+  aspects: items.aspects,
+  itemDrops: items.drops,
+  retiredItems: items.retired,
 };
 export type Content = typeof content;
 
