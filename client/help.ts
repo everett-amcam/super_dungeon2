@@ -46,7 +46,7 @@ export function guide(content: Content): { title: string; body: HTMLElement[] }[
       `Restore ends conditions. ${content.actions.filter((a) => a.kind === 'prayer' && a.effects.every((e) => e.do === 'cleanse')).map((a) => `${a.name}: ${abilityText(content, a)}`).join(' ')}`)] },
     { title: 'Limit gauge and Specials', body: [items(
       `Losing 1% of maximum HP fills the gauge by ${gauge.perPercentHpLost}%. A kill gives ${gauge.killer}% to the killer and ${gauge.otherLivingMembers}% to everyone else standing.`,
-      `At ${gauge.max}% the Attack command becomes the class's Special.`, 'The gauge empties when the Special is used, when the character is KO\'d, and in the Tavern.')] },
+      `At ${gauge.max}% the Attack command becomes the class's Special. For a Sylvan in a form, it joins the menu beside Feral and Shift.`, 'The gauge empties when the Special is used, when the character is KO\'d, and in the Tavern.')] },
     { title: 'Classes', body: content.classes.map((c) => h('details', {}, h('summary', {}, c.name), classDetail(content, c.id, 1))) },
     { title: 'Spells, Prayers and Arts', body: content.abilities.map((a) => h('p', {}, h('strong', {}, a.name), h('small', {}, ` ${[GROUP_NAMES[a.kind], a.mpCost ? `${a.mpCost} MP` : ''].filter(Boolean).join(', ')} `), abilityText(content, a))) },
     { title: 'Skills', body: content.skills.map((a) => h('p', {}, h('strong', {}, a.name), h('small', {}, ` ${a.mpCost} MP `), abilityText(content, a))) },

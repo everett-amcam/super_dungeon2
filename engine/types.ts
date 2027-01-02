@@ -51,7 +51,7 @@ export interface PartyMember extends ActorBase {
   challenge: string | null;
   /** Rounds the Challenge still holds, when it is on a boss and the rules limit it. */
   challengeRounds?: number;
-  /** While in a form the player gives no commands. */
+  /** In a form the player can only choose Feral, another form or the Special. */
   form: { id: string; actionsLeft: number } | null;
   /** What worn gear gives beyond stats. */
   kit?: Kit;
@@ -80,7 +80,7 @@ export interface BattleState {
   rng: RngState;
 }
 
-/** One per living character who is not in a form. `target` only for abilities that let the player pick. */
+/** One per living character. `target` only for abilities that let the player pick. */
 export interface Command {
   actor: string;
   ability: string;

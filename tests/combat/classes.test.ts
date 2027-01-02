@@ -198,7 +198,7 @@ describe('Specials', () => {
 });
 
 describe('Sylvan forms', () => {
-  it('last 3 actions with the Shift turn, and take no commands meanwhile', () => {
+  it('last 3 actions with the Shift turn, and Feral makes the later ones', () => {
     let state = calm(['sylvan', 'monk', 'monk', 'monk']);
     let result = play(content, state, { red: ['bear'] });
     const moves = only(result.events, 'action').filter((e) => e.actor === 'red').map((e) => e.action);
@@ -206,7 +206,7 @@ describe('Sylvan forms', () => {
     let rounds = 1;
     while (member(result.state, 'red').form) {
       state = result.state;
-      expect(choicesFor(content, state, 'red')).toEqual([]);
+      expect(choicesFor(content, state, 'red').map((c) => c.ability.id)).toEqual(['feral', 'unicorn', 'cobra']);
       result = play(content, state);
       moves.push(...only(result.events, 'action').filter((e) => e.actor === 'red').map((e) => e.action));
       rounds++;
@@ -214,6 +214,33 @@ describe('Sylvan forms', () => {
     expect(rounds).toBe(3);
     expect(moves.slice(1).every((m) => m === 'bite' || m === 'maul')).toBe(true);
     expect(moves).toHaveLength(4);
+  });
+
+  const offered = (state: Parameters<typeof choicesFor>[1]) => choicesFor(content, state, 'red').map((c) => c.ability.id);
+
+  it('Feral is only offered in a form, and Attack only out of one', () => {
+    const state = calm(['sylvan', 'monk', 'monk', 'monk']);
+    expect(offered(state)).toEqual(['attack', 'bear', 'unicorn', 'cobra']);
+    expect(() => play(content, state, { red: ['feral'] })).toThrow();
+    member(state, 'red').form = { id: 'cobra', actionsLeft: 1 };
+    expect(offered(state)).toEqual(['feral', 'bear', 'unicorn']);
+  });
+
+  it('a Shift from one form to another acts at once and starts a new count', () => {
+    const state = calm(['sylvan', 'monk', 'monk', 'monk']);
+    member(state, 'red').form = { id: 'bear', actionsLeft: 1 };
+    const { state: after, events } = play(content, state, { red: ['cobra'] });
+    expect(only(events, 'action').filter((e) => e.actor === 'red').map((e) => e.action)).toEqual(['cobra', expect.stringMatching(/^(fang|acid-spray)$/)]);
+    expect(member(after, 'red').form).toEqual({ id: 'cobra', actionsLeft: 2 });
+  });
+
+  it('a full gauge adds the Special in a form and replaces nothing', () => {
+    const state = calm(['sylvan', 'monk', 'monk', 'monk']);
+    Object.assign(member(state, 'red'), { gauge: 100, form: { id: 'bear', actionsLeft: 2 } });
+    expect(offered(state).sort()).toEqual(['cobra', 'feral', 'phoenix-form', 'unicorn']);
+    const after = play(content, state, { red: ['phoenix-form'] }).state;
+    expect(member(after, 'red').form).toEqual({ id: 'phoenix', actionsLeft: 2 });
+    expect(offered(after)).toEqual(['feral', 'bear', 'unicorn', 'cobra']);
   });
 
   it('Shift clears poison, Slow and stat drops but keeps buffs', () => {

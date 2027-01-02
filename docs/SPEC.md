@@ -72,7 +72,7 @@ The party is always Red, Blue, Green and Yellow, and each wears one of ten class
 | Ninja | Spellblade | Night Slash |
 | Shaman | Spells and Prayers | Elemental Fury |
 | Monk | Arts: Rapid, Zen, Focus, Kick; no MP | Nirvana Fist |
-| Sylvan | Shift into Bear, Unicorn or Cobra for 3 actions, including the Shift turn | Phoenix Form |
+| Sylvan | Shift into Bear, Unicorn or Cobra for 3 actions, including the Shift turn. In a form: Feral (a random move of the form) or Shift into another, with a ready Special as an extra option | Phoenix Form |
 | Paladin | Challenge, Aura, Guard; no MP | Chivalrous Code |
 | Adventurer | Skills, granted by the gear it wears | Kitchen Sink |
 

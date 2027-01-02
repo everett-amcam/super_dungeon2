@@ -167,7 +167,7 @@
       "id": "sylvan",
       "name": "Sylvan",
       "starting": {"mainHand": ["simple-knife"], "armor": "simple-tunic"},
-      "commands": ["attack", "shift"],
+      "commands": ["attack", "feral", "shift"],
       "special": "phoenix-form",
       "baseStats": {"str": 6, "def": 6, "int": 6, "mnd": 5},
       "statGain": {"str": [1, 2], "def": [2, 1], "int": [1, 2], "mnd": [2, 1]},

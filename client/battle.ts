@@ -11,7 +11,7 @@ import { bar, button, drawing, h, openDialog } from './dom';
 import { applyEvent, gaugeText, logLine, pause, SPEEDS } from './playback';
 import { mpCostFor } from '../engine/effects';
 import { itemTags } from './items';
-import { abilityText, capital, className, enemyNames, GROUP_NAMES, memberBadges, statusBadge, worldAt, type Badge } from './text';
+import { abilityText, capital, className, enemyNames, GROUP_NAMES, memberBadges, movesText, statusBadge, worldAt, type Badge } from './text';
 
 type Menu = { at: 'main' } | { at: 'group'; kind: Ability['kind'] } | { at: 'target'; choice: Choice; from: Menu };
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -140,10 +140,7 @@ export class BattleScreen {
       el.classList.toggle('current', member?.id === id);
       (el as HTMLButtonElement).disabled = !target;
     }
-    if (!member) {
-      // Everyone standing is in a form and acts alone.
-      this.panel.replaceChildren(h('h2', {}, 'Nobody is waiting for orders'), button('Continue', () => this.send(), { class: 'primary', 'data-first': true }));
-    } else {
+    if (member) {
       const choices = choicesFor(content, this.shown, member.id), menu = this.menu;
       const canBack = menu.at !== 'main' || this.pending.length > 0;
       this.panel.replaceChildren(
@@ -157,10 +154,11 @@ export class BattleScreen {
   private abilityList(member: PartyMember, choices: Choice[], menu: Menu): HTMLElement {
     const { content } = this.app;
     const learned = [...find(content.classes, member.classId).abilities.filter((a) => a.level <= member.level).map((a) => a.id), ...(member.kit?.skills ?? [])].map((id) => find(content.actions, id));
+    const form = member.form && find(content.forms, member.form.id);
     const entry = (ability: Ability): HTMLElement => {
       const choice = choices.find((c) => c.ability.id === ability.id);
-      const why = choice ? null : member.aura === ability.id ? 'already up' : mpCostFor(member, ability) > member.mp ? 'not enough MP' : 'nobody to use it on';
-      return button([h('span.label', {}, ability.name, ability.mpCost > 0 && h('small', {}, `${mpCostFor(member, ability)} MP`)), h('span.text', {}, why ? `(${capital(why)}) ` : '', abilityText(content, ability))],
+      const why = choice ? null : member.aura === ability.id ? 'already up' : form && ability.effects.some((e) => e.do === 'form' && e.form === form.id) ? 'already in it' : mpCostFor(member, ability) > member.mp ? 'not enough MP' : 'nobody to use it on';
+      return button([h('span.label', {}, ability.name, ability.mpCost > 0 && h('small', {}, `${mpCostFor(member, ability)} MP`)), h('span.text', {}, why ? `(${capital(why)}) ` : '', form && ability.effects.some((e) => e.do === 'form-move') ? `${form.name}, ${member.form!.actionsLeft} left. ${movesText(content, form)}` : abilityText(content, ability))],
         () => { if (choice) this.choose(choice); }, { disabled: !choice, class: ability.kind === 'special' ? 'special' : undefined, 'data-ability': ability.id });
     };
     let entries: HTMLElement[];

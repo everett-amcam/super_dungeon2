@@ -1,5 +1,7 @@
 # Status
 
+**2027-01-02 (later):** A Sylvan in a form chooses Feral, another Shift or a ready Special (`docs/DECISIONS.md`, Confirmed). Everyone standing is now in `awaitingCommand`. Feral is an ability whose only effect is `form-move`.
+
 **2027-01-02:** Items have five color tiers, and their passives work. Published to `main` with Rett's yes on 2027-01-02; Rett likes where the Adventurer lands with them, so leave it and Smash alone. The rules are in `docs/SPEC.md`, the open details are P-10, P-36 and P-37, the full list is `docs/tables/items.md`, and the effect is in `docs/NUMBERS.md`, "Item tiers and working passives". Look items up with `itemOf` in `engine/items.ts`, never in `content.items`: a Green item is only an id, such as `shortsword+bears@18`. Passives reach battle in `kit.passives`, and `worn` in `engine/effects.ts` adds them up. Saves are version 2, and version 1 is converted on loading.
 
 **2027-01-01 (latest):** Every class has starting gear (`starting` in `data/classes.json`), on the same branch. The run layer puts it on in `outfit`, before a wave that follows a full rest, and the simulator's party wears it too. Details are P-35.
@@ -74,7 +76,7 @@ npm run build      # the site, in dist/
 ## How combat works
 
 - A battle is a plain JSON state. `resolveRound(content, state, commands)` returns a new state and a list of events, and never changes the state it was given. The generator's position is part of the state, so a saved battle continues identically.
-- Each character in `awaitingCommand(state)` needs one command. `choicesFor` lists what is legal. A character in a Sylvan form acts alone and is not in the list.
+- Each character in `awaitingCommand(state)` needs one command. `choicesFor` lists what is legal. A character in a Sylvan form is in the list too, and may choose Feral, another form or a ready Special.
 - An ability is a list of effects in `data/abilities.json`. To add one, combine existing effects. Only a new kind of effect needs code, in `effects.ts`.
 - Events carry everything a screen needs. A test rebuilds the state from events alone and compares.
 
