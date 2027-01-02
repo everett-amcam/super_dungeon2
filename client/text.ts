@@ -72,6 +72,7 @@ function damageText(content: Content, ability: Ability, e: DamageEffect): string
 
 function effectText(content: Content, ability: Ability, e: Effect): string {
   if (e.do === 'form') return formText(content, find(content.forms, e.form));
+  if (e.do === 'form-move') return 'One random move of the current form.';
   if (e.do === 'damage') return damageText(content, ability, e);
   if (e.do === 'use-skills') return "Uses every Skill the user's gear grants, one after another, for free. Attacks aim at the chosen enemy, and help goes to the most wounded ally.";
   const who = reach(ability, e.to);
@@ -105,15 +106,18 @@ function auraText(a: NonNullable<Ability['aura']>): string {
 }
 
 function formText(content: Content, f: Form): string {
-  const parts = [`Acts on its own for ${plural(f.actions, 'turn')}, this one included.`];
+  const parts = [`Lasts ${plural(f.actions, 'turn')} and acts at once. Each later turn is Feral, another Shift or a ready Special.`];
   if (f.damageTaken !== 1) parts.push(`Takes ${times(f.damageTaken)} the damage.`);
   if (f.damageDealt !== 1) parts.push(`Deals ${times(f.damageDealt)} the damage.`);
   if (f.otherAlliesHealPrayers) parts.push(`Heal prayers on other allies are ${times(f.otherAlliesHealPrayers)} as strong.`);
   if (f.laterTurns === 'always-first') parts.push('Its later turns always come first.');
   if (f.revivesAtRoundEndHp) parts.push(`Revives fallen allies with ${f.revivesAtRoundEndHp} HP at the end of each round.`);
-  parts.push(`Uses ${list(f.moves.map((m) => `${find(content.actions, m.move).name} (${percent(m.chance)})`), 'or')}.`);
+  parts.push(movesText(content, f));
   return parts.join(' ');
 }
+
+/** What a form may do on a turn, for Shift and for Feral. */
+export const movesText = (content: Content, f: Form): string => `Uses ${list(f.moves.map((m) => `${find(content.actions, m.move).name} (${percent(m.chance)})`), 'or')}.`;
 
 export function abilityText(content: Content, ability: Ability): string {
   // Blows that are all alike are told once.
@@ -147,7 +151,7 @@ export function statusBadge(content: Content, s: Status): Badge {
 export function memberBadges(content: Content, m: PartyMember): Badge[] {
   const out: Badge[] = m.statuses.map((s) => statusBadge(content, s));
   if (m.aura) { const a = find(content.actions, m.aura); out.unshift({ short: a.name, tone: 'good', text: `${a.name}: ${abilityText(content, a)}` }); }
-  if (m.form) out.unshift({ short: find(content.forms, m.form.id).name, tone: 'good', text: `Acts on its own, ${plural(m.form.actionsLeft, 'more turn')}` });
+  if (m.form) out.unshift({ short: find(content.forms, m.form.id).name, tone: 'good', text: `${find(content.forms, m.form.id).name}, ${plural(m.form.actionsLeft, 'more turn')}` });
   if (m.stance) { const a = content.actions.find((x) => x.stance === m.stance); out.unshift({ short: capital(m.stance), tone: m.stance === 'rage' ? 'bad' : 'good', text: a ? abilityText(content, a) : m.stance }); }
   return out;
 }

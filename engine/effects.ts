@@ -289,8 +289,8 @@ function targetsOf(r: Round, actor: PartyMember, to: EffectTarget, chosen: Actor
 
 export interface AbilityUse { actor: PartyMember; chosen: Actor | undefined; isPrayer: boolean; basicAttack: boolean }
 
-/** Applies every effect except the two that act again at once, which the round handles: taking a form, and using every Skill. */
-export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, { do: 'form' | 'use-skills' }>): void {
+/** Applies every effect except those that act again at once, which the round handles: taking a form, acting in one, and using every Skill. */
+export function applyEffect(r: Round, use: AbilityUse, effect: Exclude<Effect, { do: 'form' | 'form-move' | 'use-skills' }>): void {
   const { actor, chosen } = use;
   if (effect.do === 'damage') { damage(r, actor, effect, chosen, use.basicAttack); return; }
   for (const target of targetsOf(r, actor, effect.to, chosen)) {

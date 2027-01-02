@@ -97,6 +97,10 @@ Confirmed by Rett on 2027-01-02. They set the colors, the aspects and the four W
 - **Orange is limited**: about six, only in the last world, at most one offered a run. They can be stashed.
 - **Maces give STR, and a separate line of scepters gives INT.** Both grant Bonk!.
 
+Confirmed by Rett on 2027-01-02, for the Sylvan:
+
+- **A Sylvan gives orders while shifted.** In Rett's words: "when they have shifted they can choose between Feral and Shift. Special should also be available, BUT it does not replace either option, it simply becomes an option at the top of the menu." Feral makes one random move of the current form, as in the old game. This replaces a form acting alone. Three details are readings of it: a Shift into another form starts a new count of 3 actions and acts at once, the form already worn cannot be picked again, and the same choices hold in Phoenix Form. Out of a form, a full gauge still turns Attack into the Special, as for everyone. Effect: `docs/NUMBERS.md`, "Feral and shifting between forms".
+
 ## Provisional
 
 Proposed on 2026-12-27 and in use. Each needs a yes, or a different answer.

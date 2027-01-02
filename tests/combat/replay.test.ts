@@ -146,7 +146,8 @@ describe('random play', () => {
   });
 
   it('reached every ability, every enemy action and every kind of event', () => {
-    expect([...used].sort()).toEqual(wild.actions.map((a) => a.id).sort());
+    // Feral shows up as the move it picked.
+    expect([...used].sort()).toEqual(wild.actions.map((a) => a.id).filter((id) => id !== 'feral').sort());
     expect([...enemyActions].sort()).toEqual(['attack', 'breath', 'heavy-hit', 'orison', 'support']);
     // A lost action is too rare to rely on here. round.test.ts covers it.
     expect([...kinds].filter((k) => k !== 'action-lost').sort()).toEqual(['action', 'aura', 'battle-end', 'challenge', 'damage', 'form', 'gauge', 'heal', 'ko', 'mp', 'resisted', 'round-end', 'round-start', 'stance', 'status', 'status-end']);

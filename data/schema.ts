@@ -108,6 +108,8 @@ export const effect = z.union([
   z.strictObject({ do: z.literal('challenge'), to: z.literal('chosen') }),
   /** Takes the form and acts in it at once. */
   z.strictObject({ do: z.literal('form'), form: id }),
+  /** One random move of the form the user is in. Its ability can only be chosen in a form, and takes the form's priority. */
+  z.strictObject({ do: z.literal('form-move') }),
   /** Uses every Skill the user's gear grants, for free. One that helps an ally picks the most wounded. */
   z.strictObject({ do: z.literal('use-skills') }),
 ]);

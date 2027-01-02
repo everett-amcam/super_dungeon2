@@ -46,13 +46,14 @@ export const enemy = (state: BattleState, n = 1): Enemy => find(state.enemies, `
 export const give = (actor: PartyMember | Enemy, ...statuses: Status[]): void => { actor.statuses.push(...statuses); };
 export const has = (actor: PartyMember | Enemy, type: Status['type']): boolean => actor.statuses.some((s) => s.type === type);
 
-/** Plays a round. Anyone without an order makes a plain Attack, or uses their Special if the gauge is full. */
+/** Plays a round. Anyone without an order makes a plain Attack, or goes Feral in a form, or uses their Special if the gauge is full. */
 export function play(content: Content, state: BattleState, orders: Record<string, [ability: string, target?: string]> = {}): { state: BattleState; events: BattleEvent[] } {
   const target = state.enemies.find((e) => e.hp > 0)?.id;
   const commands = awaitingCommand(state).map((m): Command => {
     const order = orders[m.id];
     if (order) return { actor: m.id, ability: order[0], ...(order[1] && { target: order[1] }) };
     if (m.gauge >= content.combat.limitGauge.max) return { actor: m.id, ability: find(content.classes, m.classId).special };
+    if (m.form) return { actor: m.id, ability: 'feral' };
     return { actor: m.id, ability: 'attack', ...(target && { target }) };
   });
   return resolveRound(content, state, commands);

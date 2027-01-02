@@ -23,9 +23,9 @@ const copy = (state: BattleState): BattleState => JSON.parse(JSON.stringify(stat
 
 // --- Commands ---
 
-/** Characters who need a command this round. One in a form acts alone. */
+/** Characters who need a command this round: everyone standing. */
 export const awaitingCommand = (state: BattleState): PartyMember[] =>
-  state.outcome === 'ongoing' ? state.party.filter((p) => alive(p) && !p.form) : [];
+  state.outcome === 'ongoing' ? state.party.filter(alive) : [];
 
 export interface Choice {
   ability: Ability;
@@ -44,7 +44,13 @@ function selectable(state: BattleState, ability: Ability): string[] | null {
   }
 }
 
-/** Everything a character may do now. A full limit gauge replaces the plain Attack with the class Special. */
+/** Lets a form act, as Feral does. */
+const actsInForm = (ability: Ability): boolean => ability.effects.some((e) => e.do === 'form-move');
+
+/**
+ * Everything a character may do now. A full limit gauge replaces the plain Attack with the class Special.
+ * In a form there is no Attack to replace: the Special joins Feral and the other forms.
+ */
 export function choicesFor(content: Content, state: BattleState, actorId: string): Choice[] {
   const member = awaitingCommand(state).find((p) => p.id === actorId);
   if (!member) return [];
@@ -58,7 +64,11 @@ export function choicesFor(content: Content, state: BattleState, actorId: string
     ...def.abilities.filter((a) => a.level <= member.level).map((a) => find(content.actions, a.id)),
     ...skills,
   ];
+  const usable = ({ form }: PartyMember, a: Ability): boolean => (form
+    ? actsInForm(a) || a.kind === 'special' || (a.kind === 'form' && !a.effects.some((e) => e.do === 'form' && e.form === form.id))
+    : !actsInForm(a));
   return abilities
+    .filter((a) => usable(member, a))
     // Gear can make abilities cheaper, so a choice carries what it costs this character.
     .map((a) => { const mpCost = mpCostFor(member, a); return mpCost === a.mpCost ? a : { ...a, mpCost }; })
     .filter((a) => a.mpCost <= member.mp && !(a.kind === 'aura' && member.aura === a.id))
@@ -141,7 +151,8 @@ function applyEffects(r: Round, actor: PartyMember, ability: Ability, chosen: Ac
       const form = find(r.content.forms, effect.form);
       setForm(r, actor, { id: form.id, actionsLeft: form.actions });
       useFormMove(r, actor);
-    } else if (effect.do === 'use-skills') useEverySkill(r, actor, chosen);
+    } else if (effect.do === 'form-move') useFormMove(r, actor);
+    else if (effect.do === 'use-skills') useEverySkill(r, actor, chosen);
     else applyEffect(r, { actor, chosen, isPrayer: ability.kind === 'prayer', basicAttack: ability.basicAttack === true }, effect);
   }
 }
@@ -160,7 +171,7 @@ function useEverySkill(r: Round, actor: PartyMember, aimed: Actor | undefined): 
   }
 }
 
-/** A character in a form picks its own move. The form ends after its last action. */
+/** The form picks a move at random. It ends after its last action. */
 function useFormMove(r: Round, actor: PartyMember): void {
   const form = formOf(r.content, actor);
   if (!form || !actor.form) return;
@@ -269,13 +280,12 @@ export function resolveRound(content: Content, before: BattleState, commands: re
   // Party order, whatever order the commands came in, so the same choices always give the same result.
   for (const member of state.party.filter(alive)) {
     const command = commands.find((c) => c.actor === member.id);
-    if (command) {
-      const ability = find(content.actions, command.ability);
-      if (ability.stance) setStance(r, member, ability.stance);
-      queue.push({ actor: member.id, enemySide: false, tier: TIER[ability.priority], roll: roll(), do: 'ability', ability, target: command.target });
-    } else {
-      queue.push({ actor: member.id, enemySide: false, tier: TIER[formOf(content, member)?.laterTurns ?? 'normal'], roll: roll(), do: 'form-move' });
-    }
+    if (!command) continue;
+    const ability = find(content.actions, command.ability);
+    if (ability.stance) setStance(r, member, ability.stance);
+    queue.push(actsInForm(ability)
+      ? { actor: member.id, enemySide: false, tier: TIER[formOf(content, member)?.laterTurns ?? ability.priority], roll: roll(), do: 'form-move' }
+      : { actor: member.id, enemySide: false, tier: TIER[ability.priority], roll: roll(), do: 'ability', ability, target: command.target });
   }
   for (const enemy of state.enemies.filter(alive)) for (const plan of planEnemy(content, state, enemy, rng)) {
     queue.push({ actor: enemy.id, enemySide: true, tier: plan.action === 'breath' ? 'bossBreath' : 'normal', roll: roll(), do: 'enemy', plan });

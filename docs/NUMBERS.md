@@ -337,6 +337,10 @@ Five tiers of items, and passives that do something. `sim/geared.ts`, 1,000 runs
 - **Nothing was made harder to match**, because balance changes wait for playtests.
 - **`docs/tables/adventurer.md`** was run again with the new items.
 
+### Feral and shifting between forms (Rett, 2027-01-02)
+
+No number changed. A Sylvan now picks Feral, another form or a ready Special on each turn in a form, where it used to act alone. `sim/geared.ts`, 1,000 runs, Ninja, Sylvan, Valkyrie, Shaman: 65% to 71% clear all waves. The other reference parties have no Sylvan. Beside other parties, `docs/tables/adventurer.md` has it in each seat. Without gear (`docs/tables/simulation.md`, 2,000 runs) the same party goes from 21% to 31%. Likely reasons, not tested apart: the Special no longer waits for a form to end, and Unicorn is there the moment the party is in trouble.
+
 ### What is left for the exit test
 
 Paused by Rett until people have played the 2D build. As it stands, one party of four is inside the target (Ninja, Sylvan, Valkyrie, Shaman at 36%). The two Barbarian parties clear 25% and 44% but lose 16% to 26% of entrants at a boss in worlds 2 to 4, against 15%. Paladin, Monk, Shaman, Bishop clears 89%, far above the 50% ceiling.

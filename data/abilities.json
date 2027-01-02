@@ -10,7 +10,8 @@
     {"id": "attack", "name": "Attack", "kind": "command", "mpCost": 0, "priority": "normal", "target": "enemy", "basicAttack": true, "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1, "empowered": true, "fury": "second-hit"}]},
     {"id": "rage", "name": "Rage", "kind": "command", "mpCost": 0, "priority": "normal", "target": "enemy", "stance": "rage", "effects": [{"do": "damage", "to": "chosen", "formula": "physical", "multiplier": 1, "empowered": true, "fury": "second-hit"}]},
     {"id": "challenge", "name": "Challenge", "kind": "command", "mpCost": 0, "priority": "always-first", "target": "enemy", "effects": [{"do": "challenge", "to": "chosen"}]},
-    {"id": "guard", "name": "Guard", "kind": "command", "mpCost": 0, "priority": "normal", "target": "self", "stance": "guard", "effects": []}
+    {"id": "guard", "name": "Guard", "kind": "command", "mpCost": 0, "priority": "normal", "target": "self", "stance": "guard", "effects": []},
+    {"id": "feral", "name": "Feral", "kind": "command", "mpCost": 0, "priority": "normal", "target": "self", "effects": [{"do": "form-move"}]}
   ],
   "abilities": [
     {"id": "fire1", "name": "Fire 1", "kind": "spell", "target": "all-enemies", "mpCost": 5, "priority": "normal", "tier": 1, "element": "fire", "effects": [{"do": "damage", "to": "all-enemies", "formula": "spell", "tier": 1, "multiplier": 1.25, "statDown": {"stats": ["str"], "share": 0.15, "turns": 1}}]},

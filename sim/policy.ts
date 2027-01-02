@@ -111,8 +111,8 @@ export const steadyPolicy: Policy = (content, actual) => {
       }
     }
 
-    // A form is worth what its moves deal on an average turn. One that heals or revives is for a party in trouble.
-    const formOf = (c: Choice) => c.ability.effects.flatMap((e) => (e.do === 'form' ? [content.forms.find((f) => f.id === e.form)] : []))[0];
+    // A form is worth what its moves deal on an average turn, whether it is taken now or already worn. One that heals or revives is for a party in trouble.
+    const formOf = (c: Choice) => c.ability.effects.flatMap((e) => (e.do === 'form' || e.do === 'form-move' ? [content.forms.find((f) => f.id === (e.do === 'form' ? e.form : member.form?.id))] : []))[0];
     const formValue = (c: Choice): number => {
       const form = formOf(c);
       if (!form) return 0;
